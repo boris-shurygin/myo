@@ -43,10 +43,18 @@ Model sources and the laptop-first workflow are in docs/model-sources-and-workfl
 - Full D1 requires selectable bone, muscle and skin views. Skin deformation must
   respond to underlying muscle tension/deformation, including different muscle
   states at the same bone pose. A simplified subcutaneous layer is sufficient;
-  a full anatomical fat model is not required. These surfaces and their Flesh
-  setup remain future UE work; color-changing paths are not tissue deformation.
+  a full anatomical fat model is not required. The Emil viewer demonstrates
+  these surfaces with native Flesh; full D1 behavior and anatomical accuracy
+  remain unproven. Color-changing paths are not tissue deformation.
 
 ## Model sources and development machines
+
+- Owner-approved visual update (2026-11-22): use Epic's Emil tutorial assets for
+  the current arm demo; see docs/emil-arm-demo.md. MuJoCo still uses MyoArm.
+  Transfer elbow flexion and activations at the explicit renderer boundary;
+  do not claim that Emil and MyoArm are anatomically registered subjects.
+  Keep source/derived anatomy ignored with per-asset provenance. The older
+  MyoArm/BodyParts3D visual stages below remain available for diagnostics.
 
 - Use MyoArm from MyoSim for skeletal geometry, muscle paths and initial force
   parameters; reuse its bone meshes for rendering. Preserve series elasticity

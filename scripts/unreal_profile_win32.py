@@ -18,6 +18,14 @@ SIZE = ct.c_size_t
 U64 = ct.c_ulonglong
 
 
+def keep_awake(enabled):
+    """Process-scoped execution request; never changes the user's power plan."""
+    function = KERNEL.SetThreadExecutionState
+    function.argtypes, function.restype = [wt.DWORD], wt.DWORD
+    if not function(0x80000003 if enabled else 0x80000000):
+        raise ct.WinError(ct.get_last_error())
+
+
 class MemoryStatus(ct.Structure):
     _fields_ = [("length", wt.DWORD), ("load", wt.DWORD)] + [
         (name, U64) for name in ("total_phys", "avail_phys", "total_pagefile", "avail_pagefile",
@@ -66,6 +74,7 @@ resume_thread = api("ResumeThread", wt.DWORD, wt.HANDLE)
 terminate_process = api("TerminateProcess", wt.BOOL, wt.HANDLE, wt.UINT)
 get_current = api("GetCurrentProcess", wt.HANDLE)
 get_affinity = api("GetProcessAffinityMask", wt.BOOL, wt.HANDLE, ct.POINTER(SIZE), ct.POINTER(SIZE))
+get_priority = api("GetPriorityClass", wt.DWORD, wt.HANDLE)
 get_memory = api("GlobalMemoryStatusEx", wt.BOOL, ct.POINTER(MemoryStatus))
 get_system_times = api("GetSystemTimes", wt.BOOL, ct.POINTER(wt.FILETIME), ct.POINTER(wt.FILETIME), ct.POINTER(wt.FILETIME))
 open_process = api("OpenProcess", wt.HANDLE, wt.DWORD, wt.BOOL, wt.DWORD)
@@ -93,9 +102,10 @@ def system_sample():
 
 
 class ProcessJob:
-    def __init__(self, cores, memory_bytes):
+    def __init__(self, cores, memory_bytes, *, normal_priority=False):
         self.handle, self.process = None, None
         self.pid = None
+        self.priority = 0x20 if normal_priority else 0x4000
         available, system = SIZE(), SIZE()
         check(get_affinity(get_current(), ct.byref(available), ct.byref(system)))
         bits = [1 << i for i in range(64) if available.value & (1 << i)]
@@ -104,11 +114,11 @@ class ProcessJob:
         self.affinity_mask = sum(bits[:cores])
         self.handle = check(create_job(None, None))
         limits = ExtendedLimits()
-        # Entire process tree: affinity, below-normal priority, commit limit,
+        # Entire process tree: affinity, selected priority, commit limit,
         # and automatic termination when the monitor's last job handle closes.
         limits.basic.flags = 0x10 | 0x20 | 0x200 | 0x2000
         limits.basic.affinity = self.affinity_mask
-        limits.basic.priority = 0x4000
+        limits.basic.priority = self.priority
         limits.job_memory = memory_bytes
         try:
             check(set_job(self.handle, 9, ct.byref(limits), ct.sizeof(limits)))
@@ -127,7 +137,7 @@ class ProcessJob:
             startup.hStdInput, startup.hStdOutput, startup.hStdError = input_handle, output_handle, output_handle
             process, thread, pid, _ = _winapi.CreateProcess(
                 command[0], subprocess.list2cmdline(command), None, None, True,
-                0x4 | 0x4000 | 0x08000000, None, str(cwd), startup)
+                0x4 | self.priority | 0x08000000, None, str(cwd), startup)
             self.process, self.pid = process, pid
             try:
                 # The child cannot execute, spawn workers or allocate its main
@@ -162,7 +172,8 @@ class ProcessJob:
                 affinity, system = SIZE(), SIZE()
                 check(get_affinity(handle, ct.byref(affinity), ct.byref(system)))
                 processes.append({"pid": pid, "name": Path(name.value).name, "private_bytes": memory.private,
-                                  "working_set_bytes": memory.ws, "affinity_mask": affinity.value})
+                                  "working_set_bytes": memory.ws, "affinity_mask": affinity.value,
+                                  "priority_class": get_priority(handle)})
             except OSError as error:
                 # A process can exit after enumeration but before metadata reads.
                 # Kernel job accounting/limits remain available for the whole tree.

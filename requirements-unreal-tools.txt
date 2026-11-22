@@ -1,0 +1,2 @@
+# Optional image comparison for UE validation; the viewer itself does not need it.
+Pillow==13.0.0
