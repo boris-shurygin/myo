@@ -39,6 +39,14 @@ exit 0, 18,00 s. В диагностическом графе привязка �
 устанавливались. Разбор AST всех изменённых Python-файлов и `git diff --check`
 прошли. Эти проверки не подтверждают устранение визуальных дефектов.
 
+При публикации обнаружены новые коммиты `origin/main` до `f03f336`.
+Они объединены с десктопным снимком `0808e10`; в конфликтах
+`docs/validation.md` и `tests/README.md` сохранены обе группы добавленных
+записей. После объединения тот же выбранный набор повторён с
+`--basetemp .cache/pytest-emil-handoff-merged-20261122`: **41 passed in 9,00 s**.
+Полный training-набор после объединения не запускался; описанные выше пять
+ошибок сбора относятся к окружению и состоянию до объединения.
+
 ## Emil: таймаут первого состояния живого MuJoCo — 2026-11-22
 
 Пользовательский запуск `20261122T162024532935Z-render-emil` имел
@@ -877,6 +885,2293 @@ MuJoCo, мышечный закон, телеметрия и обучение н
 Команды и устройство образца — в [flesh-activation.md](flesh-activation.md).
 Следующая задача — одна активная анатомическая мышца, затем риг/мост и кожа;
 готовность полного D1 не заявляется.
+
+## Объединение Linux-исследований и десктопной ветви — 2026-11-14
+
+Перед публикацией main сохранён код и отчёты Linux-исследований, затем
+объединены опубликованные изменения Unreal и план ASE из `origin/main`
+(`7d838d4`). Конфликты README и двух журналов разрешены с сохранением
+обоих направлений; устаревшее утверждение об отсутствии UE-проекта заменено
+на фактический статус десктопа. Новых запусков обучения не было.
+
+На объединённом дереве выполнено вне sandbox, чтобы проверить и localhost UDP:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+**223 passed,1 skipped,6 warnings in100,35 s**.
+Лог:`runs/main_publish_2026_11_14_pytest.log`.
+Пропущен тест поверхностей BodyParts3D: на ноутбуке нет подготовленного
+`data/bodyparts3d/manifest.json`. Причина отдельно подтверждена командой
+`python3 -m pytest -q -rs tests/test_unreal_muscles.py` из той же venv.
+Нормали и экспорт костей проверены; это не запуск UE/Flesh или GUI на Linux.
+
+`git diff --cached --check` пройден. У документального SVG убраны только
+концевые пробелы; до/после сравнены разобранные XML-элементы, геометрия и текст.
+В публикацию не включены generated weights/rollouts/assets и личный
+`Untitled.ipynb`; его содержимое проверено на неизменность по SHA.
+Выводы серии сохранены отдельным разделом
+[отчёта о накопительной экономизации](arm-accumulated-economy.md#выводы-для-следующих-опытов--2026-11-14).
+
+## Накопительная экономизация — 2026-11-13
+
+Протокол до запуска: [arm-accumulated-economy.md](arm-accumulated-economy.md).
+Новый schema `myo.arm_accumulated_economy.v1` явно сохраняет task+effort reward;
+старый source-pinned weakening adapter не редактировался. Родительские веса,
+короткая история, задержки, активация и независимая series elasticity прежние.
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_economy_curriculum.py
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Focused: **2 passed in3,46 s**, `runs/arm_economy_curriculum_tests.log`.
+Полный sandbox-запуск: **220 passed,1 failed,6 warnings in112,52 s**,
+`runs/arm_economy_curriculum_pytest.log`. Единственный сбой — запрет localhost
+UDP-сокета. Отдельный разрешённый запуск той же неизменённой UDP-проверки:
+
+```bash
+.venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+```
+
+**1 passed in0,37 s**. Все221 различных проверок пройдены суммарно в двух
+запусках; единого полного221-passed запуска вне sandbox не было.
+Проверяются fixed-reference gate, full/tail затраты, неизменная физика при тех
+же командах, точный новый reward, настоящий PPO update, перенос nominal,
+сохранение RMSprop и отказ при подмене сохранённого reward.
+
+Обучение выполнено командами из [протокола](arm-accumulated-economy.md):
+`train_arm_economy_curriculum.py --out runs/arm_economy_curriculum_10ms/main`,
+затем `train_arm_economy_continuous_control.py --reference
+runs/arm_economy_curriculum_10ms/main --out runs/arm_economy_curriculum_10ms/continuous`.
+Оба запуска завершены;nice19/ionice idle,CPU12–13,Torch/BLAS1,четыре
+последовательные DummyVecEnv и один evaluation process. Initial перенесена
+с прежнего controller;веса/RMSprop сохранены,все метрики свежих трёх native
+оценок совпали с исходными. Первые два отчёта continuous control точно совпали
+с первым циклом короткого контроля;дальше продолжались last weights/RMSprop.
+
+Фактически по22528 PPO transitions/1760 SGD в каждой из трёх ветвей,
+ещё704 принятых auxiliary SGD у intervention. Всего67584 transitions,
+5280 PPO SGD,704 auxiliary SGD,без KL-обрезаний. Цепочка11 принятых шагов
+проверена по parent path/SHA;сохранённый source checkpoint не менялся.
+Все snapshots executed source совпали с текущими файлами. Сводка и проверяющий
+script:`runs/arm_economy_curriculum_10ms/study_summary.json` и `summarizer_source.py`.
+
+Локально3/3 на75°:mean(a²)−15,07%,RMSE0,226→0,471° в fixed допуске.
+Exploratory secondary выбран до transfer по не худшему RMSE каждого старта:
+−14,34%,0,224°. Control best=initial;continuous last дороже исходного на8,75%.
+Аудит actual deterministic traces показал,что у primary потеря позиционной
+награды в19,47 раза выше выигрыша effort. Сам по себе этот расчёт не проверяет
+арифметику GAE и не устанавливает причинное объяснение всех PPO gradients.
+
+`finalize_arm_economy_curriculum.py --root runs/arm_economy_curriculum_10ms/main
+--continuous runs/arm_economy_curriculum_10ms/continuous --precision-matched
+--out runs/arm_economy_curriculum_10ms/transfer`:все группы завершены.
+Primary/secondary pilot19/20 и18/20 против20/20,known test9/11 и7/11 против10/11.
+Новые60/90°6/6 у обоих. Удержание75°20 с:1/1 у обоих,comparative gate пройден;
+экономия14,91%/14,15%,RMSE0,6086°/0,3683° против0,4759°.
+Physical failures0. Полные36 train/validation после отказа retention не выполнялись.
+Control baseline pilot/known-test воспроизведены точно;continuous best имеет
+те же bytes/metadata,поэтому его transfer отчёты явно reused от control.
+
+`probe_arm_economy_perturbations.py --transfer
+runs/arm_economy_curriculum_10ms/transfer/summary.json --out
+runs/arm_economy_curriculum_10ms/perturbations`:16 свежих native эпизодов,
+по8 на55/75/95/125°,±1 Н на100 мс с2,5 с,эпизод6 с. Исходные8 pulse rows
+переиспользованы по SHA. На75° оба2/2,включая сравнительные ограничения;
+Primary8/8 абсолютных pass,но gate не пройден на125° по точности.
+Secondary6/8,оба провала125°. Physical failures0. Проверены actual force
+steps,prehistory и реакция native qvel;нет rescue torque/reset.
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_economy_curriculum_10ms/main/weakening/cycle_10_ppo_1.zip \
+  --mass .5 --tilt 30 --initial-angle 75 --target 75 --seconds .05
+```
+
+Пять физических шагов,failure=false (`runs/arm_economy_curriculum_demo_smoke.log`);
+это проверка загрузки,не новая оценка качества. GUI не открывался.
+`py_compile` новых modules/runners/tests и `git diff --check` прошли.
+Все jobs завершены;default исходный,после transfer веса/параметры не менялись.
+
+## Ослабление команд — 2026-11-13
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_weakening.py
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Focused после исправления KL-проверки: **2 passed in5,93 s**;
+после добавления moment-aware regression: **3 passed in7,83 s**.
+Первый полный sandbox-запуск: **217 passed,1 failed,6 warnings in148,04 s**.
+Итоговый после нового loss: **218 passed,1 failed,6 warnings in176,86 s**.
+Единственный сбой — запрет локального UDP-сокета. Отдельный разрешённый запуск:
+
+```bash
+.venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+```
+
+**1 passed in0,40 s**. Все219 различных проверок пройдены суммарно:
+218 в итоговом sandbox-запуске, неизменённый UDP-тест отдельно вне sandbox.
+Единого полного219-passed запуска вне sandbox не было.
+Логи: `runs/arm_weakening_tests_checked.log`, `runs/arm_weakening_pytest.log`,
+`runs/arm_weakening_objective_tests.log`, `runs/arm_weakening_objective_pytest.log`.
+
+Проверяются causal gate синтетических labels, сохранение `g@mu`, настоящее
+уменьшение nominal-команды через веса, отсутствие обновления critic на auxiliary
+шаге, точная likelihood независимой Beta, исходная физика, PPO update,
+strict roundtrip и полный откат weights/RMSprop при KL-отказе.
+Парная regression-проверка нового loss подтверждает меньший RMS сдвига
+активного момента-прокси при сохраняющемся уменьшении команд.
+Первый focused-запуск1 passed/1 failed выявил потерю малой положительной
+Beta KL в float32; проверка перенесена в float64. Лог сохранён отдельно.
+
+Initial20-case оценка `runs/arm_weakening_10ms/checked/initial.zip` полностью
+совпала с baseline по всем метрикам; deterministic-команды исходной policy
+при переносе сохранены. Один preflight до обучения остановился на сравнении
+tuple-условий со списками из JSON. Исправлено нормализацией pilot в JSON-форму;
+0 PPO transitions/0 auxiliary updates, `pilot/aborted.json`. Дополнительная
+парная native-диагностика показала побитовое совпадение действий/наблюдений
+на семи завершённых условиях до остановки; это не новая полная assessment.
+
+Завершён [matched pilot ослабления](arm-weakening.md):16x Beta в обеих ветвях,
+task-only PPO против auxiliary weakening+PPO. Actual бюджет20480 PPO transitions,
+1600 PPO SGD,159 auxiliary attempts, включая3 попытки начавшейся неоценённой
+фазы; это не полностью выполненные четыре цикла каждой intervention.
+Coarse остановлен ради меньшего auxiliary LR; fine/moment — после двух циклов
+без принятого улучшения. Все checkpoints/статусы/снимки source в ignored
+`runs/arm_weakening_10ms/`, сводка `study_summary.json`.
+
+Frozen auxiliary+backtracking candidate: pilot20/20, mean(a²)−1,9497%,
+tail coactivation−0,9451%, RMSE0,79560→0,80137°. Дополнительные native оценки:
+6/6 local,35/36 train+validation,10/11 known test,3/3 удержания по20 с;
+physical failures0. Строгий retention **не пройден** на удержании30°:
+RMSE0,374735→0,737691° при допустимом ухудшении0,25°. Все прежние pass
+по абсолютным task-порогам сохранены, но кандидат не заменяет исходное демо.
+
+Отдельный `scripts/evaluate_arm_weakening_perturbations.py` проверил original
+и candidate на55/75/95/125°,±1 Н касательной силы на COM payload на100 мс
+с2,5 с в6-с эпизодах. Оба8/8,physical failures0,comparative gate пройден.
+Проверены десять force steps, одинаковая prehistory пары±pulse и различие
+реальной qvel после pulse. Это проверка небольших возмущений, не общая
+гарантия устойчивости. Отчёт `perturbations/summary.json`.
+
+После добавления schema dispatch в viewer:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_weakening.py \
+  tests/test_arm_timing.py tests/test_arm_relaxation.py tests/test_arm_correlated_relaxation.py
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_weakening_10ms/backtracking/fraction_0.5.zip \
+  --mass .5 --tilt 30 --initial-angle 20 --target 75 --seconds .05
+```
+
+Итоговый focused по указанным четырём файлам: **10 passed in7,62 s**
+(`runs/arm_weakening_final_focused.log`).
+Headless demo: пять native steps,0,05 с, failure=false; это проверка загрузки,
+не оценка motor skill (`runs/arm_weakening_demo_smoke.log`). GUI не открывался.
+Старые pinned-модули и демонстрационный checkpoint не менялись.
+`py_compile` новых modules/runners, loader dispatch и `git diff --check` прошли.
+Python3.12.16,Torch2.15.0+cpu,MuJoCo3.17.0,SB3 2.9.2,NumPy2.5.4,
+Gymnasium1.4.0; `checked/environment.json`. Обучение/оценки ограничены CPU12–13,
+nice19/ionice idle,Torch/BLAS1,одним evaluation worker.
+
+## Коррелированный остаток исследования — 2026-11-12
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_correlated_relaxation.py
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Focused: **2 passed in7,71 s**. Полный sandbox-запуск: **215 passed,
+1 failed,6 warnings in143,29 s**. Единственный сбой — запрет localhost UDP.
+Отдельный разрешённый запуск вне sandbox:
+
+```bash
+.venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+```
+
+**1 passed in0,35 s**. Все216 разных проверок пройдены в двух запусках;
+единого полного запуска216 passed вне sandbox не было. Логи:
+`runs/arm_correlated_10ms_tests.log`, `runs/arm_correlated_10ms_pytest.log`.
+Результат отдельного UDP-теста сохранён в выводе инструмента.
+
+Новые проверки: точная joint log-probability с якобианом sigmoid, положительная
+полноразмерная ковариация, равные одномерные маргиналы диагонального контроля,
+подавление момента-прокси корреляцией, конечные градиенты, перенос nominal,
+неизменная физика при одинаковых командах, PPO update, strict roundtrip.
+Это не проверка успеха моторного обучения.
+
+Native-пробы выполнены двумя запусками [описанного исследования](arm-correlated-exploration.md):
+grid9 на75° и три проверочных положения; затем узкий вариант0,05/0,001
+на55/65/75/85/95/125°, с диагональным контролем. По64 команды каждого
+распределения, полный native snapshot, первая команда10 мс и общее
+продолжение90 мс. Reward на10 baseline-шагах каждого состояния совпала
+с исходным wrapper и efficiency-добавками до1e−12. Общий probe gate
+не пройден на125°; локальный PPO-пилот разрешён отдельно с сохранением
+высоких углов в retention gate. Native GUI не открывался.
+
+`.venv/bin/python3 -m py_compile src/myo/arm_correlated_relaxation.py
+scripts/probe_arm_correlated.py scripts/train_arm_correlated.py
+scripts/train_arm_relaxation.py` и `git diff --check` прошли.
+Python3.12.16,Torch2.15.0+cpu,MuJoCo3.17.0,SB3 2.9.2,NumPy2.5.4,
+Gymnasium1.4.0; `runs/arm_correlated_10ms/environment.json`.
+
+`scripts/audit_arm_correlated_gradients.py --checkpoint
+runs/arm_correlated_10ms/low_lr_rounds/continuous/initial.zip --out
+runs/arm_correlated_10ms/gradient_audit_checked` собрал1024 transitions без
+optimizer updates. Проверено побитовое равенство всех весов и buffers до/после.
+Reconstructed gradient diagnostic не доказывает корректность reward attribution
+или успех обучения; метод и пределы интерпретации — в отчёте.
+
+PPO-пилот завершён: по16384 transitions, восемь полных20-case оценок;
+все candidates20/20, physical failures0.933/990 SGD, по6 KL-остановок
+из16 rollout на ветвь. Выбранные pilot candidates формально дешевле исходной
+лишь на0,000417%/0,001627%; коактивация не уменьшилась. Практического
+успеха нет. После завершения учебных блоков отдельная стадия extended checks
+остановлена в начале повторной оценки original; незаконченные результаты
+не используются. Для изменённых candidates test/long-hold проверки не заявляются.
+Итог сохранён из полных pilot artifacts, `status=complete,success=false`,
+`low_lr_rounds/finalizer_source.py`; демонстрационная policy исходная.
+
+Actual parent→initial проверка: `policy.pth` побитово одинаковы, совпали
+все40 тензорных записей RMSprop, изменён назначенный LR. Initial двух
+ветвей и их первый4096-step блок побитово одинаковы по weights/RMSprop;
+первый блок совпал и по всем20-case метрикам. Исходный checkpoint не менялся.
+Данные: `runs/arm_correlated_10ms/low_lr_rounds/{summary.json,table.json}`;
+логи `runs/arm_correlated_10ms_low_lr_rounds.log`. Отдельный preflight LR1e−5
+остановлен после4096 transitions/4 SGD из-за KL7,7…39,9;
+его результат не смешан с новым matched запуском1e−7.
+
+После полного pytest менялись только runners/отчёты, не физика, reward,
+distribution module или tests. Финальный `py_compile` включает также
+`scripts/audit_arm_correlated_gradients.py`. Повторный `git diff --check` прошёл.
+
+## Согласованное расслабление в PPO — 2026-11-12
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_relaxation.py tests/test_arm_efficiency.py
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Focused: **4 passed in5,79 s**. Полный sandbox-запуск: **213 passed,
+1 failed,6 warnings in127,86 s**. Единственный сбой — прежний запрет
+localhost UDP-сокета. После разрешённого запуска этого теста вне sandbox:
+
+```bash
+.venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+```
+
+**1 passed in0,27 s**. Итого все214 различных проверок пройдены
+в двух запусках; единого полного запуска214 passed вне sandbox не было.
+Логи: `runs/arm_relaxation_10ms_focused.log`,
+`runs/arm_relaxation_10ms_pytest.log`; результат отдельного UDP-теста
+зафиксирован в выводе инструмента.
+
+Проверены точные likelihood совместной/факторизованной смесей, одинаковые
+маргиналы и разная корреляция, конечные градиенты actor и энтропии,
+перенос nominal-команд, PPO update, strict roundtrip и идентичность
+физических результатов при одинаковых командах. Проверка энтропии
+не устанавливает малую дисперсию её Monte Carlo оценки.
+
+Физическая диагностика:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/probe_arm_relaxation.py \
+  --out runs/arm_relaxation_10ms/probe
+```
+
+Четыре состояния55/75/95/125°,16 native branches по200 мс; все80
+контрольных шагов совпали с независимым продолжением исходной среды
+с точностью1e−10 по углу/скорости/активациям/натяжениям/capacity.
+Расслабление0,25 через100 мс снижает квадрат активации на30–31,5%,
+разница угла<0,025°. Это проверка локальных направлений, не выученный навык.
+Запущен matched PPO по [протоколу](arm-coordinated-relaxation.md).
+
+`.venv/bin/python3 -m py_compile src/myo/arm_relaxation.py
+scripts/probe_arm_relaxation.py scripts/train_arm_relaxation.py
+scripts/demo_arm_preacher.py` и `git diff --check` выполнены успешно.
+После полного pytest исправлен только диагностический callback нового runner:
+pressure читается перед шестью новыми каналами, добавлены progress logs.
+Физика, reward, распределение и serialization после pytest не менялись.
+
+Окружение: Python3.12.16, Torch2.15.0+cpu, MuJoCo3.17.0,
+SB3 2.9.2, NumPy2.5.4, Gymnasium1.4.0. Ресурсы и версии также сохранены
+в `runs/arm_relaxation_10ms/environment.json`. Native GUI не открывался.
+
+Matched PPO завершён нормально: по65536 transitions, independent5120 SGD,
+joint5093(одна KL-остановка из64 rollout). Initial обеих ветвей совпали
+побитово по `policy.pth` и `policy.optimizer.pth`. Все40 тензорных записей
+RMSprop совпали с исходным parent; LR назначен1e−5 вместо1e−4.
+Обе initial20-case оценки совпали с baseline по всем метрикам.
+Новой допустимой policy нет: best=initial. Итоговые baseline checks:
+6/6 дополнительных test,35/36 прежних train/validation,10/11 известного test,
+3/3 удержаний по20 с; все assessment failures0. Эти unchanged-best результаты
+не являются достижением нового обучения. Основной запуск2126,96 с,
+`status=complete`, `success=false`; лог `runs/arm_relaxation_10ms_comparison.log`.
+
+Дополнительная физическая диагностика:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12,13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/audit_arm_relaxation.py \
+  --root runs/arm_relaxation_10ms/comparison \
+  --out runs/arm_relaxation_10ms/action_audit_final
+```
+
+Выполнена из одного и того же native snapshot; по64 одношаговых samples
+каждой initial policy и контрольная mean-проба, горизонт100 мс.
+Настоящая reward-формула сверена на10 контрольных шагах с wrapper до1e−12.
+Без остаточного шума: mean(a²)−1,523%, максимальная разница угла0,00191°,
+скорости0,0713°/с; return delta`+9.65e-5`. Joint со случайным остатком:
+8/64 экономных проб с положительной разницей return; independent3/64.
+Это короткий conditional return без critic bootstrap, **не PPO advantage**.
+Средние return deltas отрицательные из-за скорости; детали в отчёте.
+Лог `runs/arm_relaxation_10ms_action_audit_final.log`, traces и summary
+в одноимённом каталоге. Это не обучение и не новое качество controller.
+
+Новый checkpoint schema проверен в общем demo loader:
+
+```bash
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_relaxation_10ms/comparison/joint/best.zip \
+  --mass .5 --tilt 30 --initial-angle 75 --target 75 --seconds .03
+```
+
+Три10-мс шага, failure=false. Это headless plumbing; выбранные веса исходные,
+дополнительное исследование выключено, GUI не проверялся. Лог:
+`runs/arm_relaxation_10ms_demo_smoke.log`. Все обучающие/оценочные jobs завершены.
+
+## Устойчивое экономичное удержание 10/10 мс — 2026-11-12
+
+```bash
+nice -n 19 taskset -c 12-13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_efficiency.py
+nice -n 19 ionice -c 3 taskset -c 12-13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Focused: **2 passed in 5,45 s**. Физика/наблюдения совпадают с исходным
+10/10-мс стендом при тех же командах, стоимость считается по фактической активации;
+новый checkpoint загружается с optimizer, gate отвергает jitter/замедление.
+Полный запуск: **211 passed,1 failed,6 warnings in224,40 s**. Единственный
+сбой — `PermissionError` при localhost UDP в sandbox, не изменение reward.
+Этот тест повторён с разрешённым локальным сокетом:
+
+```bash
+.venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+```
+
+Отдельный повторный запуск: **1 passed in0,44 s**,
+лог `runs/arm_efficiency_10ms_udp_pytest.log`. Все212 проверок пройдены
+суммарно в полном sandbox-запуске и повторе единственного socket-теста;
+единого полного запуска212 passed вне sandbox не выполняли.
+Логи остальных проверок: `runs/arm_efficiency_10ms_pytest.log` и focused output.
+Обучение выполняется по [заранее записанному протоколу](arm-efficiency-10ms.md),
+лог `runs/arm_efficiency_10ms_aligned.log`. До обновления policy исходная сеть
+прошла20/20 локальных/retention условий; это baseline, не результат экономизации.
+
+После фиксации initial двух ветвей проверены SHA вложенных `policy.pth` и
+`policy.optimizer.pth`: Control и Effort совпадают побитово. Первые32768
+Control повторили все численные нетайминговые поля CSV Stability (32 rollout),
+не являются независимым seed. Execution identity исходного и сохранённого
+Stability best совпала; это основание переиспользовать их итоговые replay.
+
+Проверен вход нового contract в demo (только plumbing, не новый навык):
+
+```bash
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_efficiency_10ms/aligned/stability/best.zip \
+  --mass 0.5 --tilt 30 --initial-angle 75 --target 75 --seconds 0.03
+```
+
+Три10-мс шага, failure=false; настоящий GLFW viewer не открывался.
+
+Основной опыт завершил163840 новых transitions и12800 SGD без KL-остановок:
+Stability32768,Control/Effort по65536. Все assessment physical failures0.
+Новые допустимые best не найдены,выбраны initial; результаты last и критерии
+приведены в отчёте. Control/Effort last:15/20;2,620°;mean(a²)0,07021 и
+17/20;2,663°;0,06056. Это не успешная экономизация.
+
+После завершения оптимизации и полного итогового replay исходной policy
+остановлены только повторы одинаковых best. Выполнен:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-13 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/finalize_arm_efficiency.py \
+  --out runs/arm_efficiency_10ms/aligned
+.venv/bin/python3 runs/arm_efficiency_10ms/aligned/summarize.py
+```
+
+Finalizer проверил одинаковые weights,execution contracts и побитово
+равные pilot physical traces. `summary.json`:status=complete,success=false;
+`finalization.json` фиксирует reuse. Неизменившаяся policy:6/6 дополнительных
+движений,35/36 прежних train+validation,3/3 удержаний по20 с,10/11 известного
+test. Лог —`runs/arm_efficiency_10ms_finalization.log`.
+
+С тем же resource-префиксом выполнены одноразовые диагностические источники:
+
+```bash
+.venv/bin/python3 runs/arm_efficiency_10ms/aligned/probe_activation_bias.py
+.venv/bin/python3 runs/arm_efficiency_10ms/aligned/probe_concentration.py
+```
+
+В первой пробе фиксирован вход policy,20 с команд с10-мс периодом,
+активационный фильтр сверяется с нативными1-мс подшагами:
+max error2,22e−16. Шум дал положительное смещение средней активации,
+снижение разброса его уменьшило. Вторая проба —одна closed-loop траектория
+75°,seed0,4 с,без обучения/смены weights:Beta×4 дала RMSE1,250° и RMS
+скорости8,975°/s;Beta×16 —0,593° и2,612°/s. Это диагностика механизма,
+не новая выученная policy или проверка обобщения. Источники/NPZ/JSON с SHA
+сохранены в ignored каталоге. Логи рядом: `*_activation_bias.log`,
+`*_concentration.log`. Все workers закрыты.
+
+После исключения повторных replay в runner выполнен синтаксический контроль:
+
+```bash
+.venv/bin/python3 -m py_compile src/myo/arm_efficiency.py \
+  scripts/train_arm_efficiency.py scripts/finalize_arm_efficiency.py \
+  scripts/demo_arm_preacher.py
+```
+
+Ошибок нет. Изменение только организации отчётов/кэша не выдается за
+повторное полное обучение: текущий результат получен сохранённым исходником
+runner в каталоге опыта. Модуль reward/физические исходники после испытаний
+и начала обучения не менялись; новые checkpoints продолжают strict-load.
+
+## Аудит усилий и коактивации — 2026-11-12
+
+```bash
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_tension_diagnostics.py
+```
+
+**2 passed in0,16 s**. Проверены порядок усреднения коактивации,реальные
+знаки/плечи моментов и нулевая механическая мощность при статическом усилии.
+Pinned dynamics/timing/reward/observations/checkpoints не редактировались.
+Полный pytest сегодня не повторялся;это новые read-only диагностические скрипты.
+
+С CPU12–13,nice19,ionice idle,Torch/BLAS1 выполнены:
+
+```bash
+.venv/bin/python3 scripts/audit_arm_tension.py \
+  --out runs/arm_effort_curriculum/tension_audit --workers 2
+.venv/bin/python3 scripts/audit_effort_gradients.py \
+  --out runs/arm_effort_curriculum/tension_audit/gradient_analysis.json
+.venv/bin/python3 runs/arm_effort_curriculum/tension_audit/derive_analysis.py
+```
+
+Полные resource-префиксы и методика —[в отчёте](arm-tension-audit.md).
+282 эпизода,64000 решений,8 контроллеров/режимов:старые5 policy+heuristic
+на18 train/27 validation,новая policy+heuristic на6 отдельных пробах.
+Основной replay завершён за478,98 с,все jobs закрыты;training не запускался.
+Все старые pass/failure,RMSE иmean(a²) совпали с историческими оценками
+(RMSE delta<1e−9°,cost delta<1e−12). Новый15°/30-с probe подтверждает
+сильную коактивацию и падение capacity proxy BIClong до0,778 при0,5 кг.
+Сравнение75° отдельно исключает влияние нижней пассивной пружины.
+
+Первые1024 matched учебных перехода восстановлены точно по физике;
+logp в оригинальном batch4 совпал точно,value max error1,91e−6.
+Batch1024 даёт logp roundoff до1,526e−4;в начальном surrogate ratio1
+вычислен с одинаковым ядром. Проверка неизменности всех policy tensors
+и optimizer_steps прошла:градиенты измерены без обновления весов.
+Reward delta соответствует`-.01*mean(a²)` с ошибкой≤1,71e−17.
+Нормы actor-gradient:task6,625,effort credit1,409,entropy regularizer0,173
+в этом начальном full-batch diagnostic;это не весь реальный PPO-run.
+АртефактыJSON/NPZ и snapshots источников остаются локальными ignored.
+
+## Поэтапный PPO при10/10 мс — 2026-11-11
+
+```bash
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_curriculum.py tests/test_arm_timing.py
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Результаты: **5 passed in3,04 s**; **207 passed,6 warnings in109,26 s**.
+Полная регрессия выполнена с разрешённым локальным UDP-сокетом.
+Проверено сохранение весов/моментов RMSprop между заданиями,изменение LR
+в schedule и optimizer,strict reload и следующий реальный PPO-update.
+Это проверка механизма продолжения,а не освоения заданий.
+Запущен `scripts/train_arm_curriculum.py --out runs/arm_timing/curriculum_10ms`
+с теми же ограничениями CPU/потоков;[протокол и результаты](arm-curriculum-10ms.md).
+
+После добавления явного resume и защиты от ложного плато при улучшении полного
+train gate повторён полный набор: **208 passed,6 warnings in91,85 s**;
+лог `runs/arm_curriculum_pytest.log`. Первое обучение завершено:
+локально9/9 train,6/6 validation;расширенный набор27/27 train,8/9 validation.
+Запущено продолжение той же стадии с меньшим LR:
+
+```bash
+.venv/bin/python3 scripts/train_arm_curriculum.py \
+  --out runs/arm_timing/curriculum_10ms_refine \
+  --resume runs/arm_timing/curriculum_10ms/angle_range/best.zip \
+  --learning-rate 0.00003
+```
+
+Полная команда использует те же nice/ionice/taskset/BLAS ограничения выше.
+Решение о продолжении принято по validation,без чтения промежуточных test-оценок.
+
+Обучение завершено,программа остановлена перед массами/ориентациями:
+
+| Лучшие веса | Train | Validation | Test |
+| --- | --- | --- | --- |
+| Local precision,131072 | 9/9;1,373° | 6/6;0,945° | 6/6;1,084° |
+| Angle range,229376 | 27/27;0,916° | 8/9;1,001° | 10/11;1,524° |
+
+Здесь средние tail RMSE последней секунды,physical failures0. Условия0,5 кг,
+плечо30°,capacity1,4 с. Прежние6 validation-условий проходят все проверки
+расширения/уточнения. Уточнение3e−5 выполнило65536 переходов/5120 updates
+без KL-stop,но best остался входным parent;last val8/9;2,309°.
+Первый запуск360448 фактических переходов,вместе с уточнением425984;
+счётчик выбранной линии229376. Провалыval/test относятся к неизученной
+промежуточной цели25°,проверка меньшего LR их не устранила.
+
+Проверен строгий loader нового best через headless-demo:
+
+```bash
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_timing/curriculum_10ms/angle_range/best.zip \
+  --mass 0.5 --tilt 30 --initial-angle 20 --target 75 --seconds 4
+```
+
+Результат4 с,failure=false,full RMSE14,040539° с учётом начальной ошибки55°.
+Для того же перехода итоговый test:tail RMSE0,184843°,
+установление1,09 с,перелёт0,193873°. GUI не проверялось.
+Вес/ориентация и reward экономии не расширялись. Логи и checkpoint остаются
+локальными ignored;[подробный отчёт](arm-curriculum-10ms.md).
+
+## Прямой PPO с новым таймингом руки — 2026-11-11
+
+С CPU12–15,nice19,ionice idle и одним Torch/BLAS-потоком выполнены:
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_timing.py
+.venv/bin/python3 -m pytest -q
+```
+
+Timing-проверки: **3 passed in3,59 s**,повтор после уточнения общей нормировки
+**3 passed in3,68 s**. Полная регрессия: **205 passed,6 warnings in120,35 s**,
+включая UDP-тесты вне socket sandbox;лог `runs/arm_timing_pytest.log`.
+Проверены10-мс транспорт,отдельная активация15/50 мс,lossless pending FIFO,
+native replay,реальный fresh PPO-update,пустой начальный optimizer и строгий
+тайминг checkpoint. Эти проверки не означают освоение motor task.
+
+Запущено самостоятельное обучение с прежними4×128 SiLU/RMSprop/LR1e−5,
+без переноса weights/optimizer,предиктора и иерархии:
+
+```bash
+.venv/bin/python3 scripts/train_arm_timing.py --out runs/arm_timing/fresh_10ms
+```
+
+Новые задержка/период10/10 мс;physics1 мс,остальная механика прежняя.
+После262144 transitions и20480 RMSprop updates остановка по validation-плато,
+не по cap1048576. Все256 rollouts выполнили по80 updates;KL-остановок0.
+Последние веса:train0/18;19,561°,validation0/27;17,785°,известный test0/8;17,432°,
+physical failures0. Best остался initial:0/18;18,851°,0/27;17,128°,0/8;16,801°.
+Повторные train/validation оценки после reload точно совпали с кривой.
+Полезная policy не получена;не объявляем снижение задержки причиной неуспеха:
+прежний успешный checkpoint имел длительную предысторию обучения.
+Демо-loader распознаёт новый отдельный контракт;GUI пока не проверялось.
+[Полный протокол](arm-timing-10ms.md).
+
+После добавления нового demo-loader:
+`.venv/bin/python3 -m pytest -q tests/test_demo.py` — **16 passed in1,19 s**.
+Реальные headless-запуски (с тем же resource-prefix):
+
+```bash
+.venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_timing/fresh_10ms/last.zip --mass 1 --tilt 120 --initial-angle 125 --target 125 --seconds 4
+.venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_exploration/stall_audited_continuation/best.zip --mass 2 --tilt 120 --initial-angle 135 --target 135 --seconds 4
+```
+
+Оба корректно загрузились и завершили4 с без physical failure. Новый10-мс
+checkpoint:400 решений,full RMSE19,3759°;старый40/20-мс:200 решений,
+full RMSE4,7133°. Это проверка runtime-совместимости,не matched-сравнение
+обучения:цели/массы разные,а full RMSE включает холодный переходный процесс
+и не равна tail-метрике основных таблиц. Новая GUI-сессия не открывалась.
+Учебные и оценочные workers закрыты после завершения прогона.
+
+## Верхняя нейросеть над frozen lower — 2026-11-11
+
+С прежним префиксом CPU12–15,nice19,ionice idle,Torch/BLAS1 выполнены:
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_neural_upper.py
+.venv/bin/python3 scripts/train_arm_neural_upper.py --lower runs/arm_hierarchy/inverse_cold_grid/best.zip --out runs/arm_hierarchy/neural_upper --warm-updates 2000 --ppo-steps 32768
+.venv/bin/python3 scripts/demo_arm_hierarchy.py --motion test_lower
+```
+
+Тесты upper: **2 passed in3,79 s**. Проверяют маскирование ответа эвристики,
+тот же physical replay через frozen lower,досчёт двух flush-интервалов,
+отсутствие lower weight updates при настоящем PPO-step,self-contained
+checkpoint без исходного lower-file и renderer-adapter через оба wrappers.
+Первый training запуск остановился до warmup:timing guard обнаружил,что
+последние два интервала больше не содержат новых заданий. После исключения
+их из imitation pairs выполнен полный запуск2000 warm updates +32768 PPO.
+
+Best —imitation1500. Вся neural hierarchy:train11/11;mean RMSE угла1,030°,
+validation5/5;1,021°,известный test3/3;1,043°,physical failures0. Lower frozen.
+Upper PPO:validation0/5 после16384,3/5 после32768 против5/5 у warmup;
+не улучшил best. Выбранный critic ещё начальный и не нужен для исполнения;
+EV обученной PPO-ветви нельзя приписывать выбранному imitation-checkpoint.
+Условия прежние:120–135°,1 kg,наклон120°,capacity1,6 s.
+Headless default-демо с обоими neural policies:302 steps,failure=false,
+test_lower RMSE1,3751°. Новое GUI-окно не открывалось.
+
+Первая полная регрессия нового этапа:201 passed,1 failed. Причина —добавленный
+renderer-тест читал загруженный env до обязательного `reset`;исправлен setup
+теста,реальные physics/policy не менялись. Повтор двух upper checks успешен;
+итоговый полный запуск: **202 passed,6 warnings in115,15 s**,включая localhost
+UDP вне socket sandbox. Лог: `runs/arm_hierarchy/pytest_final.log`.
+Подробный отчёт —[arm-neural-upper.md](arm-neural-upper.md).
+
+График нижнего этапа построен Matplotlib3.10.7/NumPy2.5.4 в изолированном
+временном uv-окружении;зависимости проектной `.venv` не менялись:
+
+```bash
+UV_CACHE_DIR=/tmp/myo-plot-cache MPLCONFIGDIR=/tmp/myo-mpl \
+uv run --no-project --python .venv/bin/python3 \
+  --with matplotlib==3.10.7 --with 'numpy<3' python3 scripts/plot_arm_hierarchy.py
+```
+
+SVG сохранён в `docs/images/arm-hierarchy-trajectories.svg`,PNG-preview
+просмотрен локально;это график численных rollouts,не проверка GLFW-окна.
+
+## Иерархия ускорений руки — 2026-11-11
+
+Команды ниже выполнены локально с префиксом `nice -n19 ionice -c3 taskset -c12-15`,
+`OMP_NUM_THREADS=OPENBLAS_NUM_THREADS=MKL_NUM_THREADS=1`; тяжёлые jobs последовательно.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_hierarchy.py
+.venv/bin/python3 scripts/train_arm_hierarchy.py --out runs/arm_hierarchy/feasibility --heuristic
+.venv/bin/python3 scripts/train_arm_hierarchy.py --out runs/arm_hierarchy/ppo_lr1e5 --steps 65536
+.venv/bin/python3 scripts/train_arm_hierarchy.py --out runs/arm_hierarchy/ppo_stall_lr1e5 --steps 65536 --broaden
+```
+
+**5 passed in3,49 s**: производные и развороты траекторий, очередь ускорений
+40–60 ms/досчёт конца, точное native-воспроизведение одинаковых excitations,
+отсутствие текущей и прошлых позиционных целей, реальный PPO-update/strict
+roundtrip и перенос actor при фиксированной старой цели без нового goal-входа.
+Это проверка механизма,не результата обучения.
+
+Heuristic allocator:12/13,physical failures0,mean RMSE угла2,117°,ускорения
+0,8123 rad/s². Обе fresh-PPO ветви завершены по65536 transitions,gate не
+пройден. Без расширения best=last:train0/7,val0/3,test0/3;с расширением
+best=initial,также0/7,0/3,0/3. Полная таблица,правила отбора и дальнейший
+опыт с переносом —[arm-acceleration-hierarchy.md](arm-acceleration-hierarchy.md).
+
+Python3.12.16,Torch2.15.0+cpu,MuJoCo3.17.0,Gymnasium1.4.0,SB3 2.9.2.
+Исходная git-база4c77d52,новые модули локальные. Physics/policy источники,
+проверяемые прежними checkpoint,не изменялись. Изначальный запуск SubprocVecEnv
+в sandbox остановился при bind локального IPC-сокета; оба выполненных
+four-worker запуска разрешены вне socket sandbox с прежними CPU-ограничениями.
+
+Дальнейшие jobs выполнены последовательно:
+
+```bash
+.venv/bin/python3 scripts/train_arm_hierarchy.py --out runs/arm_hierarchy/fixed_goal_actor_lr1e5 --steps 65536 --initial-actor runs/arm_exploration/stall_audited_continuation/best.zip
+.venv/bin/python3 scripts/pretrain_arm_inverse.py --out runs/arm_hierarchy/inverse_relabelled --updates 3000
+.venv/bin/python3 scripts/pretrain_arm_inverse.py --out runs/arm_hierarchy/inverse_augmented --updates 3000 --augment-from runs/arm_hierarchy/inverse_relabelled/best.zip
+.venv/bin/python3 scripts/pretrain_arm_inverse.py --out runs/arm_hierarchy/inverse_counterfactual --updates 1500 --augment-from runs/arm_hierarchy/inverse_relabelled/best.zip --native-selection
+.venv/bin/python3 scripts/pretrain_arm_inverse.py --out runs/arm_hierarchy/inverse_cold_grid --updates 3000 --native-selection --cold-grid
+```
+
+PPO с переносом:0/7 train,0/3 val,0/3 test,validation RMSE4,908°.
+Суммарно три PPO-ветви196608 transitions;это не успешный PPO-lower.
+Первый inverse:6/7,3/3,2/3. Два добавочных раунда завершились по stop
+после1000 updates без улучшения своего selection,best=initial.
+
+**Итог inverse_cold_grid:**3298 train examples/11 episodes,1500 validation/5
+episodes,Adam1e−3,3000 updates,best2000 по native validation.
+Train11/11;mean RMSE1,075°,расширенный validation5/5;1,122°,известный
+test3/3;1,136°,physical failures0. Эти результаты получены без PPO-обучения
+нижнего actor в финальной ветви. Нейросеть верхнего уровня пока не обучена.
+Условия:1 kg,наклон120°,локальная зона120–135°,capacity1 в reset,6 s.
+Известный test после анализа провала134° не является новым независимым holdout.
+
+После всех изменений выполнен единый полный запуск с localhost UDP вне
+socket sandbox и прежними ограничениями ресурсов:
+
+```bash
+.venv/bin/python3 -m pytest -q
+.venv/bin/python3 scripts/diagnose_arm_hierarchy.py runs/arm_hierarchy/inverse_cold_grid/best.zip --out runs/arm_hierarchy/inverse_cold_grid/diagnosis.json
+.venv/bin/python3 scripts/demo_arm_hierarchy.py --motion test_lower
+```
+
+**200 passed,6 warnings in95,14 s**. Лог: `runs/arm_hierarchy/pytest.log`.
+Новые8 behavioral checks включают renderer-only reference без изменения
+native command/physics и selection,который предпочитает выполнение движения
+низкой teacher-MSE. Предупреждения —существующие Gymnasium Box-bound warnings.
+Обнуление acceleration-input итоговой policy:validation RMSE0,990→9,056°.
+Headless demo:302 steps,failure=false,RMSE1,4006° на test_lower. Новое
+GLFW-окно не открывалось;проверены headless-путь и renderer-adapter без GUI.
+В этой ранней проверке default ещё был `inverse_cold_grid/best.zip` с
+эвристическим upper;текущий default —обе neural policies,см.раздел выше.
+
+## Подготовка curriculum экономии усилий — 2026-11-10
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q \
+  tests/test_arm_exploration.py tests/test_arm_reward_curriculum.py
+```
+
+**6 passed in26,00 s**. Проверены прежние физические/likelihood/roundtrip
+инварианты и защита effort-selection от дешёвого провала цели или превышения
+допустимой ошибки. Используется прежний `position_efficiency` wrapper;
+runner задаёт коэффициенты явно и сохраняет их с новым training snapshot.
+Изменённые веса награды не допускают переноса старой plateau-reference.
+Исходный успешный checkpoint и pinned physical/reward modules не изменены.
+Протокол —[arm-effort-curriculum.md](arm-effort-curriculum.md).
+
+Полный запуск выполнен с теми же CPU/priority/BLAS ограничениями вне socket
+sandbox,чтобы включить локальный UDP-loopback:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+**192 passed,6 warnings in95,50 s**. Это единый полный запуск,UDP не исключён.
+Warnings —существующие Gymnasium observation-space предупреждения.
+
+Четыре последовательных training jobs завершены:weight0/0,1 при LR1e−5,
+по65536 transitions;weight0/0,1 при LR3e−6,по32768. Всего196608 transitions.
+Best всех четырёх остался initial:новой policy,сохранившей все18 train и27
+validation pass со снижением затрат,нет. Last меньшего LR со штрафом
+дешевле last контроля на4,398% по равновзвешенному mean(a²) train/validation,
+но оба проходят16/18 и25/27. Это не успех экономизации и не доказанное плато.
+Полные таблицы/выбор —в журнале опыта,данные —
+`runs/arm_effort_curriculum/comparison.json`.
+
+Начальные policy/optimizer serialized payloads первого matched-опыта
+побитово совпали с parent;первые1024 исходных учебных перехода совпали
+по физике/командам/mean/logp. Разница reward равна ожидаемому штрафу;
+max absolute error1,70e−17. Для выбранных best проверены checkpoint SHA,
+совпадение policy payloads и физического/input/detector contract с parent
+после удаления только reward mode/коэффициентов. Старый test8/8;0,670°
+переиспользован только для неизменившегося parent,не для новых last.
+
+Отдельно с тем же resource-prefix:
+
+```bash
+.venv/bin/python3 scripts/diagnose_arm_effort.py
+```
+
+Выполнены15 native replay(5 policy×3 удержания),по200 шагов,без physical
+failures. Диагностика разделила position/speed fractions:для Control LR1e−5
+Hold135°,tilt150°,2 кг position fraction1,0,speed fraction0,333,RMS скорости
+7,665°/s против0,779°/s у parent. Для Activation0.1 LR1e−5 Hold135°,tilt120°
+ошибка5,363° при RMS скорости0,254°/s. Нельзя считать эти разные провалы
+одной лишь нехваткой активации или одним лишь дрожанием.
+Артефакт —`failure_diagnostics.json`,включая per-step forces/activation/commands.
+Наблюдаемое несовпадение position-only reward и speed-критерия pass
+зафиксировано как направление следующей проверки,не как установленная
+единственная причина неуспеха PPO. Все свои training/diagnostic/test jobs
+завершены с exit0;новых работающих процессов обучения не оставлено.
+
+## Продолжение PPO с журналом эпизодов — 2026-11-10
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_exploration.py
+```
+
+Результат: **4 passed in15,95 s**. Новый реальный PPO-сценарий с двумя worker
+и двумя rollout проверил512 записанных переходов и два завершённых эпизода,
+пересекающих update. Веса с включённым и выключенным audit побитово совпали;
+сырые advantages сопоставлены с исходными time/worker после SB3 flatten.
+Проверены полный train+validation gate,прежний detector/контракт/roundtrip.
+Это проверка диагностического кода,а не успеха дальнейшего обучения.
+Изменены runner и отдельный read-only audit;физические модули,наблюдения,
+награда,action mapping и `arm_exploration.py` остаются прежними.
+
+Дополнительный запуск с тем же resource-prefix:
+
+```bash
+.venv/bin/python3 -m pytest -q \
+  --deselect=tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+.venv/bin/python3 scripts/report_arm_exploration.py \
+  --roots runs/arm_exploration/stall_audited_continuation \
+  --output runs/arm_exploration/audited_comparison.json
+.venv/bin/python3 runs/arm_exploration/analyze_audited_continuation.py
+```
+
+Тесты: **191 passed,1 deselected,6 warnings in80,04 s**. Исключён только
+ранее проверенный вне sandbox UDP-loopback тест:создание socket здесь запрещено.
+Это не заявление о новом полном запуске192 passed.
+
+Продолжение с неизменными физикой/PPO/LR/reward завершилось после114688
+переходов,6825 optimizer steps,1247,1 s по`train_and_validation_stage_passed`.
+Отдельный deterministic assessment подтвердил **18/18 train;0,800°**,
+**27/27 validation;1,027°**,**8/8 test;0,670°**,failures0 во всех наборах.
+Все policy tensors/contract/timestep best и last совпали. Runner/audit
+source snapshots совпали с SHA в metadata. В журнале572 завершённых
+учебных эпизода;script анализа использует исходные traces,не повторный
+frozen-policy replay. Test оценивался после выбора checkpoint и остаётся
+известным набором прошлых опытов,а не новым независимым holdout.
+Подробные результаты и ограничения —в журнале опыта;новые weights и данные
+остаются ignored в`runs/arm_exploration/`.
+
+Headless demo отдельно запущен с новым best,`--mass 2 --tilt 120
+--initial-angle 135 --target 135 --seconds 4 --output
+runs/arm_exploration/stall_audited_continuation/demo_135_tilt120.jsonl`:
+200 native v2 telemetry строк,4,0 s,failure false,full RMSE4,713°.
+Этот full RMSE включает начальный переходный процесс;tail RMSE2,442°
+получен отдельно в assessment,их не смешиваем. Viewer/GLFW не запускался.
+Полный gzip-аудит прочитан до конца:114688 переходов;runner/audit/exploration
+source snapshots совпали также с текущими файлами. Все свои training,
+assessment,analysis,test и demo jobs завершены с exit0.
+
+## Причинное исследование при застое — 2026-11-10
+
+Протокол: [arm-stagnation-exploration.md](arm-stagnation-exploration.md).
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_exploration.py \
+    tests/test_arm_reward_curriculum.py tests/test_arm_workload.py
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Целевой запуск: **8 passed in7,06 s**. Полный: **189 passed,1 failed in67,44 s**;
+единственная ошибка —sandbox запрещает создание UDP socket в
+`test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation`.
+Этот же тест отдельно повторён с тем же resource-prefix вне sandbox:
+**1 passed in0,18 s**. Это не единый полный запуск190 passed.
+Проверены detector/reset,неизменность native transitions/reward,перенос функций
+и RMSprop,равенство PPO forward/evaluate_actions log probabilities при pressure1,
+рост variance без сдвига mean,конечные градиенты,реальное PPO-обновление и strict
+checkpoint roundtrip с сохранением optimizer state. Эти проверки не устанавливают
+качество движения;парное обучение/assessment выполняются отдельно.
+
+Парный пилот завершён:по65536 переходов. Off train13/18,val14/27;7,500°,test4/8;
+7,799°;stall train14/18,val17/27;4,891°,test6/8;2,714°. Все deterministic,
+failures0. Best=last в обеих ветвях;при assessment проверено равенство всех
+policy tensors/contract/timestep,результаты last повторно использованы.
+SGD5044/4995 (target-KL активен),время475,92/482,45 с. Контракты исходной
+физики/reward не менялись. Внешний read-only `/proc` probe подтвердил CPU12–15,
+nice19 всех6 собственных процессов и summed RSS2,133 GiB между оценками.
+
+```bash
+# Каждая команда с тем же nice/ionice/taskset/OMP/BLAS-prefix выше.
+.venv/bin/python3 scripts/train_arm_exploration.py --mode off --root runs/arm_exploration/off
+.venv/bin/python3 scripts/train_arm_exploration.py --mode stall --root runs/arm_exploration/stall
+.venv/bin/python3 scripts/report_arm_exploration.py --roots runs/arm_exploration/off runs/arm_exploration/stall
+```
+
+В standalone head probe100000 samples из сохранённых screenshot-alpha/beta
+при pressure1 доли>95% у TRIlong/TRIlat/TRImed43,03/2,06/17,46%;средние сохранены.
+Это проверка распределения,не движение. После добавления resume/adaptive stop
+в runner целевые проверки повторены:**2 passed in4,88 s**,в том числе перенос
+уже156-channel модели без потери tensors/counters. AST4 новыхPython-файлов passed.
+Строгий policy module после пилота не изменялся;исходный runner сохранён
+в каждом root,а продолжение использует новый runner snapshot.
+
+Завершены ещё две фазы stall:131072(23/27;2,408°,stop`budget_cap`) и32768
+(25/27;1,192°,stop`validation_stage_passed`). Initial каждого совпал с last
+parent. Вторая фаза использовала`--steps0 --adaptive-stop` и перенесённый
+reference/counter;она остановилась по gate,а не по плато. Source module
+policy/physics не менялся. Итог от общего parent:229376 новых переходов.
+
+```bash
+# Все команды с тем же resource-prefix,последовательно.
+.venv/bin/python3 scripts/report_arm_exploration.py \
+  --roots runs/arm_exploration/stall_continuation runs/arm_exploration/stall_until_plateau \
+  --output runs/arm_exploration/continuation_comparison.json
+.venv/bin/python3 runs/arm_exploration/diagnose_final.py
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_exploration/stall_until_plateau/best.zip \
+  --mass 2 --tilt 135 --initial-angle 125 --target 125 --seconds 4
+.venv/bin/python3 scripts/demo_arm_preacher.py --seconds .2
+```
+
+Все exit0. Final train16/18;1,291°,validation25/27;1,192°,отдельная
+проверка6/8;2,666°,physical failures0. Полный18/18 train-gate не пройден,
+экономизация не начиналась. Best/last tensors/contract/timestep совпадают
+в обеих фазах;assessment last переиспользован. Пробные14 frozen-policy
+прогонов(mean / base samples / broad samples) не участвовали в отборе;
+все passfalse по строгому критерию,failures0. На130° broad samples уменьшили
+tail error11,29→2,38…3,69°,но settled fraction лишь0,235…0,510.
+На135° broad error6,24…6,83° против7,01° mean. Это иллюстрация остаточных
+режимов,не новый статистический benchmark.
+
+Новый demo checkpoint прошёл4-секундный headless запуск125→125°,mass2,tilt135:
+failurefalse,full RMSE3,011°(включает переходный процесс). Старый default controller
+загружен и прошёл0,2-секундный smoke безfailure;это не проверка точности движения.
+Native GLFW/view/input здесь не запускались. Demo поддерживает строгие
+exploration/reward loaders и явные initial/target;старые defaults сохранены.
+
+После добавления переноса plateau-состояния целевые тесты:**3 passed in5,88 s**;
+проверка защищает accumulated reference от подмены любым малым новым best.
+После прогонов runner дополнен сохранением block counter до выхода по gate
+и восстановлением счётчика старых gate-summary по history:это исправление
+остановки будущих продолжений,не изменение выполненных policy/rollouts.
+Финальный повтор целевого файла:**3 passed in4,99 s**. AST5 новых/изменённых
+Python-файлов passed;для всех4 roots подтверждены завершённый status,SHA best
+checkpoint,неизменный exploration source и соответствие runner snapshot его
+записанному SHA. `git diff --check` без ошибок. Все собственные training,
+assessment,probe и headless sessions завершились exit0;обучения в фоне не оставлено.
+
+## Выходная Beta-head на проблемных состояниях — 2026-11-10
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 runs/problem_poses/inspect_output_head.py
+```
+
+Exit 0. Три screenshot-состояния воспроизведены; конечные углы совпали с
+manifest с допуском1e−8°. Прочитаны raw logits,alpha,beta,mean,STD и производные
+среднего по logits;по100000 Beta samples/состояние с seed0. Выход
+`Linear(128,12)→Softplus+0.05→Beta`,deterministic mean;скрытые функции SiLU.
+У трёх разгибателей при q142,48° alpha22,023/12,229/24,274,
+beta5,193/19,166/10,974:floor0,05 не достигнут. P(u>0,95) соответственно
+0,0064332/4,9446e−18/5,4959e−7 при фиксированном состоянии.
+Хвосты добавлены отдельным проходом по сохранённым параметрам без повторной
+симуляции:96-node Gauss–Legendre, независимая сверка192 nodes для всех36
+интегралов (18 мышечных распределений×2 порога),max relative difference
+8,01e−13,exit0. Script затем дополнен этим же расчётом для повторяемости.
+Исходные данные —ignored `runs/problem_poses/output_head.json`.
+Это диагностика выходов,не история нахождения действий во время PPO.
+Код policy/физики и веса не изменялись;новое обучение/pytest не запускались.
+
+## Эвристика из идентичных проваленных состояний — 2026-11-10
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 runs/problem_poses/same_state_heuristic.py
+```
+
+Exit 0. Три learned-прогона воспроизведены до 4 с, затем команды заменены
+эвристикой на 2 с без вмешательства в физическое состояние/задержки. Изменён
+только горизонт truncation 4→6 с при reset; на 4 с углы, скорости, активации,
+силы, плечи сил, относительные длины волокон и capacity совпали с исходными
+кадрами с абсолютным допуском 1e−10. Первое попадание в ±1° от исходной цели
+через 0,64/0,70/0,94 с; конечные углы 124,973/119,971/29,923°, failures 0/3.
+Это времена пересечения полосы, не критерий времени установления.
+
+В отдельной диагностике копии мышц каждой исходной позы интегрированы 300 мс
+при фиксированной общей длине с неизменной первой командой сети/эвристики.
+Это не native-движение руки и не прогноз движущегося сустава. SHA исходных
+q/qvel/observation/полных muscle state vectors до и после проб совпал.
+При 142,48° net muscle torque сети/эвристики −6,543/−9,585 Н·м; при 20,52°
++7,466/+8,645 Н·м. В последней позе эвристика запрашивает BRA 42,23% вместо
+29,92% сети, при немного меньших командах бицепсу. Native endpoint-моменты
+антагонистов на исходных кадрах: 0,047/0,037/0,124 Н·м по модулю.
+Данные и код остаются в ignored `runs/problem_poses/`; таблицы в галерее.
+Обучение и код физики/контроллеров не менялись, pytest заново не запускался.
+
+## Силы и механические рычаги на проблемных снимках — 2026-11-10
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 runs/problem_poses/inspect_forces.py
+```
+
+Exit 0. Повторены три пары четырёхсекундных прогонов: конечные углы
+совпали с manifest снимков с точностью 1e−8°, активации — с абсолютным
+допуском 1e−10. На каждом шаге сохранены шесть сил сухожилий, плечи сил,
+моменты, активации, bias/constraint/passive-limit и состояние контакта.
+Артефакт — ignored `runs/problem_poses/muscle_forces.json`; таблицы добавлены
+в галерею. При цели 125° TRIlong сети даёт 555,92 Н × 4,61 мм = 2,57 Н·м,
+эвристики — 330,48 Н × 8,72 мм = 2,88 Н·м: сравнение активаций разных поз
+не отражает сравнение моментов. В старом E8 при цели 30° подтверждена
+поддержка пассивного ограничителя 1,224 Н·м в ошибочной позе 20,52°.
+Код симуляции, policy и условия не менялись; новых обучений не проводилось.
+
+## Скриншоты проблемных положений — 2026-11-10
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env MUJOCO_GL=egl \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 runs/problem_poses/capture.py
+```
+
+Exit0. Сохранены и визуально просмотрены7 PNG1440×1080:три пары policy/heuristic
+и дополнительный кадр контактных оболочек. Снимки на4-й секунде реальных
+deterministic-прогонов с2 кг. Два примера —selected final position-only,
+третий —E8 (это явно подписано). Наклон/условия/камера совпадают внутри пары;
+camera fit уточнён для целевой/провальной позы на private render model/data.
+Первый общий-ROM render тоже завершился exit0,затем заменён более читаемым fit.
+
+Пары q policy/heuristic:target125°,tilt135° —142,476/125,015°;
+130→120°,tilt120° —142,437/120,010°;
+target30°,tilt45° —20,519/29,988° (E8).
+Для каждого кадра SHA integration-state MuJoCo,полных muscle states,
+observations и telemetry до/после рендера совпал. Это не тест GLFW-окна/ввода.
+Core physics/viewer не изменялись;новые pytest для получения снимков не нужны.
+PNG headers/dimensions,завершение manifest и source SHA проверены отдельным
+stdlib-скриптом. Полные условия/идентичности policy —в `runs/problem_poses/manifest.json`,
+галерея —`runs/problem_poses/README.md`. Все снимки и их source остаются в ignored runs/.
+
+## Завершение поэтапной награды и активации эвристики — 2026-11-10
+
+После paired65536-transition пилотов position-only продолжена adaptive-фазой
+из last. Initial validation побитово равна parent last; stopping initial-check
+не считается учебным прогрессом. После229376 переходов/17549 SGD фаза
+завершилась exit0 по`validation_plateau_two_blocks`,best/last13/27;7,97351°.
+Все training/evaluation выполнялись последовательно,nice19,CPU12–15,
+ionice idle,Torch/BLAS1. При освобождении evaluation-пула проверены6 собственных
+процессов и summed RSS2,131 GiB между проверками;affinity/nice сохранены.
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/evaluate_arm_reward_curriculum.py \
+  --roots runs/arm_reward_curriculum/native runs/arm_reward_curriculum/position_only \
+    runs/arm_reward_curriculum/position_continuation --workers 2 --include-test
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 runs/arm_reward_curriculum/contact_escape_source.py
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/audit_arm_reward_rollout.py \
+  --controllers runs/arm_reward_curriculum/native/best.zip \
+    runs/arm_reward_curriculum/position_only/best.zip \
+    runs/arm_reward_curriculum/position_continuation/best.zip \
+  --output runs/arm_reward_curriculum/reward_rollout_1p5kg.json --angle 125 --tilt 135 --mass 1.5
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/probe_arm_heuristic_activation.py
+```
+
+Все exit0. Train/test native10/18 и2/8;position-only pilot10/18 и2/8;
+после продолжения13/18 и4/8. Test не использовался для выбора checkpoint
+или продолжительности обучения;physical failures0. Схемы/контракты checkpoint
+проверены loader,outputs сохранены в ignored roots. Экономизация не запускалась.
+Escape-проба:три одинаковых состояния на2 с подтверждены SHA256;из142,45°
+эвристика пересекла125° через0,68 с,full extensors —через0,52 с,learned не вышла.
+Моментные значения относятся к endpoint,не среднему по20-ms интервалу.
+Проба эвристики прошла52/52 известных провальных условий сетей;выходы
+возбуждения и активации не смешивались. Максимальный sampled-пик бицепса59,67%,
+трицепса≈100%;tail-max30,30% и64,35% соответственно.
+Попытка построить необязательную Matplotlib-фигуру завершилась
+`ModuleNotFoundError`:библиотеки нет в venv. Зависимости не устанавливались,
+результаты представлены таблицами/JSON. Новых регрессионных прогонов после
+изменения только runner/диагностик не добавляли;проверки reward/serialization ниже.
+Финальные AST-проверки7 изменённых/новых Python-файлов прошли;для всех3
+выбранных policy подтверждены SHA checkpoint,pinned workload/reward source
+и сохранённого runner snapshot. `git diff --check` без ошибок.
+
+## Поэтапная награда руки — 2026-11-09
+
+План: [arm-reward-curriculum.md](arm-reward-curriculum.md).
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_arm_reward_curriculum.py tests/test_arm_workload.py
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+```
+
+Первая команда:6 passed in5,00 s. Полный запуск:187 passed,1 failed in67,88 s;
+единственный failure — запрет создания UDP-сокета sandbox в
+`test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation`.
+Повтор только этого теста вне sandbox:1 passed in0,19 s. Это два запуска,
+не единый прогон188 passed. `git diff --check` без ошибок.
+Pinned SHA `arm_workload.py` совпал с контрактом родителя E10.
+Новые контракт/loader/reward не делают старые checkpoint совместимыми молча.
+Training-результаты записываются отдельно после фактического завершения.
+
+## Разбор провалов по ориентации руки — 2026-11-09
+
+Локальной `.venv/bin/python3` выполнена агрегация сохранённых `best_validation`
+и `best_test` E8/E10:144 строки на модель,12 на каждый наклон. Проверены размеры
+групп и48/48 pass при0,75 kg у обеих моделей. Статические моменты восстановлены
+из `runs/arm_workload_audit/audit.json` через `C+A*cos(tilt)+B*sin(tilt)`;
+assert остатка<1e−12 Nm выполнен для всех использованных поз. Exit0;
+сводка `runs/arm_workload/angle_analysis.json`,описание E13 в журнале.
+Новых симуляций/обучения не было. Менялись только документы; pytest не запускался.
+
+Для E14 той же `.venv/bin/python3` прочитаны tail-активации E8/E10 и временные
+ряды `hold_joint/preload_probe_2kg.json`; exit0. Числа в таблице — средние
+трёх сгибателей/трёх разгибателей, не силы и не проценты запаса момента.
+
+Для E15 stdlib-скриптом `.venv/bin/python3` сверены сохранённые reward terms,
+суммы tail-наград и аналитический пример position/velocity; exit0. Assert
+подтвердил более высокую tail-награду heuristic и разность excitation-cost
+меньше1e−5 до multiplier. Использована формула с `1-exp(-1)` из
+`arm_precision.py`. Результат:`runs/arm_workload/reward_balance_analysis.json`.
+Физика,награда и policy не изменялись; новых training/evaluation прогонов нет.
+
+## Ограничение фонового обучения на ноутбуке — 2026-11-09
+
+По просьбе владельца оставлен один основной опыт `hold_joint`. Для его дерева
+из 10 процессов проверены affinity CPU 12–15 и nice 19; существующие потоки
+обработаны через `/proc/PID/task`, I/O приоритет установлен `ionice -c 3`.
+Использованы `os.sched_setaffinity`, `os.setpriority`, затем проверены значения
+через `/proc`, `ps` и `os.sched_getaffinity`. Другие пользовательские процессы
+не изменялись.
+
+Вспомогательный `fatigue_refine` завершён SIGTERM вместе с дочерними процессами
+после сохранённой validation на 16384 новых шагах; exit 143 ожидаем для этой
+остановки. Основной процесс продолжает работу, физика/learning rate не менялись.
+`free -m`: available RAM 2179 → 5493 MiB; swap остаётся занят, принудительной
+очистки не было. Повторный `ps` подтвердил отсутствие вспомогательных Python
+процессов. Новых training/test/GUI запусков для этой настройки не потребовалось.
+
+## Разные нагрузки/ориентации и затраты — 2026-11-09
+
+План/журнал: [arm-load-orientation-efficiency.md](arm-load-orientation-efficiency.md).
+
+Последовательные проверки после ограничения нагрузки:
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/probe_arm_workload_exploration.py \
+  --controller runs/arm_workload/hold_joint/best.zip \
+  --output runs/arm_workload/hold_joint/exploration_probe.json
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/evaluate_arm_efficiency.py \
+  --roots runs/arm_workload/fatigue_control runs/arm_workload/fatigue_03 --workers 2
+```
+
+Обе exit0. Основное обучение временно SIGSTOP и возобновлено через SIGCONT
+в`finally` без reset/RNG restart; snapshot пробы — SHA`f347eef47e27…`,
+best после393216 дополнительных transitions. Детерминированная probe-wrapper
+побитово воспроизвела6 сохранённых validation-строк. Всего24 эпизода:
+deterministic2/6,stochastic0/18; physical failures0. В худших двух положениях
+sampled-команды не исправили~18° ошибку; в остальных выросла RMS скорости.
+Шум/mean — частичное отличие, а не установленная причина всего провала.
+
+Baseline E8 завершилась по`validation_plateau_two_blocks`:458752 дополнительных
+transitions,35735 SGD,best2,240°;56/72,last2,498°;50/72,failures0.
+Проба`probe_arm_workload_preload.py --angle 125 --tilt 135 --mass 2`
+на этом best: learned cold/equilibrium17,907°/17,912°,
+heuristic0,01389°/0,01550°. Reset-preload сохранилq/qvel/time и дал
+статический баланс−9,271183 Nm приaext0,442807; learned сразу снижаетu до0,3007.
+Это диагностические reset-условия, не помощь policy во время обучения.
+
+Перед E10 повторено`python3 -m pytest -q tests/test_arm_workload.py` в проектной
+venv с nice19/CPU12–15/одним BLAS потоком: **4 passed in3,74 s**.
+Runner E10 с`--hold-targets 30 60 90 120 135 --hold-start-offsets 0 10`
+создал9 учебных пар/324 комбинации, initial validation72 побитово равна best
+родителя E8. Новая training-фаза ещё не является успешной motor policy;
+actual runner source/spec/parent SHA сохранены в её root.
+
+E10 затем завершилась exit0 по`validation_plateau_two_blocks`:131072 новых
+transitions/10240 SGD,best65536 —2,098°;57/72,last2,214°;55/72,
+failures0. Проверки не меняли PPO,наград,наблюдений или исходной механики.
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/probe_arm_workload_coverage.py \
+  --controllers runs/arm_workload/hold_joint/best.zip \
+  runs/arm_workload/hold_joint_corrective/best.zip \
+  --output runs/arm_workload/coverage_probe.json --workers 2
+```
+
+Exit0.12 predefined **train**-условий:hold120/135°×tilt120/150°×0,5/1/2 kg,
+capacity1,4 s. Принадлежность каждой ячейки training-spec проверена.
+E8/E10:5/12;7,118° и6/12;6,843°. Native heuristic:12/12;0,01298°.
+Physical failures0. Провал есть на самих учебных условиях,а не только между
+углами validation. После двух плато совместное обучение остановлено;
+вся последующая evaluation использует уже выбранные frozen snapshots.
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/evaluate_arm_workload.py \
+  --roots runs/arm_workload/hold_joint runs/arm_workload/hold_joint_corrective \
+  --kind hold_joint --workers 4
+```
+
+Exit0. Отдельный заранее определённый test72 —holds30/60/90/120°,
+6 промежуточных tilt,массы0,75/1,5/2 kg,capacity1. Обе selection frozen до test;
+strict replay best/last побитово равен сохранённой validation у обеих моделей.
+E8 initial/best/last:5,634°;25/72 /2,650°;54/72 /2,878°;51/72.
+E10 initial/best/last:2,650°;54/72 /2,518°;52/72 /2,640°;53/72.
+Все432 test-эпизода без physical failure. Выбор checkpoint по test не менялся.
+При более низкой средней ошибке E10 best прошла меньше удержаний,чем E8 best;
+универсальное управление разными грузами/ориентациями не получено.
+
+```bash
+nice -n 19 ionice -c 3 taskset -c 12-15 env \
+  OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_workload/fatigue_03/matched_efficiency.zip \
+  --mass 2 --tilt 30 --seconds 16 --scripted \
+  --output runs/arm_workload/fatigue_03/demo_2kg.jsonl
+```
+
+Exit0,failure false,full-transition RMSE20,596° с изменениями целей.
+Телеметрия проверена:800 последовательных v2-кадров,один episode,
+simulation time0,02→16,00 s. Это headless-проверка загрузчика/непрерывности,
+а не новая оценка GUI и не ошибка установившегося удержания.
+`scripts/report_arm_workload.py --plot` с доступным локальным Matplotlib
+завершился exit0; сводка/PNG/SVG обновлены после финальных evaluation.
+Фигура из собственных агрегированных метрик сохранена как
+`docs/images/arm-workload-validation.svg`; геометрия/веса/rollouts в неё не включены.
+`py_compile` пяти изменённых training/evaluation/probe scripts и`git diff --check`
+завершились exit0. Физика,шаги,добавленные155 входов и checkpoint-source hash
+`arm_workload.py` за это продолжение не менялись; новых зависимостей не установлено.
+
+Efficiency: выбор обеих моделей frozen до test, одинаковые selector/parent/
+PPO/budget/validation; strict replay совпал у обеих. Test control2,008°;25/33,
+cost1,831°;26/33; mean active fraction−4,26%,mean a²−19,30%.
+Четыре20-s holds обе4/4:0,636/0,709°,active fraction−1,06%.
+Maximum per-muscle capacity loss0,062207→0,047442,но mean net-loss всех мышц
+снизилась только на1,25%,а coactivation выросла.10%-gate active fraction
+не достигнут. Полные числа/ограничения сравнения — в журнале E7.
+
+Исходное состояние сохранено коммитом `8ea11f9`. Старые physics/observations/
+policy contracts не менялись; новая среда/155-channel checkpoint отдельные.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_workload.py
+taskset -c 12 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/audit_arm_workload.py
+```
+
+Targeted: **4 passed in2,76 s**. Проверены точные native transitions при30/210°,
+1/2 kg, периодичность+360°, сохранение dynamics при новой cost и перенос
+старой функции/RMSprop в155 inputs с нулевыми новыми колонками, strict reload.
+Full suite: **185 passed,1 failed,6 warnings in190,44 s** при параллельном
+аудите/пробных процессах. Единственный failed — sandbox запрещает UDP socket.
+Повтор вне sandbox: **1 passed in1,14 s**. Все186 проверок выполнены;
+это не один полный186-pass запуск. Пакеты не менялись.
+
+Аудит exit0: масса подвижной руки без груза1,783386 kg; humerus1,99757 kg
+закреплён. Из672 статических условий2 недостижимы для разгибателей:
+135°,2,5 kg,capacity0,7,tilt120/150°. На изученных≤125° и≤2 kg статический
+запас есть. Исходная mean tail RMSE шести20-s удержаний1,878°,
+zero-extensor intervention18,688°. Это отключение команд без переобучения
+сгибателей, не доказательство обязательной коактивации.
+
+Smoke:
+
+```bash
+taskset -c 0,2,4,6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/train_arm_workload.py --stage mass \
+  --root runs/arm_workload_smoke --fixed-steps 1024 --check-steps 1024 --minimum-steps 32768
+```
+
+Exit0,4 среды×256,1024 transitions,80 SGD. Это plumbing, не успешный контроллер.
+Initial validation27 условий7,819692°;10/27, after7,901573°;10/27, failures0.
+Первые66k-опыты используют параллельную evaluation; smoke был с serial evaluation.
+Гиперпараметры, hashes parent/runner, версии, reset/sampling schedule и spec
+сохраняются в metadata. Actual runner source архивируется в каталоге опыта.
+Веса/rollouts в ignored `runs/arm_workload*`.
+
+Выполнены:
+
+```bash
+taskset -c 0,2,4,6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/train_arm_workload.py --stage mass \
+  --root runs/arm_workload/mass --minimum-steps 65536
+taskset -c 8,10,12,14 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/train_arm_workload.py --stage fixed \
+  --root runs/arm_workload/fixed_control --fixed-steps 65536
+```
+
+Обе initial validation равны smoke:7,819692°;10/27. Mass завершён после98304
+по success gate:1,963°;25/27. Fixed-control65536:best6,891°;10/27.
+На одинаковых65536 mass1,965°;22/27 против fixed last7,094°;9/27.
+После freeze strict replay best/last обеих веток совпал побитово;
+test33 при0,75/1,5/2,5 kg:mass2,658°;26/33, fixed best9,631°;8/33.
+Четыре20-s удержания приcapacity0,85 не пройдены (mass6,624°;0/4).
+Команда final evaluation:
+
+```bash
+taskset -c 8,10,12,14 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/evaluate_arm_workload.py \
+  --roots runs/arm_workload/fixed_control runs/arm_workload/mass --kind mass --long
+```
+
+Отдельная ветка `mass_capacity` обучена сcapacity0,7/1,0, прежними массами/
+заданиями/reward. После163840 новых transitions validation при0,85:
+**0,973°;25/27;failures0**,12800 SGD, `validation_stage_passed`.
+Ближние ориентации `hold_near`:147456 новых transitions,1,187°;11/12,
+failures0; success gate. Полный круг продолжается. Первоначальный процесс
+`hold_circle` завершился внешним SIGTERM/143; причина неизвестна. Последний
+checkpoint131072 новых transitions строго загружен в `hold_circle_resume`;
+weights/moments перенесены, среды/RNG перезапущены явно.
+
+Диагностика худшего125°/tilt135° на промежуточном circle checkpoint65536:
+`scripts/probe_arm_workload_preload.py`, exit0. Cold/preloaded learned дают
+17,68667°/17,68670°, heuristic0,00899°/0,00687°. Проверены неизменностьq/qvel/
+time при reset-preload и статический баланс−6,007326 Nm. Это диагностическое
+начальное состояние, не изменение runtime-динамики или помощь обучению.
+
+Offscreen `MUJOCO_GL=egl`: фактически отрисованы и просмотрены PNG при
+tilt30/120/210/300°,75° elbow,1 kg после1 s heuristic. Камера охватывает
+кости/груз/мышцы и сохраняет отдельные цветовые шкалы; изображения в ignored
+`runs/arm_workload/render_review/`. Это проверка визуализации ориентаций,
+не проверка новой PPO-policy или клавиатурного GUI.
+Headless CLI `scripts/demo_arm_preacher.py --controller runs/arm_workload/mass/best.zip --mass 2 --tilt 30 --seconds 16 --scripted`:
+exit0,16 s без failures/reset, telemetry800 кадров. Full-transition RMSE21,548°
+включает четыре смены цели и не заменяет tail-метрики.
+Текущая сводка:
+`.venv/bin/python3 scripts/report_arm_workload.py`.
+
+Продолжение E4 final evaluation выполнено с`--roots runs/arm_workload/mass_capacity
+--kind mass --long --workers 1`: exit0,strict validation replay best/last
+совпал с training evaluation четырёх workers. Общий fresh mass-test:
+1,782°;26/33;failures0. Четыре20-s удержания приcapacity0,85:
+**0,860°;4/4**,full-episode RMSE0,343/0,638/1,921/1,205°,
+установление0,56/0,66/0,40/0,30 s. Максимальная фактическая потеря capacity
+0,05673 у BICshort; physiological calibration этим не подтверждена.
+
+Тот же scripted CLI демо с`--controller runs/arm_workload/mass_capacity/best.zip`
+и`--mass 2 --tilt 30 --seconds 16 --scripted` завершился exit0 без failure.
+Телеметрия`mass_capacity/demo_2kg.jsonl`:800 кадров, единственный episode0,
+время0,02→16,00 s, последнее положение46,24° при цели45°.
+Full-transition RMSE20,495° включает смены цели и не является ошибкой удержания.
+Нового GUI smoke для этой policy не запускали.
+
+Полный круг E5 вышел на плато: первая фаза131072 сохранённых transitions,
+продолжение196608;best2,062°;20/24. Уточнение только LR3e−5→1e−5 из этого
+best,32768 transitions/2560 SGD,241,35 s:1,866°;22/24;failures0.
+Прошёл practical validation-gate, но125°/tilt135° остаётся с17,356° ошибки.
+Не смешивать этот критерий с успешностью каждого угла.
+
+E6: обе парные ветки2×512 завершены после65536. Initial policy/optimizer/
+pytorch tensor archives совпали побайтово. Control4987 SGD,1526,86 s;
+activation²-cost5066 SGD,1505,67 s. Efficiency-best со штрафом остался initial;
+снижение затрат без потери accuracy/pass не установлено. Tracking-best
+1,673°;25/27,mean a²0,030824 (initial0,030475);last2,315°;22/27.
+Код runner при E6 архивирован до более поздней смены efficiency-selection.
+
+```bash
+taskset -c 1,3,5,7 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/audit_arm_workload.py --effort-reference
+```
+
+Exit0: native heuristic на validation27 даёт0,232°;27/27,a²0,009137,
+active fraction0,060359; на20-s holds0,00479°;4/4,a²0,010383,
+active fraction0,057652. Это reference, не доказанный optimum.
+
+Postprocessing compile/diff checks прошли. Для evaluator проверено совпадение
+полного uncompressed ZIP+sidecar содержимого best/last E4 иinitial/energy-best E6
+(исключены только ZIP timestamps и внешняя SHA). Новая версия переиспользует
+evaluation только для таких идентичных архивов и одинакового списка условий;
+файловая SHA/metadata и strict replay результата по-прежнему проверяются.
+Reporter больше не импортирует training/Torch ради чтения JSON. Кривые
+группируются по точному validation-набору; по осиX — lifetime transitions,
+чтобы последовательные curriculum-фазы не выглядели запуском с одного parent.
+
+## Интерактивное PPO-демо руки — 2026-11-09
+
+[Запуск и клавиши](arm-interactive-demo.md). Launcher `scripts/demo_arm.sh`
+выбирает tested Python и прежний лучший none-controller
+`runs/arm_continuation/best.zip`; физика/observations/reward/веса не менялись.
+В этом позиционном viewer trigger фиксирован1, release/trigger keys выключены;
+generic viewer в остальных режимах сохраняет их. Ручные цели не перезаписываются
+автоматическим сценарием, если явно не указан `--scripted`.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_demo.py tests/test_vertical_viewer.py
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  bash scripts/demo_arm.sh --seconds 3
+.venv/bin/python3 -m py_compile src/myo/demo.py scripts/demo_arm_preacher.py
+bash -n scripts/demo_arm.sh
+git diff --check
+```
+
+Targeted: **18 passed in0,86 s**. Старый keyboard-сценарий расширен fixed-trigger
+вариантом; регрессия ожидания native cleanup вертикального viewer дополнена
+рукой. Проверяются сохранение реальной физики при GUI-edits и блокирование
+`0` только в fixed-trigger режиме. Новых dynamics/schema тестов не добавлялось.
+Full suite: **181 passed,1 failed,6 warnings in63,70 s**. Единственный failed —
+создание UDP-сокета, запрещённое sandbox. Повтор этого теста вне sandbox:
+**1 passed in0,14 s**. Все182 проверки выполнены, это не один182-pass запуск.
+Compile, shell syntax и diff-check: exit0.
+
+На реальном X11 desktop `:1` проверены окно, отрисовка и программное закрытие
+через3 simulated seconds. Из sandbox X11 недоступен; GUI smoke выполнялся
+вне sandbox. Первый запуск выявил зависание после public passive-handle close;
+его тестовый процесс завершён и заменён исправленным запуском. Исправление:
+как в `VerticalViewer`, собственный render-thread вокруг pinned MuJoCo3.17
+`_launch_internal`, ожидание `join()` до освобождения model/data и завершения
+GLFW. **Повторный GUI smoke exit0**, без зависания и physical failure.
+
+Отдельный inline прогон через настоящий `DemoViewer.poll()` с очередью
+клавиш↑/↓ и фиксированным trigger выполнил75→20→105→45° по200 шагов.
+Команды`0/-/=` не изменили trigger1. Во всех800 шагах запрошенная цель
+оставалась ручной, **16 s без reset/failure**, с родной динамикой задержки
+и series elasticity. Tail RMSE: **0,527/1,496/2,745/0,101°**.
+Результат — ignored `runs/interactive_arm_demo/controls.json`.
+
+Через `MUJOCO_GL=egl`, существующие временные PIL dependencies
+(`PYTHONPATH=/tmp/myo-supervised-plot-deps`) и `myo.demo.render_frame`
+сняты реальные конечные позы каждого участка,1280×960:
+`runs/interactive_arm_demo/goal_{75,20,105,45}.png`. Кадры75° и105° просмотрены:
+кости, отдельные объёмы брюшек/сухожилий, нагрузка1 kg, числовые сигналы,
+цветовые шкалы и правильная fixed-trigger подсказка видны, текст не перекрывается.
+Это процедурное изображение, не UE/Flesh/skin. Физические клавиатурные события
+на X11 не инжектировались: управление проверено на callback-очереди и real env.
+
+## PPO с absent/old20/new60 признаками — 2026-11-09
+
+Протокол: [arm-anticipation-ppo.md](arm-anticipation-ppo.md).
+Новый policy/extractor и strict loader вынесены в отдельный модуль;
+source-pinned `arm_precision.py`, `arm_learning.py`, `arm_anticipation.py`
+и физика не менялись. Демо научилось строго загружать новый тип policy.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_feature_comparison.py
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q \
+  tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+.venv/bin/python3 -m py_compile src/myo/arm_feature_comparison.py \
+  scripts/compare_arm_anticipation_ppo.py scripts/report_arm_anticipation_ppo.py \
+  scripts/demo_arm_preacher.py
+git diff --check
+```
+
+Новый regression: **3 passed in3,38 s**, проверены сохранение mean/value и
+RMSprop moments при подключении предиктора, неизменность frozen-весов при
+изменении private-весов после PPO, roundtrip и запрет подмены frozen encoder.
+Полный suite: **179 passed,1 failed,6 warnings in60,02 s**.
+Единственный failed — создание UDP-сокета в sandbox: `PermissionError`.
+Этот тест повторён отдельно вне sandbox: **1 passed in0,23 s**.
+Таким образом, выполнены все180 проверок; это не один полный180-pass запуск.
+Compile/diff — exit0.
+
+Завершены три headless CPU-ветки на ядрах0/2/4 с одним Torch/BLAS потоком,
+общим родителем212992, LR3e−5, по65536 новых переходов.
+Все три начальные validation совпали точно: **1,3147004645660703°;9/9**.
+Test не использовался для выбора; все initial/best/last hashes совместно
+зафиксированы в `frozen_selection.json` до открытия test.
+
+Фактические train-команды (exit0):
+
+```bash
+taskset -c 0 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/compare_arm_anticipation_ppo.py train --kind none
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/compare_arm_anticipation_ppo.py train --kind old20
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/compare_arm_anticipation_ppo.py train --kind new60
+taskset -c 0 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/compare_arm_anticipation_ppo.py evaluate
+```
+
+Всего196608 новых переходов; `fixed_equal_budget`, не плато.
+Trainable parameters172941 во всех ветках; frozen parameters55700/55700/73748.
+SGD5000/4996/5043, у каждой2/64 KL-stop; wall с validation792,98/809,80/811,83 s.
+Best validation: none1,148°;9/9, old20 1,196°;9/9, new60 initial1,315°;9/9.
+Last validation:1,148°;9/9,1,202°;8/9,1,632°;8/9.
+Строгие загрузки и точный replay best/last validation прошли, frozen digest
+неизменен. Вся none validation-история и SGD точно воспроизвели прежний
+none_3e5 запуск. Общие начальные trainable weights и полные RMSprop states
+трёх веток дополнительно сравнены по именам параметров: равны.
+
+Best test: none**2,264°;8/11**, old20**2,125°;9/11**, new60**1,940°;10/11**,
+но последний — initial с нулевым readout предиктора, а не выученная польза.
+Last test: **2,264°;8/11 /2,144°;8/11 /2,709°;7/11**.
+Все без physical failures. New60-last не прошёл удержания120/130/15°
+и подъём60→125°, то есть4/5 движений; none/old20-best проходят5/5.
+Прежний демо-controller не заменён, GUI не открывался.
+
+Артефакты/веса/rollouts в ignored `runs/arm_anticipation_ppo/`.
+
+После выбора выполнены (exit0):
+
+```bash
+taskset -c 0 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl \
+  .venv/bin/python3 scripts/report_arm_anticipation_ppo.py --plot
+taskset -c 0 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_anticipation_ppo/new60/last.zip --seconds 16 --scripted \
+  --output runs/arm_anticipation_ppo/new60/demo.jsonl
+```
+
+Прежние временные matplotlib dependencies; пакеты проекта не менялись.
+График просмотрен; после уточнения легенды new60-best как initial/zero readout
+функция `plot` отдельно выполнена повторно, без повторного расчёта диагностики.
+На5400 train-only наблюдениях new60-last h→mean меняет excitation в среднем
+на0,00050; validation1,632°;8/9→1,791°;8/9, h→zero1,856°;7/9.
+Old20-best mean-ablation1,196→1,286° при сохранённых9/9.
+Замороженные признаки используются с небольшим эффектом, но это не означает
+превосходства над исходным parent или none-контролем.
+
+Все три selected-best исполнили16 s с75→20→105→45° без reset/failure.
+Настоящий CLI new60-last также исполнил16 s без failure;800 кадров v2,
+один run/episode, sequence0…799, шаг20 ms, physics1 ms и время непрерывны.
+Tail ошибки0,601/1,081/3,391/0,948°; full RMSE20,900° включает переходы.
+Финальный inline-аудит `evaluation_audit.json`: общие initial trainable
+weights/full optimizer states, все selection hashes,65536 переходов на ветку,
+побитовое совпадение **всей** none validation/SGD истории с прошлым запуском,
+непрерывность demo — passed. GUI не проверялся.
+
+## Увеличенный бюджет прямого предиктора60 ms — 2026-11-09
+
+Протокол до запуска: [arm-anticipation60-continuation.md](arm-anticipation60-continuation.md).
+Core-модули физики, наблюдений, reward и checkpoint schema не менялись.
+Новый runner использует прежний save/load с provenance продолжения.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_anticipation_resume.py tests/test_arm_anticipation.py
+.venv/bin/python3 -m py_compile scripts/continue_arm_anticipation.py scripts/compare_anticipation_budgets.py
+git diff --check
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/continue_arm_anticipation.py
+```
+
+Тесты: **5 passed in2,04 s**, включая конкретную регрессию resume:
+исходный и восстановленный Torch RNG, minibatch draws, полные RMSprop moments
+и веса после следующего update совпали точно. Compile/diff: exit0.
+Полный suite заново не запускался: формат/core не менялись, предыдущий полный
+прогон176 проверок описан ниже.
+
+Запущено продолжение150000→максимум450000, LR1e−4. Данные/normalization/sampling
+те же; референс progress восстановлен из прежней validation-истории.
+Завершено с exit0: **300000 дополнительных updates**, общий номер450000,
+best**448000**. Продолжение с validation574,43 s CPU.
+Остановка `maximum_updates`, не плато: последнее значимое улучшение448000.
+Train balanced MSE на фиксированных8192 окнах0,023055→0,005690,
+full validation balanced MSE0,027753→0,009601, уменьшение65,4%.
+
+После фиксации hash и строгого replay validation выполнены:
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl \
+  .venv/bin/python3 scripts/report_arm_anticipation.py \
+  --root runs/arm_anticipation60_extended --diagnostics --plot
+.venv/bin/python3 scripts/compare_anticipation_budgets.py
+```
+
+Обе команды exit0, график просмотрен. Использованы прежние временные
+matplotlib dependencies, пакеты проекта не менялись.
+Test на тех же28710 окнах: угол**0,1559→0,1009°**, скорость**3,441→2,229°/s**;
+старый×3 по-прежнему0,1800°/3,999°/s. Повторный direct150k точно воспроизвёл
+все старые test-метрики, включая отдельные источники и20 каналов.
+
+В22 новых deterministic policy-эпизодах на неизменённых11 TEST_CASES и
+двух прежних controllers: none q/v0,2080°/5,597°/s→**0,0910°/3,081°/s**,
+frozen0,1827°/5,708°/s→**0,0699°/2,752°/s**. Identities controllers и
+persistence-метрики совпали точно с исходным опытом.
+В16 парах команд ошибка контраста q/v0,1137°/9,072°/s→0,0666°/6,353°/s;
+старый×3 всё ещё точнее по эффекту скорости3,367°/s.
+Нативные исходы/33 входа/команды32 ветвей совпали с исходными записями побитово.
+
+Финальный inline-аудит сохранён в `evaluation_audit.json`: initial parameters
+и полный RMSprop state/paramgroups совпали с родителем; mean/STD совпали
+с train-only пересчётом; selected hash, минимум/replay validation и
+parent/dataset hashes проверены. Optimizer step counters совпали:
+initial150000, best448000, last450000. Нормировки, данные и LR не менялись.
+Проверенные версии: torch2.15.0+cpu, stable-baselines3 2.9.2,
+MuJoCo3.17.0, NumPy2.5.4.
+
+Артефакты ignored: `runs/arm_anticipation60_extended/`.
+Новые test/probe/counterfactual labels не использовались в train или выборе best.
+PPO с новым encoder не обучался, demo controllers не изменены.
+
+## Прямой предиктор ощущений60 ms — 2026-11-09
+
+Протокол: [arm-anticipation60.md](arm-anticipation60.md).
+Новые standalone predictor/trainer/report; core физики и PPO не менялись.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_anticipation.py
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q
+env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m pytest -q tests/test_telemetry.py::test_command_receiver_ignores_old_episode_and_timeout_only_requests_relaxation
+.venv/bin/python3 -m py_compile src/myo/arm_anticipation.py src/myo/train_arm_anticipation.py scripts/report_arm_anticipation.py
+git diff --check
+```
+
+Новые тесты: **4 passed in2,04 s**. Полный pytest в песочнице:
+**175 passed,1 failed,6 warnings in45,64 s**. Единственный failure —
+`PermissionError` создания localhost UDP-сокета в старом telemetry-тесте.
+Повтор именно этого теста вне сетевой песочницы: **1 passed in0,20 s**.
+Таким образом выполнены все176 проверок; полный suite целиком вне песочницы
+не перезапускался. Compile/diff: exit0.
+
+Обучение запущено локально, без новых зависимостей:
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 -m myo.train_arm_anticipation
+```
+
+Данные124200 переходов/621 эпизод дали66726 train-окон,27522 validation-окон.
+Label60 —фактический третий следующий кадр, inputs33 только из текущего
+состояния и двух FIFO-команд; новая команда подаётся в голову после encoder.
+Проверены непрерывность физических каналов/FIFO и3 valid-перехода каждого окна.
+Нормировки получены только из train; старые dataset/checkpoints не меняются.
+Завершено с exit0: **150000 updates**, best150000, **335,22 s** CPU с validation.
+Train/validation balanced MSE на последнем шаге0,02306/0,02775;
+validation снизилась с1,55547. Остановка `maximum_updates`, не плато.
+Выбранный hash сохранён до test, строгий reload и replay validation совпали.
+Test28710 окон: direct q60/v60 **0,1559°/3,441°/s**, прежний one-step×3
+**0,1800°/3,999°/s**, persistence2,1650°/20,994°/s.
+Активации хуже прежнего ×3: RMSE0,00855–0,00956 против0,00132–0,00417.
+Поканальные значения и отношение ошибки к изменениям20/60 ms сохранены в отчёте.
+
+После фиксации best:
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl \
+  .venv/bin/python3 scripts/report_arm_anticipation.py --diagnostics --plot
+```
+
+Exit0, график просмотрен. Использованы прежние временные matplotlib dependencies;
+пакеты проекта не менялись. В16 native-состояниях из8 test hold/ramp-эпизодов
+выполнены32 ветви с разными текущими командами. Переигранный префикс дал
+побитовое совпадение33 входов; input не конструировался из future labels.
+Ошибка контраста положения0,1137° против0,2051° у старого ×3; скорости
+9,072 против3,367°/s. RMS реального эффекта0,1852°/26,028°/s.
+Знак скорости верен во всех16 пробах у обеих моделей; это не проверка всего Jacobian.
+
+Дополнительно собраны22 новых deterministic policy-эпизода без обучения:
+11 TEST_CASES у none212992 и frozen_3e5 196608, по2178 forecast-окон.
+На none direct q/v0,2080°/5,597°/s против ×3 0,1248°/3,127°/s;
+на frozen —0,1827°/5,708°/s против0,0906°/1,947°/s.
+Польза нового представления для текущего управления не подтверждена.
+Новые probe/counterfactual labels в train не переносились; PPO не запускался.
+Финальный inline-аудит (`evaluation_audit.json`) подтвердил побитовое совпадение
+mean/STD с пересчётом только train delta60, неизменность выбранного hash и
+исходного dataset, минимум validation у best и одинаковые state_dict best/last.
+
+Версии: Python3.12, torch2.15.0+cpu, stable-baselines3 2.9.2, MuJoCo3.17.0,
+NumPy2.5.4. Все веса/labels/графики ignored в `runs/arm_anticipation60/`;
+прежние checkpoints, core dynamics/observations/reward и demo не менялись.
+
+## Frozen-предиктор и меньший LR — 2026-11-08
+
+Протокол до запуска: [arm-predictor-lower-lr.md](arm-predictor-lower-lr.md).
+Четыре продолжения по65536 новых переходов: none/frozen и LR1e−4/3e−5.
+Внутри пары один родитель, между парами родители разного уровня обучения.
+Core-модули физики/наблюдений/награды/сериализации не менялись.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_predictor_lr.py tests/test_arm_continuation.py tests/test_arm_conditioning.py
+.venv/bin/python3 -m py_compile scripts/compare_arm_predictor_lr.py scripts/report_arm_predictor_lr.py
+git diff --check
+```
+
+**5 passed in4,24 s**. Новый параметризованный тест проверяет сохранение weights
+и RMSprop moments при смене LR, schedule/paramgroups, строгую загрузку обоих
+форматов и сохранение нового LR при следующем update. В первом запуске два
+новых случая выявили отсутствие `set_env` в самом тесте после reload;
+после подключения возвращённой среды повторный запуск прошёл полностью.
+Compile и diff: exit0. Полный pytest не запускался.
+
+Четыре train-команды из протокола запущены локально на CPU2/4/6/8 с одним
+вычислительным потоком каждая. Frozen_3e5 перенесена с медленного CPU8 на CPU0
+через `taskset -apc 0 741356` без перезапуска процесса. Бюджет и выбор best не зависят от test.
+Все четыре процесса завершились с exit0 и `fixed_equal_budget`: по65536
+переходов, всего262144. Стартовые weights/buffers/RMSprop moments внутри
+каждой пары побитово одинаковы, кроме LR в paramgroups; physics/predictor
+identities совпадают. Это проверено отдельным inline-аудитом initial archives.
+На каждом validation-check predictor/head/normalization/gain оставались
+побитово неизменными; исходные архивы не менялись.
+Проверенные версии: torch2.15.0+cpu, stable-baselines3 2.9.2,
+MuJoCo3.17.0, NumPy2.5.4; обучение CPU, по одному потоку.
+
+После завершения обучения выполнены:
+
+```bash
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/compare_arm_predictor_lr.py evaluate
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl \
+  .venv/bin/python3 scripts/report_arm_predictor_lr.py --plot --diagnostics
+```
+
+Обе команды exit0. До test сохранены hashes initial/best/last всех четырёх веток.
+Строгие loaders проверили conditioning identity и LR; replay best/last validation
+совпал с записанным, rank best совпал с минимумом истории. Тестирование не меняло
+выбор моделей. График просмотрен; использованы прежние временные matplotlib
+dependencies, пакеты проекта не менялись.
+
+| Ветка | Best validation, °;pass | Best test, °;pass | Last test, °;pass | Новых SGD |
+| --- | --- | --- | --- | ---: |
+| none_1e4 | 1,315;9/9 | 1,940;10/11 | 3,603;4/11 | 752 |
+| none_3e5 | 1,148;9/9 | 2,264;8/11 | 2,264;8/11 | 5000 |
+| frozen_1e4 | 4,351;6/9 | 4,483;5/11 | 4,118;3/11 | 3862 |
+| frozen_3e5 | 1,635;7/9 | 3,492;5/11 | 3,492;5/11 | 5120 |
+
+Физических failures0. Ниже80 SGD на rollout получили63/64,2/64,25/64,0/64
+циклов соответственно. Все пять test-перемещений прошли у обеих none,
+три из пяти —у обеих frozen. У none_3e5 потеряны удержания30/130°;
+набор провалов frozen общий:15/30/120/130° и движения105→25°,60→125°.
+Сравнение относится к одному seed и знакомому test; разные родители не
+изолируют причинную пользу предиктора. Frozen_3e5 улучшался на последней
+проверке, поэтому бюджетная остановка не объявляется плато.
+
+Для всех четырёх best выполнена следующая команда с соответствующим trial
+(CPU0/2/4/6, каждый с OMP/OPENBLAS/MKL=1):
+
+```bash
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_predictor_lr/frozen_3e5/best.zip --seconds 16 \
+  --output runs/arm_predictor_lr/frozen_3e5/demo_best.jsonl
+```
+
+Все четыре exit0, failure false. По800 v2-кадров, один episode, непрерывные
+sequence/время20 ms без reset; команды75/20/105/45° по4 s.
+Tail RMSE этих четырёх участков у frozen_3e5:0,219/0,309/2,102/2,019°;
+у none_3e5:0,081/1,137/2,133/1,482°. GUI не запускался.
+
+Feature-аудит использовал5400 общих исторических train-состояний. У frozen_3e5
+h1→mean меняет возбуждения в среднем на0,02613, validation1,635→1,870°,
+pass остаётся7/9; h1→zero —1,896°;7/9. Случайная перестановка векторов меняет
+возбуждения на0,03737, exact joint KL2,440. Это влияние, но не доказательство
+сильной полезности предобучения. Веса и buffers после вмешательств не менялись.
+Проверены также два stochastic streams на четырёх фиксированных заданиях:
+у frozen_3e5 mean20→75°0,219° против samples1,849/3,388°; зависимости успешного
+подъёма исключительно от sampling на этих пробах нет.
+
+Артефакты остаются ignored в `runs/arm_predictor_lr/`. Прежний demo checkpoint
+не заменён, код физики/награды и serialized contracts не менялись.
+
+## Продолжение руки с LR0,0001 — 2026-11-08
+
+Протокол и результаты: [arm-low-lr-continuation.md](arm-low-lr-continuation.md).
+Core-модули физики, наблюдений, награды и сериализации не менялись.
+Полный pytest в этом продолжении не запускался; выполнены два новых behavioral
+теста и проверки реального обучения, загрузки и исполнения.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_continuation.py
+.venv/bin/python3 -m py_compile scripts/continue_arm_precision.py scripts/report_arm_continuation.py
+git diff --check
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  .venv/bin/python3 scripts/continue_arm_precision.py
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl \
+  .venv/bin/python3 scripts/report_arm_continuation.py --measure-probes --plot
+.venv/bin/python3 scripts/demo_arm_preacher.py \
+  --controller runs/arm_continuation/best.zip --seconds 16 \
+  --output runs/arm_continuation/demo_best.jsonl
+```
+
+Тесты: **2 passed in2,95 s**. Они проверяют сохранение RNG/физического
+эпизода/весов/счётчика optimizer при stochastic-validation и отсутствие ложного
+прогресса от специализации на одной цели. Compile и diff: exit0.
+Для рисунка использованы ранее установленные временные matplotlib dependencies;
+зависимости проекта не менялись. Рисунок просмотрен.
+
+Обучение завершено с exit0, `validation_all_cases_passed`: родитель163840 →
+best212992, **49152 новых перехода,1410 SGD**,432,75 s с промежуточными проверками.
+Validation **4,233°;3/9 →1,315°;9/9**, equal-goal RMSE4,489→1,552°.
+Test после фиксации выбора: **4,002°;4/11 →1,940°;10/11**, failures0.
+Все пять test-перемещений прошли; единственный провал —15→15°,5,668°.
+Ни один прежний pass не потерян. Это успешная остановка для просмотра,
+не свидетельство плато или полного D1.
+
+Отдельной парной проверкой из одного checkpoint установлено точное совпадение
+одного `learn(2048)` и двух `learn(1024)` при `reset_num_timesteps=False`:
+все tensors policy, RMSprop state/paramgroups, Torch/NumPy RNG и native observation
+совпали, счётчик8131. Результат — `runs/arm_continuation/loop_equivalence.json`.
+Начальные tensors и полный optimizer state совпали с родителем; исходный архив
+не изменён. Строгие reload/replay прошли; best/balanced_best/last имеют одинаковые
+обученные параметры. Пробы использовали изолированный RNG и не выбирали модель.
+Четыре задания проб пересекаются с историческим test; независимым новым набором
+он не является.
+
+Непрерывное headless-демо16 s прошло без failure и reset:800 v2-кадров,20 ms,
+цели75/20/105/45° по4 s. Последняя секунда каждого участка имеет RMSE
+0,527/1,496/2,744/0,100°; полная RMSE с переходами21,60°.
+GUI не запускался. Артефакты остаются ignored в `runs/arm_continuation/`.
+
+## Проверка гипотез о плохом обучении руки — 2026-11-08
+
+Протокол и поэтапные выводы: [arm-hypotheses.md](arm-hypotheses.md).
+Core-модули динамики/observations/reward/serialization не менялись. Новый полный
+pytest не запускался: добавлены диагностические scripts и runner существующего
+PPO; проверены реальные переходы, updates и строгие reload ниже.
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_hypotheses.py gradient
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_hypotheses.py concentration
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_hypotheses.py critic
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_exploration_duration.py
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_exploration_duration.py --concentration-multiplier .2 --output runs/arm_hypotheses/exploration_wide.json
+```
+
+Все exit0. Gradient31,96 s:5 свежих1024-step rollout/update,80/12/4/17/1
+реальных SGD для initial none/none best/gain0,25/raw frozen/vertical best.
+Захвачены pre-clip norms actor/critic, необъяснённых обучаемых gradients нет,
+веса копий действительно менялись, исходные checkpoints не перезаписывались.
+В проверенных updates critic не доминирует>90% нормы; у gain0,25 median share10,3%.
+
+Concentration55,92 s:36 полных4-s эпизодов двух arm policy,3 задания,
+k4/16/64,2 streams. Условное среднее Beta сохранено на каждом шаге,
+model tensors неизменны. На frozen20→75° сужениеk16 вернуло ошибку≈51,7°;
+на опускании и другом подъёме точность, напротив, выросла.
+
+Critic137,44 s:32 независимых12-s stochastic-продолжения4 состояний,
+без failures. MC labels без bootstrap; V в начале20→75° ниже12-s MC
+примерно на0,49/0,55. Положительный остаток return после12 s≤0,0241.
+Дополнительно original native env и deepcopy после stochastic-prefix проверены
+на12 одинаковых последовательных действиях: observations/rewards/dones,
+q/qvel, активации, delayed excitation, fiber lengths/capacity совпали точно.
+Это независимый value-audit, а не доказательство причинного ущерба от critic.
+
+Исследование:12 native+12 wider эпизодов initial-policy, задержки/упругость
+сохранены. При исходном шуме20/100/200-ms holds ни одна из4 последовательностей
+не подняла руку выше старта. k0,2 с100/200-ms holds иногда дал21–24°, но ни одного
+достижения75°. При20-ms draw исходные trajectories совпали с прежним аудитом.
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/resume_arm_budget_check.py
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_update_drift.py
+```
+
+Оба exit0. Неизменённое продолжение:32768 дополнительных transitions,
+153 SGD,232,85 s обучения/validation. Родительские model tensors, полный RMSprop
+state, PPO scalars и contract совпали с continuation initial побитово; RNG/среда
+перезапущены seed0, это не bitwise resume исторического процесса. Best139264
+выбран до test:validation6,448°;4/9, test8,618°;3/11. Подъём20→75° достиг
+RMSE0,166°, но ряд верхних целей ухудшился; исходный test7,334°;2/11.
+Last test6,775°;2/11 не выбран заново.32/32 новых rollout с KL early stop.
+Best/last/initial строго загружены, initial private/optimizer count сохранены,
+native best-validation воспроизведена, parent SHA не изменился.
+
+Update drift:3 отдельных настоящих1024-step updates, исходные weights не
+перезаписаны. Whole-rollout exact KL после принятого первого шага none139264
+**0,08633**, при guard0,045; это допускается штатной SB3-проверкой без rollback.
+Для none131072 после12 принятых steps0,06822, gain0,25 после4 steps0,05815.
+Сценарии rollout содержали только цели15/35°, query-grid включал все27 train-пар.
+Snapshot none139264 с проверенным SHA сохранён только в ignored runs.
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/resume_arm_budget_check.py --root runs/arm_hypotheses/lr_1e4_none --learning-rate .0001
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/resume_arm_budget_check.py --root runs/arm_hypotheses/order_none --case-order round_robin
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/check_arm_update_drift.py --model none_low_lr --output runs/arm_hypotheses/update_drift_lr.json
+```
+
+Все exit0. Раздельные контроли LR/порядка заданий завершены из одного none131072:
+оба32768 новых transitions,1997/681 SGD,328,91/320,76 s обучения с validation.
+Сохранены initial tensors и полный RMSprop moments; scalars/groups отличаются
+только заданным LR, у order — только последовательность27 тех же пар.
+KL-stop11/32 у LR против29/32 у order и32/32 у неизменённого продолжения.
+LR best163840:validation4,233°;3/9,test4,002°;4/11. Order best139264:
+validation5,940°;2/9,test5,122°;3/11;last7,871°;2/11. Каждый best выбран
+и frozen до собственного test; native validation точно воспроизведена,
+parent SHA и strict reload проверены. Новый default не выбирали по test.
+
+Matched low-LR update: exact KL1-го шага0,00458 вместо0,04436 при прежнем LR;
+после80 принятых steps0,00564 на rollout и0,02384 на query-grid.
+Уменьшился разовый policy drift; гарантии сохранения всех целей нет.
+
+```bash
+env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/plot_arm_hypotheses.py
+.venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_hypotheses/lr_1e4_none/best.zip --seconds 16 --output runs/arm_hypotheses/lr_1e4_none/demo_best.jsonl
+.venv/bin/python3 -m py_compile scripts/check_arm_hypotheses.py scripts/check_arm_exploration_duration.py scripts/check_arm_update_drift.py scripts/resume_arm_budget_check.py scripts/plot_arm_hypotheses.py
+git diff --check
+```
+
+Все exit0. График `runs/arm_hypotheses/hypotheses.png` осмотрен, SVG рядом.
+Headless LR-demo16 s без failure:full RMSE22,641°, tail по75/20/105/45°
+3,300/0,345/3,243/1,978°.800 последовательных v2-кадров, один episode,
+20-ms timestep без reset; final minimum capacity proxy0,9648. Отдельные test
+всё ещё не освоены, release не обучен; GUI не открывался. Все новые weights,
+snapshots, rollout и графики остались в ignored runs; Untitled.ipynb не менялся.
+
+## Диагностика переноса PPO со стенда на руку — 2026-11-08
+
+Отчёт: [arm-learning-bottlenecks.md](arm-learning-bottlenecks.md).
+Физика, reward, наблюдения, checkpoint contracts и веса не менялись;
+новые файлы — только read-only diagnostics и документация. Новое обучение
+и дополнительный полный pytest не запускались; прежний результат168 passed
+из раздела ниже относится к предыдущему изменению.
+
+```bash
+.venv/bin/python3 scripts/audit_arm_learning_bottlenecks.py
+.venv/bin/python3 scripts/audit_arm_execution_gap.py
+.venv/bin/python3 scripts/audit_arm_vertical_transfer.py
+.venv/bin/python3 scripts/audit_arm_learning_bottlenecks.py --output runs/arm_bottlenecks/audit_verified.json
+env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/audit_arm_execution_gap.py --plot-only
+.venv/bin/python3 -m py_compile scripts/audit_arm_learning_bottlenecks.py scripts/audit_arm_execution_gap.py scripts/audit_arm_vertical_transfer.py
+git diff --check
+```
+
+Все exit0. Первый audit86,08 s, повтор90,03 s; результаты45 исполнений,
+24 ветвей/контролей,63 целевых проб и5 initial vertical эпизодов совпали точно.
+Добавленные assert проверяют trigger1/нулевой excess cost, общий q/v в1 s
+у21 native/импульсной ветви и telescoping identity приλ1. Совместно с двумя
+остальными audits —82 полных arm эпизода,35 vertical и3 коротких arm прохода40 ms,
+без failures; повтор первого набора учитывается отдельно. Строгие загрузки,
+неизменность model tensors и SHA checkpoints проверены. Все генерации в ignored
+`runs/arm_bottlenecks/`; `Untitled.ipynb` не изменён.
+
+Frozen gain0,25 best20→75°: mean tail RMSE53,00°, stochastic14,08–16,26°
+в4 диагностических seeds; это разные samples, не новые обучения. Native mean
+останавливается около22°;200-ms усиление сгибателей на0,1 после1 s переводит
+к84,33° и RMSE9,33°. Из6 стартов20–30° при цели75° итог≈22°, из35/45°≈84,36°.
+На других заданиях stochastic также может быть хуже deterministic, успешной
+универсальной policy не заявляем. Вертикальные successful checkpoints тоже
+имеют mean/sample разрыв, чаще с лучшим mean исполнением на проверенных задачах.
+
+У vertical reset балансирует нагрузку с residual force<1e−8 N; у arm03-start
+остаток без constraints−3,02/−5,20/−3,40 Nm на20/75/125°. Новая команда не влияет
+на падение в первые40 ms. В offline реконструкции5 реальных последовательностей
+закон активации15/50 ms+FIFO40 ms совпал с native activation до6,2e−16;
+симметричный15/15-ms фильтр применён только к записи, механика руки не менялась.
+У18 парных импульсов Δreturn и ΔGAE положительны; это замороженный critic-probe
+на изменённых траекториях, не повтор исторических on-policy advantages.
+График `execution_gap.png` осмотрен; SVG сохранён рядом. GUI не открывался.
+
+## Чтение h и глубина после concat — 2026-11-08
+
+Протокол: [arm-predictor-readout-and-depth.md](arm-predictor-readout-and-depth.md).
+
+```bash
+.venv/bin/python3 scripts/audit_arm_scale_equivalence.py
+.venv/bin/python3 scripts/audit_arm_scale_equivalence.py --output runs/arm_conditioning/scale_equivalence_moments.json
+.venv/bin/python3 -m pytest -q tests/test_arm_depth.py tests/test_arm_conditioning.py
+taskset -c 8,9 .venv/bin/python3 -m pytest -q
+.venv/bin/python3 -m py_compile src/myo/arm_depth.py src/myo/train_arm_depth.py src/myo/train_arm_conditioning.py scripts/report_arm_depth.py scripts/demo_arm_preacher.py scripts/audit_arm_scale_equivalence.py
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_depth train
+```
+
+Scale audit exit0: на5400 состояниях `h*0,25` и соответствующий блок weights*4
+сохранили prediction20, action parameters12 и V **с max abs difference0,0**.
+Проверены initial/best gain1 и gain0,25; сохранённые веса не менялись.
+Это проверка функциональной эквивалентности, не успешности обучения readout.
+Дополнительный moments audit exit0: RMS вклада h=2,401, centered RMS1,806;
+private0,486/0,199. После gain0,25 initial centered ratio≈2,3 вместо≈9,1.
+Данные относятся к общему5400-state batch, не к каждому распределению новых PPO.
+
+Целевые: **2 passed,2,76 s**. Полный набор с прежним локальным UDP-тестом:
+**168 passed,6 прежних warnings,91,96 s**. Защищены включение новых слоёв в
+optimizer, реальные изменения новых actor/critic weights после PPO-update,
+неизменность predictor, совпадение общих исходных weights/RNG с двухслойной
+веткой, восстановление RMSprop и отказ при несовместимой depth identity.
+Compile exit0. Новый PPO завершил **131072 перехода,3662 optimizer steps,
+106/128 KL-stop,1350,08 s**, stop maximum_transitions. С контролем совпали
+все общие исходные tensors, Torch RNG, predictor/PPO/physical identities.
+Изменились только post-concat слои и их depth identity; дополнительных
+обучаемых параметров66048, всего PPO238989.
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_depth evaluate
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_depth/best.zip --seconds 16 --output runs/arm_depth/demo_best.jsonl
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/report_arm_depth.py --plot --audit-features
+```
+
+Все exit0. Best98304: validation28,066°;1/9 (105→105°), test **33,856°;1/11**
+(15→15°). Last test30,865°;2/11 (15→15°,120→120°). Оба test без failures;
+best selection зафиксирован до test, predictor encoder/head/normalization frozen
+проверены побитово, native validation воспроизведён. Нового best по test нет.
+Контроль2×128:10,400°;2/11; увеличение глубины при прежнем PPO не улучшило результат.
+Непрерывное демо16 s без failure:full RMSE55,552°,capacity proxy0,9791,
+800 последовательных v2-кадров без reset. Проверены timestamps/sequence;
+полезного непрерывного движения пока нет. Feature audit на прежних5400 состояниях:
+mean-|Δu|0,03103/0,04108 для mean/shuffle h, веса не менялись.
+График `runs/arm_depth/depth.png` осмотрен; `.svg`, JSON-таблицы и traces
+сохранены рядом. GUI/другие seeds/backends не проверялись.
+
+## Learning rate и масштаб h1 MyoArm — 2026-11-08
+
+Протокол: [arm-ppo-conditioning.md](arm-ppo-conditioning.md).
+Старые core-модули с закреплёнными hashes и checkpoints не переписаны.
+
+```bash
+.venv/bin/python3 -m pytest -q tests/test_arm_conditioning.py
+taskset -c 8,9 .venv/bin/python3 -m pytest -q
+.venv/bin/python3 -m py_compile src/myo/arm_conditioning.py src/myo/train_arm_conditioning.py scripts/demo_arm_preacher.py
+.venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_conditioning/gain_025/initial.zip --seconds 0.2
+```
+
+Целевой: **1 passed,2,13 s**. Полный набор, с разрешённым прежним локальным
+UDP-тестом: **167 passed,6 прежних warnings,125,73 s** одновременно с тремя
+новыми PPO на отдельных CPU. Проверены одинаковые trainable weights,
+тождественность gain1 исходной policy, точное применение gain0,25, заморозка
+предиктора после PPO-update, сохранение/загрузка масштаба и отказ при расхождении
+gain с metadata. Compile exit0. Начальный headless demo0,2 s без failure;
+это проверка загрузки/исполнения, не качества управления.
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_conditioning train --trial lr_1e4
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_conditioning train --trial lr_3e5
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_conditioning train --trial gain_025
+```
+
+Обучение завершено: lr1e−4 **131072 перехода,10227 optimizer steps,1640,1 s**,
+1/128 KL-stop; lr3e−5 **65536,5120,965,8 s**,0/64 KL-stop, stop validation
+plateau по прежнему критерию; gain0,25 **131072,5829,1624,3 s**,85/128 KL-stop.
+Остальные остановлены по бюджету, не по сходимости. Запуски выполнялись
+одновременно на отдельных CPU; wall-clock не является чистым CPU-бенчмарком.
+
+```bash
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_conditioning evaluate
+taskset -c 0 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_conditioning/lr_1e4/best.zip --seconds 16 --output runs/arm_conditioning/lr_1e4/demo_best.jsonl
+taskset -c 4 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_conditioning/lr_3e5/best.zip --seconds 16 --output runs/arm_conditioning/lr_3e5/demo_best.jsonl
+taskset -c 6 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_conditioning/gain_025/best.zip --seconds 16 --output runs/arm_conditioning/gain_025/demo_best.jsonl
+taskset -c 2 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/report_arm_conditioning.py --plot --audit-features
+```
+
+Все exit0. Selections зафиксированы до test, native validation воспроизведён,
+проверены strict loading и frozen encoder/head/mean/std, исходные trainable weights
+и Torch RNG. Test best: lr1e−4 **32,547°;0/11**, lr3e−5 **56,944°;1/11**
+(только15→15°), gain0,25 **10,400°;2/11** (75→20°,25→105°).
+Последний вариант улучшил исходный frozen29,643°;0/11, но не baseline без h1
+7,334°;2/11. Все непрерывные демо16 s без failure, по800 v2-кадров без reset,
+последовательные timestamps/sequence; ошибки52,453/55,944/50,430° соответственно.
+Хорошего непрерывного управления пока нет. График `conditioning.png` осмотрен;
+JSON-проверки, таблицы по параметрам/сценариям и проверки использования/масштабов
+ветвей сохранены в ignored `runs/arm_conditioning/`. Нового test-бенчмарка,
+проверки других seeds, GPU или GUI этот опыт не устанавливает.
+
+## Использование признаков предиктора руки — 2026-11-08
+
+```bash
+.venv/bin/python3 -m py_compile scripts/audit_arm_predictor_features.py
+.venv/bin/python3 scripts/audit_arm_predictor_features.py
+```
+
+Оба exit0. Без обучения: 5400 одинаковых состояний, best/last и none-control;
+mean/shuffle/zero подмены только h1, raw-входы сохранены. Проверены совпадение
+ручной композиции actor/critic с production policy, нулевая реакция none-control,
+неизменность weights/buffers/hash. Native validation воспроизведён с atol1e−5°.
+54 headless-эпизода (10800 переходов),0 physical failures: best original/mean/zero
+11,503/43,359/19,821° и3/0/1 pass; last13,849/9,152/12,131° и0/3/0 pass.
+Полный отчёт — [arm-balanced-predictor.md](arm-balanced-predictor.md#проверка-использования-признаков--2026-11-08),
+числа/идентичности/результаты по сценариям — ignored
+`runs/arm_preacher_balanced/feature_use_audit.json`.
+Признаки используются, польза зависит от checkpoint. Test, selection, физика,
+reward и checkpoint contracts не менялись; полный pytest для этого отдельного
+диагностического скрипта не повторялся.
+
+## Расширенный набор предиктора руки — 2026-11-08
+
+Протокол: [arm-balanced-predictor.md](arm-balanced-predictor.md).
+Добавлены независимые capacity/амплитуды, feedback-пробы удержания/движения,
+быстрые возмущения и causal sampling по состояниям. Исходные physical/observation/
+reward/checkpoint модули и старые weights не менялись.
+
+```bash
+taskset -c 4 .venv/bin/python3 -m pytest -q tests/test_arm_balanced.py
+taskset -c 6,7 .venv/bin/python3 -m pytest -q
+taskset -c 2,4,8 env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python3 -m myo.train_arm_balanced collect --workers 3
+.venv/bin/python3 -m py_compile src/myo/arm_balanced.py src/myo/train_arm_balanced.py scripts/report_arm_balanced.py
+```
+
+Целевые: **2 passed,1,83 s**; полный pytest вне sandbox для прежнего локального
+UDP-теста: **166 passed,6 прежних warnings,52,58 s**. Проверены реальное
+удержание 80° без фиксации сустава, полное произведение capacity/предела возбуждения
+и повышение веса редких средних положений без удаления распространённых.
+Compile: exit0. Сбор завершён: **621 эпизод,124200 переходов,0 failures**,
+67400/27800/29000 train/validation/test,285,08 s wall-clock на 3 локальных workers.
+Data audit подтвердил конечность массивов и побитовую непрерывность физических
+состояний/FIFO внутри эпизода; изменение внешней цели не считается reset.
+Train30–120°:39,54% вместо 10,56%; middle/slow6939 кадров вместо 59,
+максимальная непрерывная последовательность 3,64 s вместо 0,08 s.
+
+```bash
+taskset -c 6,7 .venv/bin/python3 -m myo.train_arm_balanced predictor --threads 2
+taskset -c 4 env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/report_arm_balanced.py
+taskset -c 4 .venv/bin/python3 -m myo.train_arm_balanced train
+```
+
+Predictor exit0: **78000 дополнительных updates**, best66000, stop validation
+plateau,143,58 s wall-clock. Новый общий test q20/v20:0,0541°/2,746°/s
+против старых 0,2148°/7,499°/s на тех же эпизодах. На новых policy-test прогонах:
+**0,0748°/3,452°/s** против **0,2891°/10,390°/s**; q60 **0,2124°** против 0,9416°.
+Прежний motor-test не ухудшился: q20 0,0459° против 0,0488°.
+
+Initial predictor совпадает с прежним best побитово; mean/STD сохранены.
+Новый PPO initial содержит точно selected encoder/head/normalization.
+Private weights, initial Torch RNG, PPO settings и task contract совпали с
+прежними none/frozen. Проверки exit0, `initialization_audit.json`:passed.
+PPO завершён: **131072 перехода,1122,50 s wall-clock,4107 actual optimizer steps**,
+stop maximum_transitions, не convergence. Best122880: validation11,503°;3/9,
+все три прохода для цели 75°. Test best **29,643°;0/11**; last **21,430°;1/11**.
+Test не использован для изменения selection. Улучшения управления против старого
+baseline не получено; выявлен перевес цели 75° в validation-критерии.
+
+```bash
+taskset -c 4 .venv/bin/python3 -m myo.train_arm_balanced evaluate
+taskset -c 2 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_preacher_balanced/frozen/best.zip --seconds 16 --output runs/arm_preacher_balanced/demo_best.jsonl
+taskset -c 6 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_preacher_balanced/frozen/last.zip --seconds 16 --output runs/arm_preacher_balanced/demo_last.jsonl
+taskset -c 4 .venv/bin/python3 scripts/probe_balanced_arm_policy.py
+taskset -c 6 env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/report_arm_balanced.py
+```
+
+Все команды exit0. `evaluation_audit.json`:passed —3 strict loads, точное
+воспроизведение selected validation, правильный ранг, frozen predictor weights
+и нормировка совпадают побитово от initial до last; настройки/инициализация
+совпали с предыдущими запусками. На 5400 новых stochastic-состояниях выбранного
+контроллера новый/старый предикторы: q20 **0,0844/0,3685°**, v20 **3,186/12,578°/s**,
+q60 **0,2420/1,2028°**;0 failures, эти данные не дообучают предиктор.
+
+Headless demo best/last:16 s, без termination/reset, full RMSE51,753/37,937°,
+final min capacity proxy0,9605/0,9704. Проверены по 800 v2 кадров, непрерывные
+20-ms timestamps и один episode. Release/protection и интерактивный GUI не проверялись.
+Графики comparison/movement сгенерированы и просмотрены. После полного pytest
+семантика core-модулей не менялась; добавлены только отчёты/диагностические scripts
+и уточнён комментарий к pending-команде в новом sampler.
+
+## Покрытие motor-пробами состояний PPO руки — 2026-11-07
+
+Отчёт: [arm-predictor-movement-coverage.md](arm-predictor-movement-coverage.md).
+Повторного обучения нет. Физика, наблюдения, награда, serialization и веса
+не менялись; новый скрипт только собирает и анализирует диагностические траектории.
+
+```bash
+taskset -c 4 env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/compare_arm_movement_coverage.py
+taskset -c 4 env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/compare_arm_movement_coverage.py --reuse
+.venv/bin/python3 -m py_compile scripts/compare_arm_movement_coverage.py
+```
+
+Сбор/анализ exit0. Исходный motor-train 12800 кадров; новые stochastic-срезы
+initial/none-best/frozen-best по 27 TRAIN_CASES, по 5400 кадров, по 0 failures.
+Это новые прогоны, не сохранённые исторические rollout обучения PPO.
+Строгие loader сверили source/config/checkpoint identities; `--reuse` проверил
+совпадение выбранных checkpoint с записанными identities.
+
+Motor train: ниже 30°81,62%, в 30–120°10,56%; средняя область с |v|≤5°/s:
+59 кадров, максимальная последовательность 80 ms, ни одной≥500 ms.
+PPO none/frozen: в 30–120°57,74/57,26%; median |Δu| за 20 ms 0,05807/0,05778
+против 0,00163 в motor train. Подтверждена связка initial capacity/limit в исходных
+эпизодах: (1,.06),(0.8,.12),(1,.24),(0.8,.4), по 16 train-эпизодов.
+
+Предиктор неизменен. Motor-test q20/v20 повторены: 0,04877°/3,536°/s;
+новые PPO none/frozen: 0,3061/0,3262° и 10,403/10,957°/s. Ошибка остаётся выше
+внутри общей области 30–120°, поэтому разница углов объясняет сдвиг не полностью.
+Сгенерированы и просмотрены distributions/trajectories; полный JSON и npz в
+ignored `runs/arm_preacher/movement_coverage/`. Pytest не повторялся: core-код
+со времени полного 164-passed прогона не менялся.
+
+Дополнительные локальные Python-проверки: exit0. Сверены все 27 case и config
+identities, 16200 конечных допустимых переходов, побитовая непрерывность соседних
+кадров внутри эпизода, по5346 окон горизонта3 без переходов через reset,
+совпадение motor-test метрик с исходным training.json с допуском1e−5,
+конечность массивов и относительные ссылки документации. `git diff --check`: exit0.
+
+## Возобновление обучения MyoArm на скамье Скотта — 2026-11-07
+
+Протокол: [arm-preacher-training.md](arm-preacher-training.md).
+Фактические команды:
+
+```bash
+taskset -c 6 .venv/bin/python3 -m pytest -q tests/test_arm_precision.py
+taskset -c 6,7 .venv/bin/python3 -m pytest -q
+taskset -c 2 .venv/bin/python3 -m myo.train_arm_precision collect
+taskset -c 6,8 .venv/bin/python3 -m myo.train_arm_precision predictor --threads 2
+taskset -c 4 .venv/bin/python3 -m myo.train_arm_precision train --trial none
+```
+
+Целевые: **3 passed, 2,32 s**. Полный pytest вне sandbox для прежнего UDP-теста:
+**164 passed, 6 прежних warnings, 54,70 s**. Native-переходы нового wrapper побитово
+совпадают с исходной средой; моторная очередь сжимается без потери порядка.
+Проверены причинность предиктора, split по эпизодам, frozen weights, embedded
+identity и следующий одинаковый RMSprop-step после загрузки.
+
+Feasibility: 8 нативных проходов эвристики по 4 s, без физической помощи.
+20→75 и 75→20: steady RMSE 0,415/0,437°;90→135:0,371°.
+90→150 остановился на 141,722° с contact peak 16,306 N; не объявлен достижимым.
+`heuristic_feasibility.json` и его числа приведены в протоколе.
+
+Collection exit0: **112 эпизодов,22400 переходов,0 failures**,64/24/24 эпизода
+по train/validation/test;12800/4800/4800 переходов. Сбор 168,56 s wall-clock
+вместе с параллельными тестами/обучением, не изолированный performance benchmark.
+Predictor завершён: **27500 updates**, stop по заданному validation plateau,
+best 21500,70,41 s wall-clock. Held-out test: q20/q60 RMSE **0,04877/0,22094°**,
+v20/v60 **3,536/5,705°/s**. Persistence: q20/q60 **0,9844/2,9315°**,
+v20/v60 **10,363/24,861°/s**. Train-данные не используют эвристику или цели.
+Запущена frozen-ветвь:
+
+```bash
+taskset -c 2 .venv/bin/python3 -m myo.train_arm_precision train --trial frozen
+```
+
+Initial private weights и начальное состояние Torch RNG совпали у none/frozen;
+предиктор не переобучается по их PPO-rollout. Обе PPO-ветви завершены по бюджету
+**131072 перехода**, не по плато: none 1404,61 s, frozen 1398,06 s wall-clock
+(частично параллельные процессы). Actual optimizer steps 6074/5729.
+
+```bash
+taskset -c 4 .venv/bin/python3 -m myo.train_arm_precision evaluate
+taskset -c 2 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_preacher/none/best.zip --seconds 16 --output runs/arm_preacher/demo_none.jsonl
+taskset -c 6 .venv/bin/python3 scripts/demo_arm_preacher.py --controller runs/arm_preacher/frozen/best.zip --seconds 16 --output runs/arm_preacher/demo_frozen.jsonl
+taskset -c 4 env PYTHONPATH=/tmp/myo-supervised-plot-deps MPLCONFIGDIR=/tmp/myo-supervised-mpl .venv/bin/python3 scripts/report_arm_preacher.py
+.venv/bin/python3 -m py_compile scripts/demo_arm_preacher.py scripts/report_arm_preacher.py
+```
+
+Все перечисленные прогоны exit0. Best выбран по validation до открытия test:
+none 131072, frozen 90112. Validation **8,374°;2/9** против **29,408°;1/9**;
+test best **7,334°;2/11** против **28,085°;1/11**; test last 7,334°;2/11
+против 27,845°;1/11. Знакомые опорные пары выделены в отчёте; без них новые
+test-пары: **7,368°;2/9** против **27,659°;0/9**. Успех none —75→20° и 25→105°;
+frozen прошёл только знакомое 15→15°. Независимая эвристика прошла 9/9 validation,
+средний tail RMSE 0,215°, не используется как teacher.
+
+`evaluation_audit.json`: **passed**, 6 строгих загрузок initial/best/last,
+побитово неизменные predictor encoder/head/normalization у обеих ветвей,
+точное воспроизведение selected validation и проверка его ранга.
+16-s demo headless: full RMSE 34,832/56,263°, без termination, final min capacity
+proxy 0,9702/0,9768. По 800 v2-пакетов, sequence 0…799, один episode, непрерывные
+20-ms timestamps. Это не проверка release/protection и не успешная приёмка D1.
+
+Графики comparison/movement сгенерированы и просмотрены. EGL offscreen через
+существующий `myo.demo.render_frame`: none 35→95°, конец 97,45°, кадр
+`runs/arm_preacher/none_validation_pose.png` просмотрен; интерактивный GUI
+не запускался. После полного pytest менялись только helper scripts/документация;
+код динамики/награды/наблюдений/сериализации с того момента не менялся.
 
 ## Сглаживание поверхностей и конфликт освещения UE — 2026-11-08
 
