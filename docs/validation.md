@@ -1,5 +1,1543 @@
 # Проверки проекта
 
+## Сохранение выводов и согласованный следующий этап — 2026-11-29
+
+По прямому указанию владельца исследование остановлено на фиксации выводов.
+В этом этапе изменены только документация и локальная запись состояния;
+исправления рига, новые расчёты UE/Flesh, кеширование и обучение не запускались.
+Служебной сессии editor при проверке нет; пользовательский viewer не затронут.
+
+Следующий шаг, **только после нового указания владельца**: исправить наши
+изменения и приблизить постановку к уроку Epic, сохранив правую руку.
+Первое последующее испытание — сам Flesh на больших углах сгибания;
+массовые кеши/ML откладываются до подтверждения качества. Подробная
+последовательность сохранена в начале
+[инструкции агенту](unreal-muscle-rig-workflow.md).
+
+Зафиксированы как разные виды свидетельств:
+
+- установленные изменения реализации: грубые прокси, отдельная кинематика,
+  объединение 25 пассивных мышц, параметры TetWild, радиус связей Fat–мышцы,
+  эвристическая разметка волокон;
+- подтверждённые дефекты: инверсии до переноса поверхности/ML и 8 полностью
+  закреплённых инвертированных тетраэдров;
+- неустановленная полная причинность: эти 8 элементов не объясняют все
+  инверсии Fat/свободных мышечных элементов. Патч surface offset остаётся
+  неприменённым кандидатом, не доказанным исправлением всех артефактов.
+
+## Сверка текущего стенда с уроком Epic — 2026-11-29
+
+Повторно прочитан официальный
+[урок Emil5.6](https://dev.epicgames.com/community/learning/tutorials/RZwB/unreal-engine-chaos-flesh-muscle-simulation-tutorial-5-6)
+и сопоставлены исходники первичной учебной и InteractiveV1 сборок.
+UE не запускался: пользовательский viewer имеет приоритет.
+Это статический аудит реализации и сохранённых native-отчётов.
+
+Совпадают: квазистатика/GS/gravity off; кинематические костные крепления
+radius0,8; muscle density/stiffness1000/100000; Fat100/10000;
+межмышечная пружина stiffness10/radius1. GlobalFiberLengthRatioAtMaxActivation0,5
+совпадает со штатным значением, а не является усилением относительно default.
+Решатель InteractiveV1 использует5×100 вместо приведённых в уроке5×20.
+UE5.8.4 отличается от показанной5.6, но урок прямо допускает5.6 или новее;
+доказательств, что версия сама вызвала инверсии, нет.
+
+Существенные изменения InteractiveV1:
+
+- собственная фиксированная1-DOF кинематика и диапазон15–160° вместо
+  `ANIM_Emil_liftWeights`; контрольного сравнения больших углов на неизменённой
+  исходной постановке пока нет;
+- 30 исходных мышечных компонент/35650 triangles уменьшены до3700 triangles:
+  по240 активным и100 пассивным. Мышечные тетры пересозданы;
+- 5 активных компонент раздельны,25 пассивных объединены в одну Geometry;
+  ранняя учебная правая мышечная сборка имела30 Geometry,18706 particles,
+  53899 tets; интерактивные мышцы —6 Geometry,2585 particles,6144 tets;
+- MaxIterations5, IdealEdgeLengthRel0,1, EpsRel0,003, coarsenTrue вместо
+  defaults установленного TetWild-узла80/0,05/0,001/False. Это параметры
+  генерации/улучшения сетки, не GS-итерации решателя;
+- FatSim600 triangles вместо примерно4000 в нашей первичной учебной сборке;
+  сам downsample предусмотрен уроком, число600 — наше;
+- Fat–muscle spring radius1 вместо0,5 в разделе6 и первичной сборке;
+- source paint origins/insertions заменён проекционными12%-caps/boxes
+  для пяти активных мышц. При alpha0 глубокий сгиб тоже даёт инверсии,
+  поэтому эта разметка не может быть единственной причиной дефектов.
+
+Дополнительное подтверждение структурного изменения: в установленном
+`ChaosFleshSetVertexTrianglePositionTargetBindingNode.cpp` фильтр требует
+`ComponentIndex[PointIndex] != ComponentIndex[TriangleVertex]`, где массив
+получен из `GetGeometryGroupIndexArray`. Из-за объединения25 пассивных
+мышц в одну Geometry фасциальные пружины между ними больше не создаются.
+Это установлено по исходнику и сохранённому native count7 Geometry
+(1 passive+5 active+1 Fat), а не выведено только из числа пружин.
+
+Рекомендованное продолжение: сначала контрольный вариант с исходной
+анимацией, раздельными мышечными Geometry и первичной детализацией;
+затем отдельно новая кинематика и диагностика конкретных конфликтующих
+креплений. Повторный массовый кеш/ML до проверки этих форм не запускать.
+
+## Подробный Fat, физический режим и изменяемый груз — 2026-11-29
+
+Headless физика и полный Python-набор проверены:
+
+```powershell
+$env:OPENBLAS_NUM_THREADS='1'
+$env:OMP_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
+.venv/Scripts/python.exe -m pytest -q --basetemp D:/myo/.cache/pytest-emil-physics-full-20261129
+```
+
+**236 passed,3 skipped,6 прежних warnings,154,53s**. Новые проверки:
+изменение/снятие груза без сброса q/qvel/времени/мышечных состояний;
+обновлённые массы/inertia; удержание75° при0,5/1/3kg с возрастающими силами;
+реальный read-only `MjvScene` и жёсткий масштаб1:1 для диагностического вида.
+При1kg reference elbow inertia0,1790294kg·m²; при0kg0,0653638,
+при3kg0,4063607. Масса предплечья1,33889kg, всей кисти0,444496kg.
+
+```powershell
+.venv/Scripts/python.exe scripts/view_emil_interactive.py --test --test-captures --fps 30
+```
+
+Изолированный игровой запуск `20261129T160704334876Z-tutorial-interactive`
+завершился штатно за84,906s: девять физических этапов, четыре вида на каждом,
+native ML0/1 и renderer-only activation0/1 с возвратом реального пакета.
+Режим4 создал35 геометрий из34 compiled meshes и сферы,31 нативный tendon
+capsule; ошибка component world location0cm. Проверена смена1→3→0kg:
+при3kg угол74,954°, при0kg76,937° после трёх секунд команды75°.
+`native_game_validated`, `rendered_gpu_effect_proven` и
+`rendered_gpu_activation_response_proven` равныTrue. Это scripted physics
+команды и нативные изображения; отдельная проверка клавиш выполнена ниже.
+Пик commit группы3,637GiB, VRAM1697MiB, GPU53°C, свободная RAM≥16,439GiB.
+Эта QA-проба с тяжёлыми readbacks/снимками не измеряет обычный FPS viewer.
+
+В обычном viewer отдельный Windows-прогон
+`20261129T163742180968Z-tutorial-interactive` проверил настоящий UE input
+через `WM_KEYDOWN/UP` только своему HWND на Codex desktop, без мыши,
+переключения desktop или изменения фокуса пользовательских приложений.
+Прошли4→physics, основной+/− и NumPad+/−, цикл1/2/3/4, изменение массы
+на паузе с точным сохранением q/qvel/времени/мышечных состояний и выходEsc.
+`interactive-key-validation.json`: ok=True,10 подтверждённых действий.
+Нормальный выход user,53,063s от запуска, около59FPS/p95 18,55ms в режиме4
+при лимите60,1280×720. Пик commit3,607GiB, свободная RAM≥15,970GiB.
+GPU/VRAM — общие показатели устройства, включают другие приложения.
+
+Первый игровой проход остановился при чтении монитором и атомарном
+обновлении `emil.json`: Windows WinError5/PermissionError. Сохранено
+атомарное обновление с ограниченным повтором при кратко открытом reader.
+Повторный проход выше прошёл; такая же публикация добавлена в dataset report.
+
+Native V2 построен отдельно под `InteractiveV2`: Fat7213particles/20970tets,
+всего9798particles/27114tets,7groups. Параметры мышц, материалов и связей
+сохранены, render mesh/skin weights не менялись. Повторные bindings Fat:
+327680 render vertices внутри тетраэдров,248649 с surface projection,
+0 orphan. Frozen source SHA сохранены. Построение и аудит397,047s.
+
+Три пробы75°/activation0,142,4°/flexor0,1,160°/activation0 сошлись.
+RAW USD содержит75 нативных samples; выбраны три равновесия с точными
+terminal holds, без правок массивов частиц. Stock Geometry Cache Muscles
+и Fat содержат4 кадра0..3. Fat-файл15000292bytes, SHA256
+`960b16918423130b7e3148245cfdd67d262379ad124c249572c39c9261918db5`.
+Проверены прямой и обратный ракурсы глубоких сгибов. **Проба отклонена:**
+на160° сзади остаются щель, резкий залом и заострённое смятие контура локтя.
+Первоначальная оценка как небольшого остаточного дефекта была ошибочной;
+пользователь указал на это. Прямой native cache не использует ML. Снимки:
+`data/epic/emil/tutorial-right/interactive-v2/probe/images/`.
+Ранние142°-кадры имеют устаревшую позу костей редактора;160° снят после
+включения `set_update_animation_in_editor` и соответствует позе тканей.
+
+Полный пересчёт70 состояний в `InteractiveV2/L_RightRefinedDataset`
+остановлен после визуального отклонения,1 принятое состояние и частичный
+RAW сохранены как cancelled; их нельзя использовать для обучения.
+Новые ML-модели не обучались. Native USD-аудит подробного объёма:
+на75°0 инверсий,142,4°84 всего/23 Fat,160°88 всего/21 Fat. Знаковые объёмы
+вычислены из неизменённых native positions/tet indices; весь объём75°
+имеет положительную ориентацию. Отчёт `probe/tet-volume-audit.json`.
+В раннем source LBS160° сравнении поверх Fat оставались мышцы из кеша
+Flesh: выступающие мышцы нельзя приписывать дефекту исходного Fat.
+Контроль с изолированным Fat на142,4°/160° имеет значительно более ровный
+контур; сильные щель и залом появляются в native GC после Flesh/переноса.
+Небольшие складки/неравномерные normals у source LBS тоже видны.
+Одна детализация проблему не решила. Ни рабочую
+InteractiveV1-модель, ни установленный Flesh evaluator эта проба не заменяла.
+
+Дополнительная проверка плавного подвода к позам не исправила инверсии.
+В `RampedProbe` с тем же coupled volume переход75→142,4° разбит на34 шага;
+монитор остановил UE при системном commit reserve<6GiB. Пик группы4,978GiB,
+свободная физическая RAM≥14,271GiB; это отдельные показатели. Эта запись
+не закончена и не используется как результат.
+
+Свежий **NullRHI** editor с теми же ограничениями завершил отдельный
+`HeadlessRampedProbe`: тот же native CPU Flesh5×100, шаг подвода≤2°,
+три сошедшихся состояния. Контрольные59424 face corners на75° побитово
+совпали с графическим прогоном (max distance0cm). Это сравнение одной позы
+того же CPU solver, не общее доказательство backend equivalence.
+На142,4° получилось96 инверсий всего/41 Fat, на160°105/45; значит,
+плавный подвод не устранил дефект. Обе пробы отклонены для ML.
+Новый native GC Muscles/Fat сохранён для диагностики; частицы не правились.
+Кадр160° сзади снова показывает неприемлемый залом, улучшением не принят.
+Контрольные isolated Fat PNG на142,4°/160° и native GC142,4° сняты при
+одинаковых камере и позе костей, без мешей мышц. Папка `images/` находится
+рядом с отчётом завершённой headless-пробы.
+Отчёты — `interactive-v2/headless-ramped-probe/`, реализация аудита —
+`integrations/unreal/scripts/emil_tutorial_refined_audit.py`.
+
+Отдельный `IncompressibleFatProbe` изменил только сохранённый Fat
+`Incompressibility`0,3→0,475 (UI0,6→0,95). Native Dataflow-статистика
+подтвердила9798 значений: min0,3/max0,475/sum4201,674805; сетка, кости,
+stiffness, массы и bindings сохранены. Три состояния сошлись за433,646s.
+На142,4°64 инверсии всего/9 Fat, на160°72/11. Это улучшение численного
+показателя относительно плавной пробы с прежним материалом, не принятая
+визуальная коррекция. Новые ML-модели не обучались.
+
+Native аудит `KinematicWeight` на198 углах87 инвертировавшихся тетраэдров
+выявил **8 полностью закреплённых инвертированных элементов** при142,4°
+и160°. Их четыре вершины имеют weight1; дополнительные GS-итерации не
+могут переместить эти фиксированные вершины. Статистика сохранена в
+`incompressible-fat-probe/tet-volume-audit.json`, проверенные значения —
+в `inverted-corner-pin-mask.json`. Независимый offline контроль неизменного
+мышечного префикса старого native V1 USD подтвердил те же8 элементов
+на135°/160°:1 Passive,1 TricepsLong,6 TricepsMedial. На75° их инверсий0.
+Это конкретный дефект костных закреплений, но он не объясняет все остальные
+инверсии свободных элементов и Fat. Вариант с native position targets
+вместо широких жёстких креплений пока не реализован и не проверен.
+
+По просьбе пользователя служебный editor закрыт, файлы текущего viewer
+проверены; на время пользовательского просмотра дополнительные UE-прогоны
+не запускаются. Рабочий viewer остаётся на прежних ML-моделях; новые4/+/-
+проверены и доступны. Экспериментальные Fat-кеши не подменяли рабочие модели.
+
+## Глубокий сгиб: аудит Flesh, переноса поверхности и ML — 2026-11-29
+
+Пользователь показал существенные дефекты Fat при фактическом угле142,4°.
+Они воспроизведены напрямую из нативного Geometry Cache при160°/activation0,
+без ML. Отдельная проба живого Flesh при142,4°/activation0,1 также дала
+пересечения; исходный LBS на той же позе показал цельную поверхность Fat.
+Обычные показатели сходимости не проверяли отсутствие инверсий/пересечений.
+
+Проверены сохранённые 55 нативных учебных targets трёх Global-моделей:
+
+```powershell
+.venv/Scripts/python.exe scripts/audit_emil_ml_fit.py
+```
+
+CPU Torch2.15.0, один поток; SHA входов, outputs и trained state сверены с
+checkpoint. RMS ошибки **pre-skinning deltas**: Muscles0,00972021cm,
+Fat0,01292163cm, Skin0,00957622cm; локальные максимумы0,54850/0,52288/0,29341cm.
+Это сравнение на учебных кадрах, не доказательство обобщения или геометрической
+точности. Оптимизатор не запускался. Отчёт: `.cache/unreal/deep-flex-diagnostic/ml-fit.json`.
+
+Из неизменённого `Cache/USDTraining/native-equilibria.usdc` через pxr в
+инициализированном UE прочитаны 3494 позиции и8218 tet-индексов. При75°/activation0
+знаковых инверсий нет; при135° отрицательный ориентированный объём имеют
+53 элемента (из них6 Fat), при160° —64 (из них5 Fat). При15° —6 в мышцах,
+0 в Fat. Исходная ориентация/геометрия проверялась относительно положительных
+элементов кадра75°, это не сравнение с экспортированным rest volume.
+
+Служебные пробы выполнены на отдельном Codex desktop. Прямое копирование карты
+через `duplicate_asset` с последующим LoadMap вызвало UE `World Memory Leaks`
+fatal; повторная сессия использовала отдельный завершённый SaveMap-запрос.
+Это не остановка по памяти. Контакт на прежней сетке не исправил сцену:
+in-component/stiffness5000/radius0,2cm дал недопустимые координаты уже при64°;
+inter-geometry/stiffness100/radius0,1cm/SORoff сошёлся при64°/105°, но разошёлся
+при142,4°. Эти варианты не перенесены в рабочий viewer.
+Завершённые пробы находятся в
+`data/epic/emil/tutorial-right/interactive/deep-flex-diagnostic/`;
+снимки/служебные скрипты — `.cache/unreal/deep-flex-diagnostic/`.
+
+В исходниках UE5.8.4 CL58902052 `FleshDeformerImpl::GetEmbeddedPosition`
+вычисляет `RotatedOffset`, но применяет `Pos -= Offset`. Этот evaluator
+используется CPU-экспортом Geometry Cache. Подготовлен
+[патч-кандидат](../integrations/unreal/patches/README.md), **не применённый
+к установленной DLL и пока без нативной проверки исправленного экспорта**.
+HLSL-путь также требует отдельной проверки согласованности. Обучать новую
+модель на прежних ошибочных targets для устранения этой ошибки не требуется.
+
+Перечитан [урок Epic, раздел6](https://dev.epicgames.com/community/learning/tutorials/RZwB/unreal-engine-chaos-flesh-muscle-simulation-tutorial-5-6):
+там прямо предусмотрено уменьшение расчётного Fat static mesh. Наши4000/600
+треугольников не являются указанными в тексте урока нормативами. В InteractiveV1
+до600 уменьшен только расчётный прокси; подробная отображаемая поверхность
+содержит193774 треугольника. Достаточность600 не была подтверждена сравнением
+качества по разрешению. Подробный прежний Fat volume7213/20970 пока не
+подключён к исправленному интерактивному стенду. Рабочие кеши/ML не заменены.
+Патч проверен через `git apply --check`, применение и обратный `--check --reverse`
+на workspace-копии исходника UE. AST нового Python-аудита и `git diff --check`
+прошли; C++ не компилировался. После остановки собственной PIE служебный
+редактор53336 закрыт штатно; оставшихся UE-процессов не обнаружено.
+
+Дополнительный анализ тех же USD-массивов без запуска UE:
+`.cache/unreal/deep-flex-diagnostic/inversion-locations.json` содержит центры
+инвертированных элементов и расстояния до фактического центра локтя.
+При135° у brachialis15 инверсий в1,89–2,69cm от локтя, у бицепса5 в3,39–4,46cm;
+при160° — соответственно14 в1,73–2,57cm и3 в3,92–4,48cm. Fat-инверсии
+находятся в5,64–8,72cm и4,02–8,65cm. Это локализация в рассчитанных частицах,
+не доказательство конкретной ошибки закрепления: влияние сетки, кинематики
+и связей ещё не изолировано контролируемым сравнением.
+
+Поиск по `RotatedOffset`, `FleshDeformerImpl::GetEmbeddedPosition` и
+`CollectionTetrahedralBindingsFacade` в публичных источниках Epic не выявил
+идентифицированного сообщения/тикета именно о неиспользуемом повёрнутом offset.
+В [обсуждении урока5.5](https://forums.unrealengine.com/t/tutorial-chaos-flesh-muscle-simulation-tutorial-5-5/2219525)
+Yushan Han19.03.2025 подтвердил **другую** ошибку `GenerateSurfaceBindings`:
+выбор неоптимальных поверхностных треугольников, исправленный для5.6.
+Этот ответ не является подтверждением нашего подозрения для5.8.4. Отсутствие
+найденного публичного тикета не доказывает отсутствие внутренних сообщений Epic.
+
+## Инструкция повторной сборки рига — 2026-11-29
+
+Сохранена [инструкция агенту](unreal-muscle-rig-workflow.md) по исходному
+ригу, Flesh, активациям, кешу, ML и MuJoCo. В `AGENTS.md` добавлено правило
+читать её перед новой сборкой; исторический handoff связан с актуальным путём.
+Проверены локальные ссылки трёх документов, парность fenced blocks,
+Python-пример через `ast.parse`, шесть PowerShell-примеров через
+`System.Management.Automation.Language.Parser` без исполнения и
+`git diff --check`. Ошибок нет. Изменения документационные: UE, запись FEM
+и обучение для этой задачи не запускались; результаты предыдущей сборки
+остаются в разделах ниже.
+
+## Итоговая Python suite интерактивного стенда — 2026-11-29
+
+После завершения нативных проверок, при закрытых UE/viewer, выполнена полная
+suite. Перед запуском подтверждено, что `D:/myo/.cache/pytest-interactive-final-20261129`
+ещё не существует и находится внутри workspace `.cache`; внешний Temp не использовался.
+
+```powershell
+$env:OPENBLAS_NUM_THREADS='1'
+$env:OMP_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
+.venv/Scripts/python.exe -m pytest -q --basetemp D:/myo/.cache/pytest-interactive-final-20261129
+```
+
+**233 passed, 3 skipped, 6 warnings in68,13s**, exit0. Предупреждения прежние:
+SB3 о нормализации Box action space и Gymnasium о бесконечных границах
+наблюдений. Новые тесты для этого прогона не добавлялись. Этот запуск
+подтверждает Python suite; отдельные нативные UE-проверки и измерения
+производительности приведены в своих разделах.
+
+## InteractiveV1: обычный просмотр 60 FPS и без лимита — 2026-11-29
+
+После нативной проверки семи сценариев отдельно запущен обычный ручной
+viewer без полного QA-чтения 87 костей и без снимков:
+
+```powershell
+.venv/Scripts/python.exe scripts/view_emil_interactive.py --fps 60
+.venv/Scripts/python.exe scripts/view_emil_interactive.py --fps 0
+```
+
+Windows, UE5.8.4, D3D11, 1280×720, 12 логических CPU, прежний guard8GiB/
+reserve7,2GiB/freeRAM+commit6GiB/VRAM8192MiB/GPU75°C. Оба запуска выполнены
+на изолированном Codex desktop. Обычный режим получал настоящие пакеты
+MuJoCo и сохранял native readback позы/активаций; тяжёлые проверки всех
+костей и диагностические α-копии не выполнялись.
+
+| Лимит | FPS, последнее окно2s | p95 кадра | CPU job, среднее | GPU устройства, среднее |
+| --- | ---: | ---: | ---: | ---: |
+| 60 | 59,71 | 16,91ms | 19,42% | 38,68% |
+| 0, без лимита | 247,94 | 4,75ms | 38,04% | 48,20% |
+
+CPU/GPU усреднены за последние 30–5 секунд до закрытия: 31/30 внешних
+замеров. CPU относится ко всей группе демо и нормирован на весь процессор;
+GPU относится ко всему устройству. Это не измерение отдельных стадий
+GPU/CPU и не доказательство определённого аппаратного bottleneck.
+Пиковый commit job3,443/3,460GiB; минимум свободной RAM17,89/17,78GiB;
+VRAM за весь запуск до1522/1442MiB, температура до52/58°C.
+
+Профили `20261129T075015767062Z-tutorial-interactive` и
+`20261129T075321738086Z-tutorial-interactive`, сводка
+`.cache/unreal/interactive-performance-summary.json`. Оба завершились
+`exit0`, `active_processes_after_stop0`, без fatal и с `viewer_ready=True`.
+Замер закрыт `WM_CLOSE` только в проверенном окне собственного PID на
+Codex desktop; мышь/клавиатура и фокус пользователя не использовались.
+Таймер выхода в пользовательский viewer не добавлен: `Esc` или крестик окна.
+
+Сохранённые 33 кадра функционального теста просмотрены отдельно: реальный
+сгиб141,13°, три слоя и видимый отклик на активацию при том же угле.
+В Fat на глубоком сгибе остаются локальные пересечения у локтя;
+кожа имеет складку, кисть показана костями за пределом исходной поверхности.
+Эти ограничения качества не скрываются результатом численных проверок.
+
+## Интерактивный Emil: MuJoCo и три ML-поверхности в отдельном viewer — 2026-11-29
+
+**Нативная совместная проверка прошла** на UE 5.8.4 CL58902052, Win64,
+CodexSandboxDesktop, при лимите30FPS. MuJoCo свободно рассчитывает сустав,
+скорость, задержанные мышечные команды, активации и упругие сухожилия.
+Визуальная граница передаёт фактический угол и три явно агрегированные
+активации в полный87-костный риг и отдельные native ML-компоненты
+Muscles/Fat/Skin. Runtime Flesh и проигрывание тканевого кеша выключены.
+
+Фактические команды:
+
+```powershell
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_live_visual.py --args-file .cache/unreal/requests/interactive-viewer-prepare.json --timeout 120
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-quit-editor.py --args-file .cache/unreal/requests/interactive-viewer-prepare.json --timeout 30
+.venv/Scripts/python.exe scripts/view_emil_interactive.py --test --test-captures --fps 30
+```
+
+Private `InteractiveV1/L_RightInteractiveViewerV1` и `interactive.json`
+подготовлены за2,390s. Все три сохранённые модели прошли проверку Global32,
+точного порядка `ulna_r` и трёх кривых,33 morph targets. Служебный editor
+закрыт отдельным последующим callback: exit0, children0, fatal markers нет.
+Успешный игровой профиль —
+`.cache/unreal/profiles/20261129T074717284688Z-tutorial-interactive`:
+**exit0, children0,71,843s**, `native_game_validated=true`.
+
+| Физический этап | Запрошенная цель | Фактический угол MuJoCo на снимке |
+|---|---:|---:|
+| Удержание | 40° | 40,0983° |
+| Подъём | 110° | 108,4872° |
+| Глубокий сгиб,3s | 145° | **141,1337°** |
+| Опускание | 35° | 35,8481° |
+| Слабое усилие0,35 | 70° | 70,0126° |
+| Отпускание | 70°, усилие0 | 17,1674° |
+| Коактивация0,16 | 70° | 66,7116° |
+
+Глубокий сгиб требует настоящего угла145±5°, иначе тест завершается ошибкой.
+Полученные141,1337° удовлетворяют этому отдельному критерию, но не означают
+точного достижения145° за3s. `qpos`, скорость и активации физики не
+перезаписывались для снимков. После приостановки транспорта дочитывается
+уже отправленный шаг; проверяемый renderer readback связан с точным
+`input_sequence`, включая задержку нативной оценки на кадр.
+
+На всех четырёх SMC проверены фактические локальные TRS **всех87 костей**,
+неподвижные плечо/локоть и три настоящих `get_curve_value`. Максимумы
+на физических и диагностических снимках: ошибка угла0,000065154°,
+креплений0,000054988cm, локальных позиций0,000091707cm,
+нормализованного quaternion0,000002705, scale0,000001556,
+кривых0,000000005575. Прежние допуски1e-4cm/1e-5quat/1e-5scale сохранены.
+Все три native ML instance совместимы, post-initialized, имеют NetworkInstance
+и зарегистрированный LOD0 morph buffer.
+
+Получены **33 PNG1280×720**: семь физических состояний × три слоя,
+шесть ML0/1 сравнений и шесть снимков отклика на активацию. Для сравнений
+HUD выключен, камера и физический снимок удерживаются. Host-проверка
+реальных PNG считает пиксели с max RGB difference >6; минимум50 пикселей.
+
+| Поверхность | Изменившиеся пиксели ML0/1 | Изменившиеся пиксели α0/α1 при одном угле |
+|---|---:|---:|
+| Muscles | 5479 | 10077 |
+| Fat | 2609 | 6597 |
+| Skin | 2582 | 5071 |
+
+Вторая колонка проверяет видимый ML-эффект; третья отдельно исключает
+объяснение только средней обученной формой. Для третьей используется
+**отдельный renderer-only fixture**: копия остановленного физического
+снимка с изменением только активаций, покой0 против BIClong/BICshort/BRA1,
+TRI0. Его внешний schema — `myo.emil_renderer_fixture.v1`; он никогда не
+отправляется в MuJoCo и не объявляется настоящей физической телеметрией.
+Угол и все87 поз остаются теми же. После шести кадров восстановлен
+неизменённый реальный пакет и подтверждён нативный physical readback.
+В итоговом `emil.json` обе host-проверенные flags —
+`rendered_gpu_effect_proven=true` и `rendered_gpu_activation_response_proven=true`;
+отдельный раздел — `renderer_activation_fixture`.
+
+Исправлена подтверждённая ошибка runtime lifecycle: `AddComponentByClass`
+помечает компонент как UserConstructionScript; последующий
+`set_editor_property` вызывал PostEditChange/RerunConstructionScripts и
+удалял только что созданные SMC. Отсюда ownerNone, numBones0 и отсутствие
+SingleNode. Runtime tags и VisibilityBasedAnimTickOption теперь присваиваются
+напрямую без редакторского PostEdit. Настоящие owner, asset и87 костей
+проверены в `live-visual-initialization.json`; счётчик не подменён метаданными.
+Три прежние попытки остановлены guard по явной ошибке до кадров; ещё одна
+выявила законный `None` в верхнем physical limit. UI теперь получает
+отдельный диапазон команд15–160° из учебного покрытия. Это ограничение выбора
+цели в интерфейсе, не новый физический стоп: V2 `[15°, null]` сохранён,
+фактический угол не обрезается. За пределом0–180° рендер явно завершается
+ошибкой; вне учебных15–160° сообщает об экстраполяции.
+
+После игры SHA/size **12 файлов manifest**, **14 защищённых исходных файлов**
+и **трёх Geometry Cache** совпали. Последняя проверка записана в
+`source-files-validation.json` успешного профиля. Поверхности, прежние модели,
+Skeleton, физика и записанные частицы не изменены.
+Пиковый job3,483GiB, свободно не менее17,827GiB, VRAM1862MiB, GPU≤53°C;
+фатальных сообщений нет. Это конечная QA-проба с проверками87 костей и
+снимками; её FPS и GPU peak не являются обычной производительностью viewer.
+Обычная проба60FPS и финальный полный pytest записываются отдельно.
+
+Просмотрены реальные кадры удержания, глубокого сгиба и α0/α1: мышцы
+подробные, поверхности гладкие, прежней манжеты вокруг предплечья нет.
+При глубоком сгибе в Fat остаются небольшое красное пересечение у внутреннего
+локтевого сгиба и складка кожи. Это качество прототипа, не анатомическая
+валидация. Исходные кожа/Fat заканчиваются у запястья; кисть показана костями.
+Клавиатура/мышь здесь не автоматизировались: тест подавал явные команды
+через тот же bridge; H/camera input проверены кодом, реальное ручное управление
+не объявляется пройденной OS-проверкой.
+
+## Интерактивный Emil: три обученные Global-модели — 2026-11-29
+
+Три независимые native Neural Morph-модели `InteractiveV1/ML/MLD_{Muscles,Fat,Skin}V1`
+обучены на 55 настоящих кадрах 0–54 своих Geometry Cache. Каждая использует
+**Global32, два скрытых слоя по 128 нейронов, 20000 итераций CUDA RTX 3060**.
+Входы: локальное вращение `ulna_r` (шесть чисел) и три независимые кривые
+`BicepsActivation`, `BrachialisActivation`, `TricepsActivation` — всего 9 чисел.
+Полный исходный риг остаётся из 87 костей; Local bone masks не используются.
+Это модели квазистатических нативных деформаций, не динамики мягких тканей.
+
+| Модель | Native base vertices | Trained bones / curves | Native morph targets | Фактическое время |
+|---|---:|---:|---:|---|
+| Muscles | 17885 | 1 / 3 | 33 | Полный native Train: 189,828 с |
+| Skin | 11141 | 1 / 3 | 33 | Полный native Train: 137,219 с |
+| Fat | 96887 | 1 / 3 | 33 | Лог CUDA optimizer: 04:08; отдельный CPU export: 14,281 с |
+
+В каждом сохранённом `.uasset` прочитаны `MLDeformer.IsTrained=True`,
+`MLDeformer.MorphModel.NumMorphTargets=33`, `MLDeformer.Trained.NumBones=1`,
+`MLDeformer.Trained.NumCurves=3` и соответствующий `NumBaseMeshVertices` из
+таблицы. 33 включает среднюю форму и 32 обученных morph targets.
+Штатный `FMLDeformerEditorToolkit::Train(true)` выполнил sampling, вызов
+установленного Epic PyTorch trainer и генерацию native morph buffers.
+Свежий context каждый раз проверял на 18 float32 битовое равенство штатной
+list-передачи и bounded memoryview-передачи в native TArray.
+
+Фактически выполненные запросы включали:
+
+```powershell
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-validate.json --timeout 180
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-prepare-muscles.json --timeout 600
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-train-muscles.json --timeout 3600
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-prepare-skin.json --timeout 600
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-train-skin.json --timeout 3600
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-fat-batch16.json --timeout 180
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-native-prepare-fat.json --timeout 600
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-train-fat.json --timeout 5400
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-native-training-action.py --args-file .cache/unreal/interactive-native-training-resume-fat-cpu.json --timeout 1800
+```
+
+Fat потребовал отдельного разбора памяти. Подготовка в процессе после двух
+моделей остановлена guard при peak job 7,449 GiB; первый fresh Train с прежним
+batch 128 — на первой итерации, peak 7,227821 GiB, до checkpoint. Повторять
+20000 итераций с теми же условиями не стали. Только у собственного ещё
+необученного Fat изменён штатный `batch_size` с 128 на 16, с отдельным журналом
+before/after SHA. Скрытые 128 нейронов, Global32, входы и 20000 итераций
+сохранены. Официальный batch 16 optimizer завершил все 20000 итераций, last
+average loss 0,00251; этот loss не является доказательством качества рендера.
+
+После optimizer сохранены state, deltas, inputs/outputs и официальный `.nmn`
+с SHA каждого файла. Затем native export превысил прежний резерв:
+peak job 7,258366 GiB, `job_commit_reserve`, children 0, fatal markers нет.
+Повторное обучение не запускалось. В свежем EMPTY editor выполнен только
+**CPU export resume** по точному завершённому checkpoint, без optimizer state
+и без CUDA optimizer: 14,281 с, peak job 7,077843 GiB. Полученный официальный
+`.nmn` побайтово совпал с checkpoint; обученные веса и массив deltas не
+изменились. Сохранённая training provenance по-прежнему указывает
+`NVIDIA GeForce RTX 3060`, batch 16. Общие пределы job 8 GiB, soft reserve 7,2 GiB,
+свободных RAM/commit 6 GiB, VRAM 8 GiB и GPU 75°C не ослаблялись.
+
+Checkpoint directories под `data/epic/emil/tutorial-right/ml-checkpoints`:
+Muscles — `20261129T070906Z`, Skin — `20261129T071402Z`, Fat — `20261129T072837Z`.
+Итоговые native журналы — `ml-training-MLD_{Muscles,Skin,Fat}V1.json`;
+неудачная batch 128 и завершённая batch 16 с прерванным export сохранены отдельно.
+Сводка: `interactive/ml-trained-summary.json`.
+
+Настройки материалов и default deformer изменены только на трёх собственных
+render meshes. До и после подготовки совпали SHA полного native geometry
+snapshot: позиции, веса, topology, UV, normals и 87 reference bones.
+Повторное использование допускает только точные import/render before/after
+SHA, не произвольную новую версию. Для Skin отдельно исправлено отсутствие
+package UMetaData после duplicate: скопированы шесть точных tags исходной V2,
+после полной повторной проверки геометрии; source V2 не изменён.
+После всех обучений проверены SHA/size **14 защищённых файлов** предыдущей
+стадии, включая исходные поверхности, Skeleton, прежние модели и RAW USD;
+все совпали. Три Geometry Cache также сохранили свои SHA.
+
+Каждый toolkit закрыт отдельно; следующий здоровый Slate callback подтвердил
+живую Entry-карту без PIE. Последний Fat export: PID 38064,
+`20261129T073409402296Z-editor`, CodexSandboxDesktop. Последующая совместная
+игровая проверка MuJoCo+три модели прошла; её отдельные результаты приведены
+выше. Обучение само по себе не подтверждает анатомическую точность.
+
+## Интерактивный Emil: 54 нативных состояния и три Geometry Cache — 2026-11-29
+
+В UE 5.8.4 на CodexSandboxDesktop завершена запись **54 состояний**:
+углы15/45/75/105/135/160° и девять сочетаний трёх активаций при каждом угле.
+Настоящий квазистатический Flesh 5×100 GS сошёлся во всех состояниях за
+6000–10000 итераций; вся запись заняла **1049,755s**. Три последовательных
+окна по 1000 итераций должны иметь max drift строго менее0,005cm.
+Максимальная ошибка фактического угла — 0,00005664°, неподвижных креплений —
+0,00005499cm. Позы и активации задаёт учебная анимация; MuJoCo в этой записи
+не участвует.
+
+Фактически выполненные запросы записи, финализации и завершившихся экспортов:
+
+```powershell
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_interactive_dataset.py --args-file .cache/unreal/interactive-record.json --timeout 900
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-fast-finalize.py --timeout 900
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_interactive_cache.py --args-file .cache/unreal/interactive-cache-export-Fat-args.json --timeout 900
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_interactive_cache.py --args-file .cache/unreal/interactive-cache-export-Skin-args.json --timeout 900
+```
+
+Запрос записи запускает асинхронный расчёт; завершение проверено по настоящему
+`dataset/report.json`, а не по возврату команды. Служебный fast-finalize wrapper
+проверяет сохранённые SHA перед загрузкой собственной карты и вызывает
+`emil_tutorial_interactive_cache.finalize()`; это не пользовательский launcher.
+
+Из **858 native USD samples** выбраны все54 равновесия. Сравниваются все22242
+угла процедурной границы через настоящие `faceVertexIndices`, не число3494
+общих частиц. Во всех54 случаях max boundary mismatch равен **0cm**;
+совпавшая запись отстаёт от номинальной отметки callback ровно на один sample.
+Три окна проверены повторно по RAW samples `i−6/i−4/i−2/i`; их максимальный
+дрейф — **0,004404913cm**, не RMS. Допуск согласования независимых публикаций
+boundary/USD составляет0,01cm и не заменяет строгий предел сходимости0,005cm.
+Все выбранные полные массивы частиц и остальные animated attributes
+скопированы без изменения значений.
+
+Первый медленный read-only selector остановлен после483,58s, PID24616;
+производного USD тогда ещё не было. Записанный Flesh не пересчитывался.
+Полные float64-сравнения всех углов переведены на NumPy, с Math.dist fallback
+вблизи строгих порогов. Проверены эталонные нормы и соседние float-значения
+порогов; нативный USD fixture прошёл за1,532s. Повторная полная финализация
+с загрузкой карты заняла **9,194s** и дала точные совпадения выше.
+
+Производный USD содержит **57 samples**: 54 выбранных состояния и три точных
+повтора последнего. Это минимальное число для штатного float32 interval count;
+`MaxNumFrames55` даёт55 кадров, соответствующих54 состояниям и одному hold
+в учебной анимации. Авторские массивы повторов идентичны исходному sample.
+
+| Отдельный native Geometry Cache | Кадры / tracks | Размер `.uasset`, bytes |
+|---|---|---:|
+| Muscles | 0–54 / 1 | 25860598 |
+| Fat | 0–54 / 1 | 211221412 |
+| Skin | 0–54 / 1 | 25982171 |
+
+Для каждого прочитаны реальные start/end/duration: **55 кадров**,1,79999995s
+при30FPS. Штатный `ChaosDeformable.CreateGeometryCache` работает в собственной
+карте `InteractiveV1/Datasets/<Role>/L_<Role>Training`, только с одной ненулевой
+surface SMC и сохранёнными native Flesh bindings. Прежние кеши не заменялись.
+
+Первый экспорт Fat остановлен guard на PID51536 при peak job7,3018GiB.
+Muscles уже был сохранён. После свежего EMPTY editor PID43532 отдельная Fat
+карта загружена напрямую, без удержания всех поверхностей; выполнены штатные
+GC и `FMemory::Trim(true)`. Измеренный baseline — **3,426GiB**. Экспорт Fat
+прошёл за **35,041s**, Skin — за **8,182s**. Итоговый peak job — **6,134220GiB**,
+freeRAM≥15,60093GiB, commit headroom≥7,75558GiB. Guard остался прежним:
+job8GiB / резерв RAM и commit6GiB / VRAM8GiB / GPU75°C. Геометрия, число кадров,
+штатный codec и условия сходимости для повторной попытки не уменьшались.
+
+После всех попыток RAW74028379B, native CC13929499B, исходная dataset-карта
+и завершённый отчёт сохранили SHA из контрольной точки до остановки selector.
+RAW SHA256: `1c3cfbf78b3a525cf11415bb7826e37d7aa4ee0399598e8824ae6bc0e31af8c4`.
+Хеши исходных поверхностей, Skeleton и прежних моделей также сохранены.
+Полные доказательства: `.cache/unreal/interactive-cache-native-result.json`
+и `data/epic/emil/tutorial-right/interactive/cache.json`; рабочий профиль
+`20261129T070150843434Z-editor`.
+
+Это проверка нативных учебных данных и кешей. Обучение трёх новых Global-моделей
+и совместный интерактивный игровой рендер MuJoCo ещё не подтверждены;
+квазистатические labels не доказывают инерцию тканей или анатомическую точность.
+
+## Интерактивный Emil: три импорта и точные кривые — 2026-11-29
+
+В работающем UE 5.8.4 CL58902052, PID 24616 на изолированном desktop,
+проверены три новые поверхности под `/Game/Generated/EmilTutorialRight/InteractiveV1`.
+Muscles/Fat экспортированы штатным ASCII FBX exporter; общий control point
+восстановлен только при точном совпадении координат и полного набора весов
+костей. Skin — отдельная копия ранее проверенного `SK_RightSkinImportedV2`.
+Каждый новый ассет сохранил исходный Skeleton из 87 костей, одну настоящую
+`SourceGeometryPart` и получил три собственные кривые: `BicepsActivation`,
+`BrachialisActivation`, `TricepsActivation`.
+
+| Новый mesh | FBX control points до/после | Native imported points | Native render vertex map |
+|---|---:|---:|---:|
+| `SK_RightMusclesImportedV1` | 22988 → 17885 | 17885 | 30059 → 17885 |
+| `SK_RightFatImportedV1` | 576064 → 96887 | 96887 | 576329 → 96887 |
+| `SK_RightSkinImportedV1` | копия V2 | 11141 | 64650 → 11141 |
+
+Карты получены из настоящего `LOD0.MeshToImportVertexMap`, полностью прочитаны,
+не содержат отрицательных индексов и покрывают все imported points. Для большой
+Fat-карты ограничение чтения native FString увеличено с 1 до 8 млн символов только
+для двух точных новых Fat model/audit packages; остальные вызовы сохранили
+прежний предел. Значения карты не записывались и не синтезировались.
+
+Двунаправленная проверка координат и весов дала max error 0 для всех трёх
+поверхностей; проверены все треугольники, winding и UV по углам. Max UV error
+Fat — 2,98023e-8, остальные 0; допуски geometry 1e-4 см / UV 2e-6 не менялись.
+Для Fat первая строгая проверка normals выявила 136 неединичных угловых
+нормалей raw MeshDescription, min length 1,85254e-7. Штатный exporter берёт
+нормали из построенного `FSkeletalMeshLODModel.GetNonClothVertices().TangentZ`,
+а importer выполняет `FVector3f::Normalize`. Поэтому отдельно проверены
+**все 581322 угловые нормали** против неизменённых native FBX arrays после
+штатного преобразования осей/Normalize: max component error 1,19209e-7 при
+допуске 1e-5. При SquareSum≤1e-8 штатный Normalize оставляет вектор неизменным;
+в экспортированном массиве таких векторов нет. Это явное преобразование
+атрибута освещения, не правка анатомических координат или пропуск проверки.
+SHA/size исходных поверхностей, Skeleton и прежних обученных моделей не изменились.
+
+Фактически выполненные native запросы включали:
+
+```powershell
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-ml-action.py --args-file .cache/unreal/interactive-ml-import-muscles.json --timeout 180
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-fat-finish-trim.py --timeout 180
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-ml-action.py --args-file .cache/unreal/interactive-ml-import-skin.json --timeout 180
+.venv/Scripts/python.exe scripts/unreal_session.py --script .cache/unreal/interactive-curve-compression-fix.py --timeout 180
+```
+
+Последний запрос исправляет обнаруженный отказ полной записи: штатное прежнее
+сжатие возвращало 0,5009784698 вместо заданной 0,5, что отклонила строгая проверка.
+Только два новых Training/Benchmark клипа переведены на собственный
+`CCS_InteractiveUniformV1` со штатным `AnimCurveCompressionCodec_UniformIndexable`.
+Для этих точных clips выполнены public Wait/ClearAllCachedCookedPlatformData/
+Cache/Wait, затем native RAW и COMPRESSED readback до запуска FEM.
+**Все 55 Training frames × 3 кривые и 4 Benchmark frames × 3 кривые совпали с планом
+точно: max error 0**, включая 0,5; предел 1e-5 не ослаблялся. Все 87 сжатых костей
+совпали с `A_RightElbowAngle`: translation/scale 0, max unit-quaternion error
+1,59098e-8 для Training и 7,42166e-8 для Benchmark. Прежний предел roundtrip
+RAW/COMPRESSED позиции 1e-4 см отделён от точности кривых; измерено 9,17066e-5 см.
+Отчёты: `data/epic/emil/tutorial-right/interactive/ml-{muscles,fat,skin}-import.json`
+и `animation-{training,benchmark}-preflight.json` в той же директории.
+
+Отдельная синтетическая USD fixture выполнена настоящим PXR внутри UE:
+36 authored samples, выбраны11/23/35, два animated attributes сохранены точно,
+исходный USD неизменен, повторное использование сверило hash, ложная
+сходимость отклонена. Результат `fixture_only=True`; это проверка селектора,
+не готовый Geometry Cache и не новая симуляция тканей.
+Артефакты: `.cache/unreal/interactive-usd-native-fixture-1795933498581378400`.
+Полная запись 54 сошедшихся состояний, экспорт трёх Geometry Cache, обучение
+трёх Global32 моделей и их проверка в новом интерактивном viewer ещё не завершены.
+
+## Интерактивный Emil: нативный Flesh на облегчённой сетке — 2026-11-29
+
+Созданы отдельные производные ассеты `InteractiveV1`: исходная иерархия из
+87 костей, неподвижные плечо и ось локтя, изменение только локального вращения
+`ulna_r`; угол передаётся в градусы и время клипа только на границе рендера.
+Подробные поверхности сохранены. Уменьшены только симуляционные прокси:
+3494 частицы, 8218 тетраэдров, 7 групп, 5 активируемых мышц, 883 закреплённые
+частицы. Сварка швов и закрытие отверстий относятся только к прокси.
+
+Фактически выполнены через работающий UE 5.8.4 на изолированном рабочем столе:
+
+```powershell
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_interactive_assets.py --args-file .cache/unreal/interactive-scene.json --timeout 900
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_interactive_dataset.py --args-file .cache/unreal/interactive-benchmark.json --timeout 900
+```
+
+Нативный квазистатический решатель: 5 подшагов по 100 GS-итераций,
+активации из анимационных кривых. При одинаковом угле 75° выполнены покой,
+активация бицепса/брахиалиса 1, расслабление. Все три состояния сошлись за
+8000 итераций каждое: три последовательных окна по 1000 итераций с
+максимальным дрейфом менее 0,005 см. Полная проверка заняла 76,92 с;
+последние интервалы по 500 итераций — около 1,16–1,23 с.
+RMS изменения нативной границы при активации — 0,64353 см, максимум —
+3,10482 см; RMS остатка после расслабления — 0,000512 см.
+Отчёт: `data/epic/emil/tutorial-right/interactive/benchmark/report.json`.
+
+Первая проверка ошибочно сравнила число углов треугольников с числом частиц;
+исправлена проверка представления: процедурная граница содержит 22242 угла,
+а расчётная сетка — 3494 общих узла. Повторная нативная проверка прошла.
+Эти числа подтверждают работу передачи активаций и сходимость данного
+решателя, но не анатомическую точность, инерцию тканей или готовность
+совмещённого интерактивного вьювера. Обучение трёх новых ML-моделей и
+проверка их игрового рендера ещё не завершены.
+
+## Интерактивный MuJoCo: физический процесс и обмен — 2026-11-29
+
+Добавлены `myo.emil_interactive` и `emil_interactive_bridge.py`: отдельный
+headless MuJoCo-процесс принимает угол, усилие и коактивацию, а UE получает
+последнее готовое состояние без ожидания в игровом потоке. Физика использует
+`configs/d1_unreal_demo.json` и причинную эвристику; горизонт эпизода явно
+увеличен до 24 часов. Автоматических сбросов позы и прямых записей `qpos/qvel`
+при управлении нет. Рендер не передаёт деформации обратно в MuJoCo.
+
+Проверены реальные свободные движения: цель110° удерживается около109,99°;
+коактивация0,16 меняет установившийся угол до110,03°. При отпускании новая
+команда возбуждения становится нулевой, но задержанное возбуждение и
+активация сохраняются: transport delay40ms и activation/deactivation
+15/50ms действуют раздельно. Рука свободно опускается до17,17°, затем
+восстанавливает цель55° до54,99°. Защитная эвристика сохраняет обычный путь
+задержки и мышечной динамики. Это проверка данного сценария, не доказательство
+успешной обученной policy или физиологической точности.
+
+Два новых поведенческих теста проверяют движение/коактивацию/отпускание и
+настоящий subprocess: неблокирующий старт, завершение уже отправленного шага
+при паузе, отсутствие накопленных шагов после возобновления, явный reset и
+чистый выход. Телеметрия `myo.character_state.v2` сохраняет раздельно команды,
+задержанное возбуждение, активацию, силу, деформацию сухожилия и capacity.
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q tests/test_emil_interactive.py tests/test_emil_live.py --basetemp .cache/pytest-interactive-20261129b
+$env:OPENBLAS_NUM_THREADS='1'
+$env:OMP_NUM_THREADS='1'
+$env:MKL_NUM_THREADS='1'
+.venv/Scripts/python.exe -m pytest -q --basetemp .cache/pytest-interactive-full-20261129
+```
+
+Результаты: **5 passed in12,22s** и **233 passed,3 skipped,6 warnings
+in103,79s**. Окружение: Windows, Python3.12.13, MuJoCo3.17.0. Для полной suite
+установлен объявленный extra `.[dev,train]`, включая отсутствовавший
+`stable-baselines3 2.9.2`; прежние26 collection errors устранены. Новая
+интерактивная эвристика SB3 не использует, обучение policy здесь не проводилось.
+Предупреждения относятся к прежним SB3/Gymnasium Box-проверкам. Компиляция
+обоих новых модулей через `py_compile` также прошла.
+
+**Новая нативная визуальная интеграция ещё не проверена:** фиксированный
+правый шарнир, новые Flesh simulation proxies, перенос шести активаций и
+совместная работа MuJoCo с мышцами/подкожным слоем/кожей требуют отдельных
+UE-проверок. Успех headless-тестов не означает готовности всего интерактивного
+стенда; результаты предыдущего viewer ниже относятся к прежней сборке.
+
+## EmilTutorialRight: отдельный viewer и производительность — 2026-11-29 MSK
+
+Готов отдельный **uncooked UE `-game` viewer** с native Flesh cache и
+обученными Neural Morph-моделями V2 skin. Команды из корня Windows-проекта:
+
+```powershell
+.\view-emil-demo.cmd --ml-skin
+.\view-emil-demo-curves.cmd --ml-skin
+```
+
+Движение и статическое напряжение, три слоя1/2/3, camera/Space/Esc реализованы;
+обычный запуск не имеет таймера выхода. Все служебные проверки выполнялись
+на CodexSandboxDesktop без пользовательского ввода. MuJoCo к этой чистой
+сборке не подключён; FEM quasistatic, активен один бицепс. Остальные мышцы
+пассивные. Это не подтверждение анатомической точности или полного D1.
+
+Native команды `scripts/view_emil_demo.py --mode <lift|curves> --ml-skin
+--test --test-captures --fps <30|60>` прошли для всех четырёх сочетаний:
+
+| Режим / лимит | UTC-профиль | Max boundary error, cm | Max bone quaternion error |
+|---|---|---:|---:|
+| lift30 | 20261128T215834438544Z-tutorial-game-lift | 0,00030917 | 2,7041e-6 |
+| lift60 | 20261128T220009698910Z-tutorial-game-lift | 0,00046933 | 2,7041e-6 |
+| curves30 | 20261128T220130081985Z-tutorial-game-curves | 0,00001706 | 1,5067e-8 |
+| curves60 | 20261128T220256492179Z-tutorial-game-curves | 0,00001706 | 1,5067e-8 |
+
+Каждый: viewer_ready/native_game_validated/ok=True,4 состояния с повтором
+цикла,12 PNG,87 костей, natural clocks/forced_pose_alignment=False.
+Native registered weights109/115 finite, mean1, compatible/postinit/valid
+transforms=True. Skin/Bones BicepsActivation совпали точно на четырёх
+curve-состояниях. Все четыре процесса: **exit0 / owned children0**;
+peak job3,28–3,42GiB. Root просмотрел native peak muscles/skin обоих режимов:
+напряжение меняет форму, прежних pepper-разрывов не видно. Default camera
+сдвинута для общего диапазона движения; пользовательская орбита сохраняется.
+
+Обычный benchmark, **без test/captures/debug mesh/diagnostic ABI**:
+`scripts/view_emil_demo.py --ml-skin --fps 60 --benchmark-seconds 20`.
+Профиль `20261128T220943127395Z-tutorial-game-lift`, duration20s послеready,
+три слоя по≈6,7s; берётся последнее двухсекундное окно каждого слоя.
+
+| Слой | FPS | p95 frame, ms | CPU job, % всей машины | GPU, % | VRAM, MiB |
+|---|---:|---:|---:|---:|---:|
+| Мышцы | 59,893 | 17,676 | 18,90 | 39 | 1632 |
+| Подкожный | 59,881 | 17,340 | 20,50 | 34 | 1726 |
+| Кожа | 59,898 | 17,389 | 20,59 | 38 | 1664 |
+
+FPS/frame window — **time.perf_counter / QueryPerformanceCounter**,
+resolution1e-7s. Ранее time.monotonic/GetTickCount64 имел resolution15,625ms
+и ложный p95≈31ms; временные отметки performance исправлены, часы
+анимации/кеша/длительности не менялись. Resource values — свежие snapshot
+guard, не средние за всё окно. Peak job3,176GiB,freeRAM>=15,783GiB,
+GPU<=53°C; native exit0/children0. Лимит60FPS не измеряет hardware ceiling;
+`--fps 0` доступен отдельно. Guard8GiB/freeRAM+commit6GiB/VRAM8GiB/GPU75°C
+не ослаблялся. После запусков manifests/source/golden hashes совпали.
+
+Синтаксис visual scripts проверен **embedded UE Python3.11 compileall**,
+`git diff --check` прошёл (только прежние CRLF warnings). Обязательный
+`.venv/Scripts/python.exe -m pytest -q` выполнен: **26 collection errors**,
+нет optional train dependency `stable_baselines3`; общая suite не пройдена.
+Renderer/live subset `test_emil_bench_rig.py test_unreal_geometry.py
+test_unreal_muscles.py test_emil_live.py` — **7 passed in6,42s**.
+Первый subset запуск получил3 temp PermissionError; повтор использовал
+новый проверенный workspace `--basetemp` под `.cache/` и прошёл.
+
+**Закрытие training editor проверено нативно:** профиль
+`20261128T221251539534Z-editor`, PID36336, CodexSandboxDesktop.
+Открыт только сохранённый CurvesV1 toolkit (11,937s), action
+`close_native_editors` закрыл1 принадлежащий проекту editor (0,079s).
+Следующий отдельный здоровый Slate callback подтвердил живой world и
+закрытый toolkit; QUIT выполнен ещё одним запросом. **Exit0 / children0 /
+fatal markers нет**, peak job5,865GiB,freeRAM>=14,349GiB. PoseV2/CurvesV1,
+исходная Skin и Skeleton сохранили все четыре SHA/size. Подготовки,
+обучения и сохранения не было. Это подтверждает обход прежнего AV при
+выходе с незакрытым ML training toolkit. До QUIT нужно дать отдельному
+Slate callback завершить закрытие. Все служебные UE закрыты.
+
+## EmilTutorialRight: 11 сошедшихся состояний активации — 2026-11-28
+
+**Отдельный uncooked `-game` Lift30 прошёл:** профиль
+`20261128T215834438544Z-tutorial-game-lift`,56,53s с запуском UE,
+viewer_ready/native_game_validated/ok=True. Четыре состояния
+forward/peak/return/restarted,12 native PNG, все три слоя. Native ML:
+compatible/post_initialized/valid_transforms=True,109 finite weights/mean1.
+Все87bone transforms проверены без принудительного выравнивания:
+max translation6,647×10⁻⁵ cm, unit quaternion2,704×10⁻⁶.
+Max published native boundary error **0,0003092 cm**, tol0,01cm.
+CacheMode Play прочитан нативно; исходные source/derived fingerprints
+сохранены. Native exit0,owned children0; peak job3,281GiB,
+freeRAM>=15,79GiB,VRAM<=1750MiB,GPU<=52°C. Снимки peak muscles/skin
+просмотрены: реальная согнутая правая рука, форма бицепса и кожа без прежних
+pepper-разрывов. Lift60 `20261128T220009698910Z-tutorial-game-lift` тоже
+завершён с ok/native_game_validated=True; итоговые сводные метрики проверяются.
+
+До этого три старта обнаружили различия `-game`: snake aliases у struct
+UPROPERTY заменены точными CPP names; EditOnly ECacheMode нельзя Pythonize,
+обычный просмотр проверяет IsRecording=False+immutable Play map, тест читает
+точный mode через PropertyPath. CVar SimulationMesh0 очищает debug sections;
+только тест включает его1 при невидимом mesh. Native source подтверждает:
+UpdateFromSimulation копирует published FleshBuffer.Dynamic Vertex в
+DynamicCollection, RenderProceduralMesh читает эти позиции/face indices.
+Проверка использует настоящий output, не подставленные USD значения.
+Обычный просмотр оставляет debug mesh0. FPS тяжёлого теста с captures и
+Python-проверкой всех вершин не является замером скорости обычного viewer;
+отдельный steady benchmark ещё предстоит.
+
+**Native V2 curve ML render проверен.** Команда
+`.venv/Scripts/python.exe scripts/view_emil_tutorial.py --stage curves --play-cache --ml-skin --test --test-captures --test-timeout 600`
+прошла в `213835327527Z-editor/tutorial-curves-1795902376854444200`:
+finished=True/ok=True,4 состояния rising/peak/released/restarted-peak,
+16 native PNG. Boundary error <=**1,5267×10⁻⁵ cm**, все held drifts **0**.
+Нативная сеть совместима, post-initialized, имеет115 finite weights.
+До/после диагностического Tick во всех ON состояниях веса **побитово
+совпадают**: обычный running inference уже работает. Peak RMS весов0,721643,
+max2,74657, mean morph=1. Только остановленный OFF capture оставлял старые
+веса (componentWeight0/meanMorph1); test-only `evaluate_held_pose` вызывает
+официальный `UMLDeformerModelInstance::Tick(0, component weight)` и
+`MarkRenderDynamicDataDirty`, подтверждая115 точных нулей перед OFF PNG.
+Это не новая реализация inference и не запуск FEM.
+
+Просмотрены peak ON/OFF, released, muscles и fat. На V2 кадрах не видны
+прежние pepper-разрывы швов. Peak ON/OFF отличается5439pixels>8/maxRGB206;
+peak/released при одной позе костей —5325pixels>8; restarted peak ON/OFF —
+5440pixels>8. Это подтверждает изменение рендеримой формы, не ошибку
+геометрии в cm или анатомическую точность. Первый stale-OFF прогон
+`tutorial-curves-1795902205270461900` failed и в подтверждение не включён.
+Проверка отдельного `-game` viewer на этом этапе ещё не выполнена.
+
+Обе private standalone карты подготовлены нативно: curves **11,281 s**,
+lift **2,859 s**, FEM выключен и `PrimaryComponentTick.bStartWithTickEnabled=False`
+сохранён до BeginPlay. Lift использует собственный6s/181sample/87bone clip,
+официальный full-precision ACL high-fidelity codec с error0. Перед
+компрессией очищаются только собственные cached cooked data публичным
+`UAnimSequence::ClearAllCachedCookedPlatformData`; исходный клип не меняется.
+Authored source RAW → собственный COMP: max translation9,17066×10⁻⁵ cm,
+normalized quaternion2,69715×10⁻⁶, scale1,37×10⁻⁶, curve0; исходные пороги
+1e-4cm/1e-5quat не ослаблялись. В manifest сохраняются исходные RAW poses.
+Source RAW и source COMP дают разные результаты оценки; по всем87bones
+разница до0,2582quat/1,371cm, её нельзя списывать на небольшой codec noise.
+Соответствие standalone клипа native тканевому кешу проверяется отдельно.
+
+Штатный `QUIT_EDITOR` после обучения дал **native access violation / code3**,
+а не guard stop: peak7,049GiB<7,2. Стек: FMLDeformerEditorModel::ClearWorld
+→ UWorld::EditorDestroyActor → GetWorldSettings, уже после EnginePreExit
+при разрушении training toolkit. Все owned процессы завершились.
+Нельзя помечать этот прежний выход чистым. Для следующих сессий перед QUIT нужно
+закрыть только принадлежащие проекту ML asset editors, освободить их
+подготовленные pointer contexts и дать Slate обработать закрытие.
+`-game` не создаёт training toolkit. Четыре его проверки прошли;
+проверка корректного закрытия training toolkit описана в новом разделе выше.
+
+Native import `SK_RightSkinImportedV2` проверен командой action
+`verify_skin_fbx_v2` за **2,344 s**: 11 141 исходная и импортированная точка,
+22 108 треугольников, 87 костей, max position/weight error **0**, UV error
+2,98×10⁻⁸, normal component error 1,97×10⁻⁵. Один SourceGeometryPart,
+native imported count 11 141, все 11 141 ID присутствуют в render→import map.
+Source Skin/Skeleton и ImportedV1 fingerprints неизменны. Первоначальный
+ложный отказ strict check вызван нулевым кэшем нового audit ML asset:
+PreSave обновляет только vertex map; публичный `UpdateNumBaseMeshVertices`
+инициализирует число по настоящему LOD0.MaxImportVertex. Повторная проверка
+исправила provenance/tag существующего V2 без повторного импорта геометрии.
+
+Action `prepare_pose_v2` прошёл за **21,516 s**: собственные surface bindings
+и private map, native Geometry Cache **91 кадр 0..90 / 3 s / 1 track**,
+18 bone inputs, 11 141 base vertices, 20k iterations/CUDA подготовлены.
+Метаданные `BicepsActivation` скопированы на новый SkinV2 до обучения,
+без изменения исходного Skeleton. Исходный USD не пересчитывался;
+protected source/cache/model hashes совпали.
+
+Полный native PoseV2 training **завершён и сохранён** за **211,000 s**
+в свежем сеансе `20261128T212747730550Z-editor`: Local6, 20 000 iterations,
+CUDA RTX3060, 18 bones / 0 curves / 11 141 vertices / 91 samples,
+bone masks=False. Нативные сохранённые tags: IsTrained=True,
+109 morph targets. Asset 43 191 845 байт, SHA256
+`ba66532c625596a7b433babe8f762f88952cb5528d009aec9dafecea1bd49207`.
+Checkpoint `20261128T212928Z` полностью сохранён до native export;
+official Python result=0. Последний лог optimizer19901: avg loss0,00648;
+это training loss. Read-only CPU-реконструкция Epic Local checkpoint
+для samples0/45/90 дала RMS fit error0,19528/0,01195/0,01382 cm;
+это не native render, independent validation или backend equivalence.
+
+Native curve Geometry Cache V1 экспортирован в private Curves map за
+**3,844 s**: 11 кадров0..10,1track,duration10/30s. Затем
+`prepare_curves_v2` прошёл за **15,328 s**: собственные V2 skin bindings,
+native GC11frames и отдельная модель `MLD_RightSkinCurvesV1` с
+91+11=102 samples,18bones+1curve. Все protected source/pose/model hashes
+сохранены. `prepare_native_training` прошёл за **1,109 s**: actual native
+IsCompatible=True, curve name BicepsActivation,102frames/11141vertices,
+resampling=True и stock callback проверены.
+
+Curve optimizer **выполнил все20 000 iterations**, avg loss **0,00650**;
+checkpoint `20261128T213439Z` сохранён полностью, официальный `.nmn`
+создан и успешно прочитан UE; native postprocess начал115morphs.
+Guard остановил процесс по job_commit_reserve при peak **7,258 GiB**,
+после checkpoint и до сохранения конечного ассета. Свежая изолированная
+сессия `20261128T213835327527Z-editor`, PID15636, повторила float-transfer
+и preflight, затем action `train_native` с `resume_checkpoint` прошёл за
+**2,875 s**, **optimizer_rerun=False**. Native asset сохранён: IsTrained=True,
+115morphs/18bones/1curve/11141vertices,45 396 988 байт, SHA256
+`d7fc32a5f76936cae54bd4fe4253b5719e1f3eeb6b7cf3aeb5ab57f6ce343bb7`.
+Новая проверка жизни UE в `unreal_session.py` вернула guard-причину сразу.
+
+Read-only CPU-реконструкция curve checkpoint проверяет actual sampler
+order: pose rows0,2,..20,22..101 совпали с отдельным pose dataset;
+curve rows1,3,..21 имеют исходные0→1→0 и точно одинаковые bone inputs.
+Skin response RMS0,80636 cm против native labels0,81115 cm; RMS error
+разницы0,01049 cm. Predicted release≈0, native target release0,00415 cm.
+Это fit на обучающих данных, не проверка GPU, произвольных новых поз или
+анатомической точности. Самpler чередует доступные клипы по frame index;
+предположение о последовательных91+11 rows для диагностики неверно.
+
+Первый запуск PoseV2 из накопившего FEM/import сеанса остановлен guard
+на первой итерации: peak job commit **7,205 GiB**, резерв 7,2 GiB при
+лимите 8 GiB; available RAM оставалась >14 GiB, GPU <=53 °C. Кеши,
+подготовленные ассеты и preflight сохранены; checkpoint оптимизатора ещё
+не был создан. Ограничения не увеличивались. Служебный UE перезапущен
+как `20261128T212747730550Z-editor`, PID60072, тот же CodexSandboxDesktop;
+background_realtime=true. Повторные float-transfer/preflight прошли;
+с 21:29:34 UTC выполнен успешный новый полный20k проход. В `unreal_session.py`
+добавлена проверка жизни исходного UE во время ожидания ответа, чтобы
+остановка guard не оставляла клиента ждать до двухчасового timeout.
+
+Нативная запись `194617212941Z-editor/tutorial-curves-1795895490238017300`
+завершилась **finished=true, ok=true**. GS 5×100, quasistatic, gravity off;
+11 состояний `BicepsActivation` 0→0,2→…→1→…→0 при неподвижных 87 костях.
+На состояние потребовалось 4 000–25 000 GS sweeps. Каждое принято после
+трёх последовательных окон по 1 000 sweeps с max drift <0,005 cm.
+Разница исходного покоя и полной активации по 140 244 углам границы:
+RMS **0,68012444 cm**, max **3,106616 cm**; финального и начального покоя:
+RMS **0,00275123 cm**. Дрейф translation/rotation/scale всех костей — 0.
+Это численная проверка реакции и сходимости, не анатомическая валидация.
+
+Команда:
+`.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_curve_cache.py --args-file .cache/unreal/finalize-curves-request.json --timeout 600`
+прошла за **179,219 s**. В native USD **481** непрерывный sample с шагом
+1/30 s, 25 919 частиц, 301 560 503 байт; SHA256
+`9934f44a5037406e7a8f96a3031db891eaad9a3754b15487f40cf43b3f46cc29`.
+Selector подтвердил 11 хронологических activation blocks, совпадение с
+принятыми поверхностями <0,01 cm и три собственных стабильных native окна
+<0,005 cm у каждого выбранного состояния. Это проверяет и непрерывность
+записи после диагностической паузы редактора.
+
+Производный training USD: 11 выбранных состояний и два точных terminal holds,
+13 samples, 8 564 552 байт, SHA256
+`1e7ccf2b483fd648f47a25ff21ea4b522418fc2ab94373c73ece69c7608710a9`.
+Все выбранные массивы particles/activation/velocities/extent/transforms
+побитово совпали с native source; исходные pose-cache/loop/Geometry Cache
+fingerprints не изменились. Native Geometry Cache и ML с curve input
+на этом этапе ещё не экспортированы/обучены.
+
+## EmilTutorialRight: слои и нативный кеш — 2026-11-28
+
+**ML по позе сохранён, GPU-деформация подтверждена отдельной проверкой.** Повтор20k завершился
+с loss0,00666. Ограниченная передача float32 прошла без MemoryError, UE загрузил
+официальный `.nmn` и построил109morph targets; затем guard остановил postprocess
+при peakjob7,377GiB (резерв7,2GiB). Checkpoint уже был полностью сохранён.
+Свежий изолированный сеанс `20261128T194426835812Z-editor` возобновил native export
+за **6,938s без optimizer**: asset113343503B, IsTrained=True,18bones,
+64550basevertices,109morphs. Все source/cache/config/map hashes совпали.
+Bone masks инициализированы в editor state, но фактически выключены:
+`bEnableBoneMasks=False` — штатный default установленного NeuralMorphModel.
+
+Рендер-проверка `194617212941Z-editor/tutorial-skin-1795895236761803700`
+завершилась ok=true по cache boundary/clock/pause и native setup:
+compatible/post_initialized/registeredweights/networkinstance. На трёх позах
+получены12nativePNG; Fat после исправления shader usage действительно жёлтый.
+Однако on/offSkin различается лишь162–204pixels>8 поRGB: **это ещё не подтверждает
+применение ML к вершинам**. Чтение actual native weights через публичный
+FExternalMorphSetWeights показало109finite values, meanweight1, RMS0,7753,
+max3,1446; inference на CPU работает. GT NumActiveMorphTargets=0 не является
+ошибкой: движок пересчитывает счётчик на копии render data.
+По checkpoint ожидаются заметные поправки (RMS3,166cm на2,9667s).
+Отдельный plain actor с той же кожей и позой3s подтвердил CPU weights
+RMS1,00745/max5,5532/mean1. При паузе игрового мира штатный
+`UMLDeformerModelInstance::Tick(0,weight)` на этом отдельном actor и
+`MarkRenderDynamicDataDirty` дали правильные веса1/0 и две различающиеся
+поверхности:17389pixels>8, maxRGB227. Просмотрены
+`shadow-generic-on-v2.png` / `shadow-generic-off-v2.png`; это реальная
+поправка формы, не только цвет. Ранний первый shadow-снимок с перекрытым
+переключением веса исключён из доказательства. Пиксельная разница не
+называется ошибкой геометрии в cm или оценкой анатомической точности.
+
+Во время проверки весь private game world был приостановлен: у recorder
+`PrimaryActorTick.tick_even_when_paused=False`, FRAME114/SETTLE8 одинаковы
+до/после паузы; затем запись продолжена. Настройка isolated editor CDO
+`bThrottleCPUWhenNotForeground` переключена True→False native setter без
+SaveConfig/OS focus. Штатный automation Epic использует такое же поведение.
+Дополнительный generic graph нужен в текущем проверенном пути: вариант
+без него в этой проверке не показал ML-поправку.
+
+Отдельно обнаружено дублирование ML-вершин: Native FBX64550controlpoints
+содержит ровно11141уникальную позицию. У дубликатов совпадают skin weights,
+но предсказания расходятся до0,0457cm на2,9667s; проверяется связь с видимыми
+тёмными точками. Подготовлен новый ASCII FBX export исходной кожи для
+восстановления общих индексов при точном сохранении polygon-corner normals,
+UV, цветов и87bone-cluster matrices. Импорт/обучение V2 ещё не проверены.
+
+Раздел8 записывается отдельно в `Curves/L_RightCurveDatasetV1`, без замены
+golden pose cache. Native подготовка importedSkin binding прошла за13,406s;
+GS5×100 задан до PIE,87bone transforms неподвижны. Первые состояния0 и0,2
+сошлись за4000/20000GS соответственно; для0,2 финальный drift0,003515cm
+за1000GS, три стабильных окна. Весь11-state dataset пока не завершён.
+Actual profiling: boundary conversion≈0,23s, полный native callback interval≈9s;
+основную стоимость составляет работа движка, а не чтение поверхности.
+
+Первый программный запуск ML без мыши выполнил **все20 000 итераций**, но **не создал
+пригодную ML-модель**. Сессия `20261128T185108011700Z-editor`, Train19:06:19UTC;
+18 входных костей из15 взвешенных костей кожи и предков, полный скелет87 сохранён.
+Native sampler:18bones/0curves/64550vertices/90frames, Local6 morphs/bone,
+CUDA RTX3060, финальный средний normalized training loss0,00666. Это train-loss,
+не метрика на независимой проверке и не доказательство качества рендера.
+После обучения штатный `mldeformer/morph_helpers.py:45` вызвал `numpy().tolist()`
+для большой матрицы и получил **MemoryError**. Guard остановил процесс:
+job_commit_reserve, peak8,076GiB; min available RAM14,18GiB, GPU<=63°C.
+`.nmn` и завершённый native ML asset не сохранены. Единственный FMemory::Trim(true)
+запрос остался в очереди: обучение не обслуживало Slate callback. Ограничения
+ресурсов не ослаблялись; статус журнала `ml-training.json` исправлен на failed.
+Перед повтором требуется ограниченная по памяти передача float32 и контрольная
+копия до этапа экспорта. Обучение в20k само по себе не считается готовностью модели.
+
+Исправленный повтор начат **19:30:04 UTC**, сессия
+`20261128T192853859806Z-editor`, PID58112, фактический desktop снова
+`CodexSandboxDesktop-9152c8c183952bf6d04d66572987ac32`. Прямая передача NumPy
+оказалась несовместима с `numpy.float32` в UE; использован `memoryview(float32)`,
+итератор которого выдаёт по одному обычному float без большого списка.
+Маленькая фактическая проверка обоих native буферов:18floats, побитовое совпадение
+и SHA256 `6b99bdaee5ddf5e61afb8cd2b05464d084b2b43f2aaaa3db4d7101298dd39845`.
+Проверены scalar FString getter/free и настоящий stock UFUNCTION callback:
+`/NeuralMorphModel/Python/init_unreal_PY.NeuralMorphPythonTrainingModel` входит
+в исправленный export hook. Конкурирующий project UClass удалён; hook делегирует
+загрузку установленным модулям Epic и переживает их reload. Файлы движка не менялись.
+Сохранение state_dict, входов/нормализации/масок/достоверных deltas и официального
+`.nmn` добавлено перед native export. До окончания прогона готовность asset
+по-прежнему не заявляется. Job8GiB и остальные ограничения сохранены.
+
+Изоляция окон по просьбе владельца: UE PID35076 / сессия
+`20261128T185108011700Z-editor` запущен обычной инструментальной командой Codex,
+без `require_escalated`. Проверка `GetThreadDesktop(GetCurrentThreadId())`
+из game thread UE вернула `CodexSandboxDesktop-9152c8c183952bf6d04d66572987ac32`.
+SwitchDesktop не вызывался. Нативный screenshot1280×720 успешно сохранён в
+`.cache/unreal/isolated-source.png` (**153050B**) и просмотрен; foreground и мышь
+пользователя не использовались. Лимиты ресурсов сохранены. Маркер редактора теперь
+записывает desktop для последующих сессий.
+
+Проверка curve-driven FEM `tutorial-curves-1795891250351621100` из сеанса
+`20261128T182828091312Z-editor` **не завершена**: редактор штатно закрыт, reportcancelled=true.
+Покой сошёлся за40 кадров, max drift10frames1,54e−5cm; при активации1,0 суставы
+оставались неподвижными, остаточное движение убывало (0,196cm@60 →0,0439cm@170).
+Сходимость напряжённого состояния и возврат после расслабления пока не доказаны.
+Это остаточная нелинейная сходимость; по исходникам GS quasistatic общие множители
+dt² elastic/spring residual/Hessian сокращаются, поэтому OverrideFPS30 не является
+исправлением медленной сходимости. Его назначение — воспроизводимый clock.
+
+После новых изменений повторный native cache test
+`tutorial-skin-1795891187307019400`: **ok=true**, сравнение строго с кадром,
+соответствующим времени скелета, без поиска подходящего соседнего кадра.
+Ошибки совпадают с предыдущей проверкой (max1,55e−5cm, clock1,44e−6s, drift0).
+
+Дополнение по ML: открытие ML-редактора на `SK_RightSkinV1` подтвердило native
+`Ensure HasSourceGeometryParts()`. Сессия `20261128T180859733933Z-editor` остановлена
+guard по `commit_reserve`; сохранённый Flesh/USD не пострадал. Штатный FBX roundtrip
+создал **отдельный** `SK_RightSkinImportedV1`: 87 костей/иерархия сохранены,
+max ошибка local reference matrix1,33e−6, координат/весов0, UV2,98e−8;
+все22 108 треугольников и winding проверены. Исходные ассеты не переписаны.
+Для нового порядка imported-вершин пересозданы только Skin bindings и Geometry Cache
+из прежнего USD; повторного FEM-расчёта не было. `Flesh_CoupledImportedSkinMLV1`
+не имеет orphan-вершин. Native Geometry Cache0…89 сохранён явно:
+`BP_TutorialRightLayers_C_0_uasset.uasset`, **36 769 045 B**. Одна только native-команда
+в unattended-сеансе оставляла cache в памяти; добавлен обязательный save_loaded_asset.
+
+ML-редактор на импортированной коже открывается без ошибки SourceGeometryParts.
+Для ML созданы отдельный материал с morph usage и штатный deformer graph,
+training_device задан полным native именем **NVIDIA GeForce RTX 3060**.
+На раннем этапе прямой Python-команды Train не нашли, а console SET оказался
+запрещён в редакторе. Для штатной панели Bones подготовили Ctrl+V JSON
+`DataId=InputBones` со списком87костей. Впоследствии этот путь заменили
+версионным native bridge: обучение действительно запускалось без мыши,
+как описано выше. Ожидание доступа к мыши больше не актуально; наличие
+asset/пакетов/данных само по себе не считается обученной ML-моделью.
+
+Раздел8: `emil_tutorial_curves.prepare()` выполнен нативно за1,625s.
+Созданы `SK_RightCurveCarrierV1`, `A_RightCurveSamplingV1`, `Flesh_CoupledCurvesV1`.
+Кривая `BicepsActivation` имеет ключи(0,0)/(5/30,1)/(10/30,0),30fps,10интервалов.
+Все87 reference bone tracks проверены в трёх временах; исходные bones/skeleton/stock clip
+сохранили SHA256. Native имя мышцы извлечено из коллекции:
+MuscleActivation.GeometryGroupIndex24 → Geometry.TransformIndex111 →
+`SK_RightMusclesClosed_SplitMesh25_Tet24`. Кривая сопоставлена этому имени,
+`Flesh.skeletal_mesh=SK_RightBones` сохранён. Генератор не переписывает stock clip.
+Подготовка ассетов **не подтверждает отклик решателя**. На этом этапе stage curves
+ещё не запускали; результат последующей незавершённой проверки описан выше.
+
+Правые Fat/Skin подготовлены из исходного Emil. Изменение геометрии — только
+записанные три плечевых среза с закрытием границы. Fat render: 96 887 вершин,
+193 774 треугольника; отдельный FatSim: 2 052/4 104, одна замкнутая компонента.
+TetWild построил 7 213 узлов / 20 970 тетраэдров жирового слоя. Native coupling:
+density100/stiffness10000, пружины10/radius0,5; skin/fat bindings только к fat GUID.
+У кожи сохранены веса 10 597 исходных вершин и все 87 костей; проверены UV 64
+внутренних треугольников. Непривязанных render-вершин нет. Подготовка заняла 125 s.
+
+```powershell
+.venv/Scripts/python.exe scripts/view_emil_tutorial.py --stage skin --record-cache
+.venv/Scripts/python.exe scripts/view_emil_tutorial.py --stage skin --play-cache --test --test-captures
+```
+
+Сессия `20261128T180859733933Z-editor`, запись
+`tutorial-skin-1795889638089833800`: конечные координаты **140 244** углов native-границы,
+исходная анимация0–3 s, затем7 callback для завершения threaded advance.
+Фактический USD содержит **97** состояний, raw time0,033333…3,233334 s, **62 100 031 B**.
+Состояния после первых91 — удержание конечной позы. SHA256
+`93e972624f398e23650bafce4289d800cba7af3b2421b50a914451789bfc0b9e`.
+Предыдущая проба `tutorial-skin-1795889363937574000` с89 USD-состояниями отклонена:
+ранний Stop не дожидался асинхронного писателя. Теперь launcher проверяет реальные
+USD sample count и покрытие интервала, а не только число Python callback.
+
+Проверка воспроизведения `tutorial-skin-1795889911247740500`: **ok=true**.
+Три реальные cached-позы:1,0 /2,033333 /3,0 s. Максимальное отличие native-границы
+от USD **0,00001550 cm**, максимальное рассогласование часов скелета и кеша
+**0,00000144 s**, дрейф на паузе **0** во всех трёх позах. Скелет перед сравнением
+не подгонялся к кешу. Во время playback constitutive constraints, активация,
+кинематика и пружины выключены: остаётся native output/GPU upload1×1.
+В движущихся частях измерено примерно26–29 FPS при cap30; общая пропускная способность
+теста ниже из-за чтения USD и остановок для снимков. Некоторые снимки быстрых
+переключений слоёв оказались устаревшими кадрами viewport; добавлено ожидание пяти
+кадров и invalidate перед захватом, повторная визуальная проверка ещё требуется.
+
+Отдельный USDLoop: первые91 записи плюс обратные89…0, **181** состояние,
+**118 104 642 B**, исходный USD для ML не меняется. Геометрия обратного участка
+копируется из реального расчёта; это воспроизведение по времени, не новая симуляция.
+Шов и клавиши переключения слоёв ещё проверяются.
+
+Native Geometry Cache успешно экспортирован командой UE5.8
+`ChaosDeformable.CreateGeometryCache`: только Skin, кадры0…89, один track,
+duration2,966667 s. Старое имя из комментария заголовка
+`FChaosDeformableCommands.CreateGeometryCache` в этой сборке не зарегистрировано.
+ML Deformer ещё не обучен. Зависимости: все21 native pin, pip check чисто,
+UE verifier0pending;16 157 RECORD-хешей/4,88GB проверены, импорты Torch2.5.1+cu124,
+NumPy1.26.4/SciPy1.11.4 прошли, CUDA доступна. Реальная MeshToImportVertexMap кожи:
+64 550 render-вершин →11 141 исходная вершина. Проверка SourceGeometryParts и
+обучения в ML Deformer Editor остаётся отдельным этапом.
+
+## Правая рука по уроку Epic: новая сборка — 2026-11-28
+
+По указанию владельца старый fixed bench заменён новой сборкой
+[EmilTutorialRight](emil-tutorial-right.md): исходная анимация Emil,
+общая тетрасборка мышц и связи по уроку, сразу только правая рука.
+
+Команда завершённой проверки:
+
+```powershell
+.venv/Scripts/python.exe scripts/view_emil_tutorial.py --stage passive --test --test-captures
+```
+
+UE **5.8.4 CL58902052**, сессия `20261128T173737518294Z-editor`,
+`tutorial-passive-1795887491685433200`: **ok=true**. Время оригинальной
+анимации 0–3 s действительно менялось в экземпляре анимации; сохранены
+положения hand_r и native-граница, просмотрены контрольные PNG.
+В массиве границы **97 080** углов треугольников, координаты конечны.
+RMS смещения между началом и конечной установившейся позой **21,98944 cm**;
+это движение всей руки, не измерение активного сокращения бицепса.
+Конечная поза сошлась после **90** дополнительных кадров:
+max drift за 10 кадров **0,00003293 cm**, три последовательных проверки
+ниже 0,005 cm. Примерная пропускная способность всей проверки, включая
+снимки, **0,65 native-кадра/s**; это не производительность кеша или ML.
+
+Native-аудит сохранённой коллекции штатными Dataflow-узлами:
+**18 706** частиц, **53 899** тетраэдров, **30** геометрий,
+**6 226** kinematic / **12 480** свободных частиц,
+**11 889** position targets. Материал density1000/stiffness100000;
+bone binding kinematic/radius0,8; межмышечные пружины stiffness10/radius1.
+GS corotated **5×20**, quasistatic, gravity off, native переменный timestep
+и threaded advance; floor включён, модель выше z100cm.
+Протоколы: `data/epic/emil/tutorial-right/*-audit.json` (ignored).
+
+Стадия fibers подготовлена: та же топология/связи и **одна** eligible muscle.
+PaintWeightMap на исходной поверхности: 220 origin / 134 insertion вершин
+бицепса. Порядок **17 885** native source-вершин проверен float-ID экспортом;
+все **2 292** исходные вершины бицепса сопоставлены. Точки кистевых штампов
+сохранены в коде, без skin-weight thresholds. Анатомическая точность разметки
+не подтверждена. Активный граф использует native defaults ratio0,5/threshold0,75;
+геометрический отклик проверен отдельным прогоном:
+
+```powershell
+.venv/Scripts/python.exe scripts/view_emil_tutorial.py --stage fibers --test --test-captures
+```
+
+Сессия `20261128T174344531092Z-editor`,
+`tutorial-fibers-1795888151648784700`: **ok=true**, 0–3 s, конечная поза
+сошлась за **60** дополнительных кадров, max drift **0,00006488 cm** за 10 кадров.
+На одинаковых исходных позах различие active/passive растёт к сгибанию:
+RMS на 2 s **0,11182 cm**, на 3 s **0,43470 cm**, max **2,79633 cm**.
+При сравнении **обеих сошедшихся конечных поз** RMS **0,44814 cm**,
+max **2,88507 cm**. Это различие всей native-границы, включая передачу через
+пружины; оно не равно измерению длины/толщины одного бицепса. Контрольные PNG
+просмотрены. Результат доказывает геометрический отклик на native length activation;
+анатомическая точность требует отдельной оценки.
+
+Отбракованные предварительные пробы:
+
+- `tutorial-passive-1795886739916024600`: несовпадение API
+  PlayerController.get_pawn; исправлено на get_controlled_pawn.
+- `tutorial-passive-1795886753405615100`: время сохранялось в AnimationData,
+  но текущий SingleNodeInstance оставался на0; проба отклонена.
+  Перед override теперь вызывается set_position; добавлена проверка фактического времени.
+- `tutorial-passive-1795886995611440200`: не был своевременно запущен внешний
+  capture watcher, проба прекратилась по deadline; успех не заявляется.
+- Первые 32 source components содержали90/91 по3вершины/1треугольнику:
+  TetWild не мог создать для них объём. Они явно исключены, остались30закрытых
+  поверхностей; остальные исходные координаты сохранены.
+- Полная диагностическая выгрузка отдельных геометрий в сессии
+  `20261128T170451296729Z-editor` остановлена guard с причиной `commit_reserve`.
+  Исправлена избыточная цепочка копий: результаты собираются в одну строковую
+  manifest-attribute. Компактный аудит двух коллекций занял **0,891 s**.
+
+В проект добавлены обязательные для урока MLDeformerFramework/NeuralMorphModel.
+Первый запуск `20261128T174344531092Z-editor` дошёл до установки PyTorch;
+встроенная загрузка2,5GB оставалась0bytes, поэтому остановлен только
+подтверждённый дочерний pip PID60056. UE продолжил запуск. Зависимости
+подготавливаются отдельно с проверкой хешей из native merged_requirements;
+пока это не подтверждение работоспособного обучения ML Deformer.
+
+## Повторная проверка активации и аудит Flesh/Emil — 2026-11-28
+
+Владелец освободил память; графические проверки возобновлены под прежним
+монитором. Все пять объёмов подготовлены и подключены в UE 5.8.4.
+Перечитаны первичные материалы Epic; отличия реализации от урока и порядок
+дальнейшей проверки записаны в [emil-bench.md](emil-bench.md).
+
+Сессия `20261128T165628739697Z-editor`,
+`bench-activation-1795885087790749700`: конечная проба при 90° завершена,
+**ok=false**. Native geometry RMS при активации: Biceps/Brachialis/
+TricepsLateral/TricepsLong **0 cm**; TricepsMedial **0,128734 cm**, после
+отпускания **0,0000464 cm**. Изометрический joint drift **0 cm**.
+Curve carriers показывали 0,8502935 при команде 0,85.
+Это подтверждает отдельный геометрический отклик medial, но не всей сборки.
+
+Диагностическая изоляция удалением четырёх игровых Flesh-акторов дала
+аварию UE `Array index out of bounds: 4174 into an array of size 3638`.
+Ей предшествовала ошибка диагностического Python-кода по отсутствующему
+`BrachialisCurveDriver`; общая проба не пройдена. Редактор перезапущен.
+Сохранённая карта не была изменена этим удалением.
+
+Сессия `20261128T170451296729Z-editor`: одиночный Biceps начат через изменение
+состава редакторской сцены до PIE; остановлен до завершения, успех не заявляется.
+Проба отдельных решателей `bench-activation-1795885765723742500` использовала
+исходные **63,993862°**, хотя исторические имена файлов содержат `090`,
+и 1×20 вместо 5×20. У первых четырёх мышц снова нулевой отклик;
+проба остановлена, **исправлением не является**. Этот вариант не принят.
+
+Штатными узлами Dataflow сохранены диагностические копии коллекций:
+`GetCollectionAttributeDataTyped` → `GetArrayElement` → преобразование
+значения в строку → `SetCollectionAttributeDataTyped` → `FleshAssetTerminal`.
+Из сохранённых copies прочитаны только маркеры `BENCH_EXPORT_*`.
+У всех пяти подтверждены собственные имена Bench<Role> и коэффициент
+FiberLengthRatioAtMaxActivation **0,7**; первый FiberDirection ненулевой.
+Это не проверка всего поля волокон, числа свободных частиц или механики.
+Скрипт: `.cache/unreal/bench/export-native-diagnostics.py`, копии ignored.
+
+Возврат PIE → editor проверен отдельно до carriers:
+`.cache/unreal/bench/editor-lifecycle.json`, 12 компонентов, все 90°,
+deformer=None. После добавления carriers повтор ещё требуется.
+Живой MuJoCo → новый native-стенд и итоговое визуальное качество не проверены.
+
+## Фиксированный стенд правой руки — 2026-11-28
+
+Реализация/команды/ограничения: [emil-bench.md](emil-bench.md).
+Созданы отдельная карта `/Game/Generated/EmilArmBench/L_ArmBench`, клип
+`A_RightElbowAngles` и неизменённые отдельные поверхности правого бицепса,
+brachialis, трёх головок трицепса и остальных мышц. Клиповое время 0,02 s/°
+— параметр позы, не timestep MuJoCo.
+
+Сессия `20261128T154859918179Z-editor`, UE 5.8.4 CL58902052:
+`emil_bench_job.py`, setup — **2,797 s**. При 20/55/90/130° положение
+clavicle_r/humerus_r/ulna_r менялось на **0 cm**; максимальная ошибка фактического
+угла **0,007862°**. Сохранились 87 костей и исходные локальные масштабы;
+единственный изменяемый локальный bone track — ulna_r.
+Протокол `.cache/unreal/bench/rig-validation.json`; кадр `rig-090.png` просмотрен.
+
+`prepare_flesh`, Biceps: **9,187 s**. Используется native TetWild, костная
+привязка по ближайшей поверхности, native fiber field/active strain и собственная
+surface binding. Один FleshActor и один подключённый body. Solver квазистатический
+GS corotated, 5×20, SOR 1,6, step 1/30 s, gravity off. Подготовка и проверка
+других четырёх native-мышц пока не выполнены.
+
+Пассивный native-прогон `bench-passive-1795881247596050000`, REPORT ok=true:
+
+| Угол | Кадров установления | Max сдвиг за 10 кадров, cm |
+| --- | ---: | ---: |
+| reference 63,993862° | 40 | 0,000003471 |
+| 55° | 220 | 0,004551797 |
+| 90° | 180 | 0 |
+| 130° | 40 | 0 |
+
+Условие стенда: три последовательных проверки max displacement <0,005 cm
+за 10 кадров, максимум 300 кадров на позу. Это **другой критерий**, чем
+исторический порог 0,001 cm в старом rebuild; их нельзя смешивать. Во всех
+четырёх состояниях 9096 углов треугольников boundary, все координаты конечны;
+максимальное отличие от reference составило 0,839 / 2,405 / 2,857 cm.
+Получены native OptimusDeformerInstance и ненулевое изменение вычисленной
+ткани; все активации в этом прогоне равны нулю. Итоговая средняя частота
+около **6,06 FPS**. Это не подтверждение удобства realtime всех пяти мышц.
+
+Ограничение визуального протокола: PrintWindow при перекрытии редактора
+возвращал устаревший кадр; изображения passive-090/passive-130 получились
+пустыми и не подтверждают качество деформации. После этого захват изменён:
+собственное окно кратко выводится поверх других, снимаются реальные pixels,
+z-order возвращается. Кадр такого захвата прочитан, но полный пассивный набор
+пока не переснят. Скриншот владельца показал выступ под локтем в редакторе.
+
+Проверена конкретная причина рассогласования preview: Bones и остальные
+обычные компоненты имели angle parameter 90°, BicepsDriver/Biceps — 63,9939°.
+После исправления все восемь компонентов имеют 90° и deformer None в editor
+preview. Применение свойства mesh_deformer через set_editor_property сбрасывало
+состояние Blueprint-компонентов; используется отражённый UFUNCTION через
+`call_method("SetMeshDeformer", ...)`, поскольку Python-имя set_mesh_deformer
+перекрыто bool-свойством. Автоматический возврат согласованного editor preview
+после End Play написан, но повторный lifecycle-прогон ещё не выполнен.
+
+Без UE выполнен настоящий stdio-прогон `LiveBridge` → `myo.emil_live`:
+**284 пакета, 899 control steps, 6,782 s**, фазы isometric/curl,
+углы **55,177197–131,942362°**, активация бицепса **~0–0,85**, child exit 0.
+Протокол `.cache/unreal/bench/mujoco-stdio-smoke/report.json`.
+Это проверка реального MuJoCo-процесса/транспорта и чистого адаптера;
+полный MuJoCo → UE → Flesh этим не подтверждён.
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q tests/test_emil_bench_rig.py tests/test_emil_live.py tests/test_telemetry.py tests/test_muscle.py tests/test_env.py --basetemp .cache/pytest-emil-bench-final
+```
+
+**26 passed in 7,31 s**. Новые проверки защищают фиксированные суставы с
+twist-потомком и передачу activation вместо excitation/delayed excitation/force.
+Ранее тот же набор до второго нового теста: 25 passed in 13,63 s.
+Физическая модель не менялась. Код новых bench-модулей компилируется Python;
+это не замена исполнения методов UE.
+
+Продолжение остановил ресурсный монитор: сессия завершена по **commit_reserve**
+после 900,453 s, peak job commit 4,585 GiB, свободная RAM минимум 9,994 GiB,
+fatal log lines нет. Повтор `20261128T160534366293Z-editor` отклонён preflight
+ещё до запуска движка: commit headroom ~5,139 GiB при резерве 6 GiB.
+NBA2K26 PID12512 занимала ~11,18 GiB private memory. Лимиты не снижались,
+чужие процессы не завершались. Ожидают UE-проверки: восстановление editor после
+Play, оставшиеся native-объёмы, изометрическая активация/отпускание и полный
+live-мост с проверкой фактических curves/угла.
+
+## Видимое окно и только правая рука Emil — 2026-11-28
+
+Исправлена ошибка доступности окна: предыдущий редактор был создан на
+`CodexSandboxDesktop-...`, поэтому файловые команды успешно меняли сцену,
+но пользователь её не видел. Это ограничивает прежнее утверждение «редактор
+оставлен открытым»: оно не подтверждало видимость на пользовательском desktop.
+Скрытая сессия сохранена/закрыта; новый запуск проверен на desktop **Default**.
+
+Добавлен `view-emil-source.cmd`. `review_emil_source.py` автоматически запускает
+редактор через прежний монитор при отсутствии живой сессии, проверяет наличие
+окна на текущем desktop, восстанавливает окно. Ошибки дочернего клиента больше
+не скрываются. Проверка marker с PID=0 вернула exit 2 за <0,01 s вместо ожидания
+60 s; клиент из sandbox при живом окне на Default сразу сообщает о другом desktop.
+Холодный запуск и повторное использование окна проверены; модель просмотрена.
+
+По следующему указанию владельца оставлена **правая** рука. Сессия
+`20261128T152950708087Z-editor`, PID 21708, desktop Default; `FleshActor=0`,
+`DeformableSolverActor=0`, mesh deformer `None`. Меш корпуса и левой руки
+заменён целыми компонентами исходной правой руки, без плоских разрезов,
+масштабирования/перестройки мышц. Сохранены лопатка/ключица, дельта, мышцы
+плеча/предплечья и кости кисти. Веса соответствуют правым `*_r` костям;
+полная иерархия из 87 костей нужна для исходной анимации.
+
+Сохранённые assets прочитаны обратно и сравнены с выбранными исходными
+компонентами (`emil_source_review.py`, action audit, kind bones/muscles/biceps):
+
+| Поверхность | Вершины | Треугольники | Максимальная разность весов / UV / цветов |
+| --- | ---: | ---: | --- |
+| Кости правой руки | 11724 | 23348 | 0 / 0 / 0 |
+| Мышцы правой руки | 17891 | 35652 | 0 / 0 / 0 |
+| Правый бицепс | 2292 | 4580 | 0 / 0 / 0 |
+
+Координаты совпали при точности ключей 1e-5 cm, треугольники совпали. Нормали
+костей/сборки мышц совпали; у отдельного бицепса максимум 2,98e-8 по компоненте.
+Шесть совпадающих позиций отдельных фрагментов не потеряны: для мышц сравнение
+также проверило кратность вершин и списки весов при одной позиции.
+У геометрии костей X от −57,18429 до −1,54525 cm, у мышц от −52,56660 до
+−7,82853 cm: на противоположной стороне исходника геометрии нет.
+Кости используют только clavicle_r/hand_r/humerus_r/ulna_r; мягкие ткани
+сохраняют исходные небольшие влияния позвоночника/таза — эти веса не обнулялись.
+
+Снимки неподвижных поз `lift` при 4 s и 2 s просмотрены:
+`.cache/unreal/source-review/right-arm-static-04.png`, `right-arm-static-02.png`.
+Плечо и кисть помещаются в кадр при разгибании и сгибании, корпус/вторая рука
+отсутствуют. Начало source playback остаётся штатной анимацией, без MuJoCo/Flesh.
+Измерение контактного кандидата левой руки **не** перенесено на правую.
+Provenance/выбор компонент: `data/epic/emil/rebuild/source-right-arm.json`.
+
+Убран вызов `EditorSetViewportRealtime(True)`, который в UE 5.8.4 удаляет
+несуществующий realtime override и вызывает ensure. Обновление отображения
+при проигрывании запрашивается через `editor_invalidate_viewports()`.
+Таким образом, изменение поз компонентов сопровождается перерисовкой viewport.
+
+## Исходный Emil без Flesh — 2026-11-28
+
+По указанию владельца расчёты Flesh приостановлены. Подготовлена независимая
+карта `/Game/Generated/EmilArm_v2/L_EmilSourceReview`: исходные
+`SKM_skeleton_upper_body`, `SKM_Emil_upperBodyMuscles` и изолированная исходная
+компонента бицепса 59. В проверенной сцене **0 FleshActor, 0 DeformableSolverActor**,
+mesh deformer у всех трёх компонентов — `None`. MuJoCo и старый кеш не запускаются.
+
+В уже открытом редакторе выполнены команды
+`scripts/review_emil_source.py --clip reference/lift --time ... --azimuth ... --capture ...`
+через `.venv/Scripts/python.exe`. Полный протокол и команды —
+[emil-rebuild.md](emil-rebuild.md). Снимки/JSON локальны:
+`.cache/unreal/source-review/`; успешная сессия редактора:
+`20261128T151258638748Z-editor`, UE 5.8.4 CL58902052.
+
+Дополнительный `emil_source_review.py`, REQUEST `{"action":"audit"}`, прочитал
+**сохранённый** `SK_BicepsSource` обратно через Geometry Script и сравнил с
+компонентой исходного меша. 2302/2302 вершины, 4600/4600 треугольников,
+совпадают координаты с точностью 1e-5 cm и состав треугольников; максимальные
+разности весов, UV, нормалей и vertex colors — **0**. Результат:
+`data/epic/emil/rebuild/saved-source-audit.json`. Все 87 костей сохранены.
+
+Просмотрены reference в четырёх ракурсах и `ANIM_Emil_liftWeights`:
+
+| Время исходной анимации, s | Сгиб по осям плечо–локоть–кисть, ° | Зазор контрольного кандидата до того же треугольника кости, mm |
+| --- | ---: | ---: |
+| reference | 53,346 | 0,578 |
+| 0 | 53,473 | 1,658 |
+| 2 | 90,563 | 1,717 |
+| 4 | 16,153 | 2,598 |
+| 6 | 84,312 | 1,724 |
+| 9 | 85,416 | 1,725 |
+| 12 | 113,237 | 1,948 |
+
+Это один геометрический кандидат контакта, **не размеченное анатомическое
+прикрепление** и не расстояние всей поверхности до кости. Треугольник меша
+кости имеет вес `ulna_l`; это имя rig, а не доказательство идентификации
+лучевой/локтевой костной поверхности. Положение кандидата при skinning
+изолированного и полного исходных мешей отличается менее чем на 4e-6 cm.
+Материал исходной мышцы не содержит подключённого World Position Offset.
+
+В исходной поверхности уже есть широкий дистальный лист, выступающий относительно
+костей; при штатном skinning он складывается, видны пёстрые треугольники.
+Таким образом, эти особенности воспроизводятся без Flesh и переноса MuJoCo.
+Это не разрешение считать исходник анатомически правильным. Прежняя разметка
+крепления по нижним 8% Z исключала найденный близкий к кости участок:
+её нельзя автоматически переносить на новую сборку.
+
+Исправлены две ошибки контрольного инструмента: повторный `OverrideAnimationData`
+не менял существующий single-node instance, поэтому прежние первые пакетные
+подписи поз были недостоверны; для статических проб теперь instance создаётся
+заново. Пакет выше выполнен повторно, углы действительно различаются.
+Для непрерывного просмотра Slate callback сэмплирует **исходную** анимацию и
+обновляет обычный skinning: подтверждено изменение времени 2,25 → 8,677 s,
+одинаковое время у костей и обеих мышечных моделей. Это не физическая симуляция.
+
+Обычный захват окна оказался зависим от перекрывающих приложений. Теперь при
+недоступном foreground используется PrintWindow; просмотрены реальные кадры UE.
+Снимки прежнего native-probe, захватившие IDE, не являются проверкой геометрии.
+
+Сессия `20261128T150032750718Z-editor` завершена **монитором**, причина
+`job_commit_reserve`, peak job commit 5,514 GiB при лимите 6 GiB; это не crash
+решателя и не успешная полная проверка. Сцена исходников перезапущена отдельно
+под тем же монитором, с job 8 GiB и резервом RAM/commit 6 GiB. В измеренной
+точке source-only job private bytes 3,37 GiB, GPU 28%, VRAM 2678 MiB, 50 °C;
+редактор оставлен открытым. Нагрузку Flesh эти числа не характеризуют.
+
+Проверка синтаксиса `ast.parse` — **9 файлов OK** (source review/playback,
+editor session/job, клиент, захват окна и профайлер).
+`.venv/Scripts/python.exe scripts/profile_unreal.py --stage selftest`:
+**passed**, 0,328 s, `20261128T151823834277Z-selftest`; проверены ограничения
+памяти, наследование affinity и завершение дочернего дерева при закрытии Job.
+Новые тесты физики не запускались: её код в этом шаге не менялся.
+
 ## Emil: изоляция дистального участка бицепса — 2026-11-22
 
 Повторные замечания владельца о манжете, смятии и дрожании остаются открытыми.

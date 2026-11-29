@@ -90,7 +90,10 @@ def inventory(report):
 def main():
     report = {"ok": False, "step": os.environ.get("MYO_EMIL_STEP", "inventory")}
     try:
-        if report["step"] in ("review-cuff", "review-owned"):
+        if report["step"].startswith("rebuild"):
+            from emil_rebuild import prepare
+            prepare(report)
+        elif report["step"] in ("review-cuff", "review-owned"):
             from emil_review import prepare
             prepare(report)
         elif report["step"] == "solver-frame":

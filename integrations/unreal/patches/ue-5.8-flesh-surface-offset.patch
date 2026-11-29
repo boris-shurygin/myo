@@ -1,0 +1,11 @@
+--- a/Engine/Source/Runtime/Experimental/Chaos/Private/GeometryCollection/Facades/CollectionTetrahedralBindingsFacade.cpp
++++ b/Engine/Source/Runtime/Experimental/Chaos/Private/GeometryCollection/Facades/CollectionTetrahedralBindingsFacade.cpp
+@@ -102,7 +102,7 @@
+ 		{
+ 			const FVector3f& Offset = OffsetArray->Get()[SurfaceIndex];
+ 			const FVector3f RotatedOffset = GetRotatedOffsetVector(Parents, Offset, RestVertices, CurrVertices);
+-			Pos -= Offset;
++			Pos -= RotatedOffset;
+ 		}
+ 
+ 		return Pos;

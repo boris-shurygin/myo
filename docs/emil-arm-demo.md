@@ -1,5 +1,9 @@
 # Рука Emil: мышцы, подкожный слой и кожа
 
+Этот документ описывает прежний стенд. Актуальная пересборка по уроку Epic —
+[EmilTutorialRight](emil-tutorial-right.md), только правая рука, native cache,
+обученный ML Deformer и отдельный viewer. MuJoCo к новой сборке пока не подключён.
+
 Владелец выбрал Emil **2026-11-22**. Основа — публичный пакет из
 [Chaos Flesh Muscle Simulation Tutorial от Epic](https://dev.epicgames.com/community/learning/tutorials/RZwB/unreal-engine-chaos-flesh-muscle-simulation-tutorial-5-6).
 Из пакета взяты согласованные поверхности, скелет, веса и материалы. Готовых

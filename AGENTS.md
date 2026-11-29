@@ -7,6 +7,19 @@ implemented Linux stage (MyoArm, commands, history, training/evaluation and
 diagnostic viewer) from unproven policy behavior and the planned UE tissue
 visualization in integrations/unreal/README.md. Do not report a plan as working code.
 Model sources and the laptop-first workflow are in docs/model-sources-and-workflow.md.
+Before building or rebuilding a UE muscle rig, Flesh dataset, or ML Deformer,
+read docs/unreal-muscle-rig-workflow.md. Follow its staged native checks and
+checkpoint recovery; reuse verified artifacts instead of restarting the pipeline.
+
+Owner checkpoint (2026-11-29): the Emil/Flesh reconstruction is on hold until
+the owner explicitly starts the next stage. Current authorization is to record
+findings only. Do not modify the rig, launch Flesh trials, rebuild datasets, or
+train ML based on earlier requests for autonomous completion. When resumed,
+first correct our departures from the Epic tutorial, keeping the right arm;
+the first validation after those corrections is native Flesh at deep elbow
+flexion, before a production cache or ML training. Read the agreed checkpoint
+at the top of docs/unreal-muscle-rig-workflow.md and the audit in
+docs/validation.md. The existing user viewer remains available.
 
 ## Invariants
 

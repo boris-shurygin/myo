@@ -70,7 +70,19 @@ def build_command(args, output):
                "-NoP4", "-NoSound", "-unattended", "-NoZen", "-ddc=InstalledNoZenLocalFallback",
                "-stdout", "-FullStdOutLogOutput", f"-abslog={output / 'engine.log'}"]
     command.append(f"-ShaderWorkingDir={cache / 'ShaderWorking'}")
-    if args.stage in ("probe", "prepare-bones", "prepare-flesh", "verify-flesh", "prepare-activation", "prepare-arm", "prepare-native-muscle", "prepare-emil"):
+    if args.stage == "editor":
+        command.insert(2,"/Engine/Maps/Entry" if args.emil_step=="ml-training" else
+                       "/Game/Generated/EmilTutorialRight/L_EmilTutorialRight" if args.emil_step=="tutorial" and
+                       (ROOT/"integrations/unreal/MyoD1/Content/Generated/EmilTutorialRight/L_EmilTutorialRight.umap").exists() else
+                       "/Game/Generated/EmilArmBench/L_ArmBench" if args.emil_step=="bench" and
+                       (ROOT/"integrations/unreal/MyoD1/Content/Generated/EmilArmBench/L_ArmBench.umap").exists()
+                       else "/Game/Generated/EmilArm_v2/"+(
+                           "L_EmilSourceReview" if args.emil_step in ("source-review","bench") else "L_EmilWorkspace"))
+        os.environ["MYO_EDITOR_OUTPUT"] = str(output)
+        os.environ["MYO_EDITOR_SCRIPT"] = str(ROOT / "integrations/unreal/scripts/emil_editor_session.py")
+        command += ["-d3d11", "-windowed", "-ResX=1280", "-ResY=720",
+                    "-ExecCmds=py import runpy; runpy.run_path(__import__('os').environ['MYO_EDITOR_SCRIPT'])"]
+    elif args.stage in ("probe", "prepare-bones", "prepare-flesh", "verify-flesh", "prepare-activation", "prepare-arm", "prepare-native-muscle", "prepare-emil"):
         script = {"prepare-bones": "prepare_bones.py", "prepare-activation": "prepare_flesh_activation.py", "prepare-arm": "prepare_live_arm.py", "prepare-native-muscle": "prepare_native_biceps.py"}.get(args.stage, "probe_editor.py")
         if args.stage == "prepare-native-muscle" and args.native_rig:
             script = "prepare_native_biceps_rig.py"
@@ -84,16 +96,16 @@ def build_command(args, output):
         if args.stage in ("prepare-flesh", "verify-flesh", "prepare-activation", "prepare-arm", "prepare-native-muscle", "prepare-emil"):
             os.environ["MYO_FLESH_REPORT"] = str(output / "preparation.json")
     elif args.stage in ("simulate-emil", "render-emil"):
-        command.insert(2, "/Game/Generated/EmilArm_v1/" + ("L_EmilReview" if args.emil_step.startswith("review") else ("L_EmilPlayback" if args.emil_step in ("cache-play", "cache-stream-validate", "cache-native-probe") else ("L_EmilFiber" if args.emil_step == "audit-fiber" else ("L_EmilAudit" if args.emil_step.startswith("audit") else ("L_EmilCache" if args.emil_step.startswith("cache") else "L_EmilArm"))))))
+        command.insert(2, "/Game/Generated/EmilArm_v2/L_EmilOriginal" if args.emil_step == "rebuild-original" else "/Game/Generated/EmilArm_v2/L_EmilWorkspace" if args.emil_step.startswith("rebuild") else "/Game/Generated/EmilArm_v1/" + ("L_EmilReview" if args.emil_step.startswith("review") else ("L_EmilPlayback" if args.emil_step in ("cache-play", "cache-stream-validate", "cache-native-probe") else ("L_EmilFiber" if args.emil_step == "audit-fiber" else ("L_EmilAudit" if args.emil_step.startswith("audit") else ("L_EmilCache" if args.emil_step.startswith("cache") else "L_EmilArm"))))))
         os.environ["MYO_EMIL_OUTPUT"] = str(output)
         os.environ["MYO_EMIL_MODE"] = args.emil_step
-        os.environ["MYO_EMIL_CAPTURE"] = "1" if args.stage == "render-emil" and not args.visible else "0"
+        os.environ["MYO_EMIL_CAPTURE"] = "1" if args.stage == "render-emil" and (not args.visible or args.emil_step.startswith("rebuild-biceps")) else "0"
         os.environ["MYO_EMIL_INTERACTIVE"] = "1" if args.visible else "0"
         os.environ["MYO_EMIL_LIVE"] = "1" if args.emil_live else "0"
         os.environ["MYO_EMIL_NORMAL_PRIORITY"] = "1" if args.normal_priority else "0"
         os.environ["MYO_EMIL_CPU_THREADS"] = str(args.cores)
         os.environ["MYO_EMIL_FPS_CAP"] = str(args.fps)
-        os.environ["MYO_EMIL_SCRIPT"] = str(ROOT / "integrations/unreal/scripts/emil_runtime.py")
+        os.environ["MYO_EMIL_SCRIPT"] = str(ROOT / "integrations/unreal/scripts" / ("emil_rebuild_runtime.py" if args.emil_step.startswith("rebuild") else "emil_runtime.py"))
         command += ["-game", "-ForceEnablePython",
                     f"-ExecCmds=t.MaxFPS {args.fps},r.VSync 0,r.AntiAliasingMethod 1,py import runpy; runpy.run_path(__import__('os').environ['MYO_EMIL_SCRIPT'])"]
         if args.stage == "simulate-emil":
@@ -193,7 +205,7 @@ def violation(sample, args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("selftest", "baseline", "probe", "prepare-bones", "prepare-flesh", "verify-flesh", "prepare-activation", "prepare-arm", "bake-arm", "prepare-native-muscle", "simulate-native-muscle", "render-native-muscle", "prepare-emil", "simulate-emil", "render-emil", "render-activation", "render-entry", "render-bones", "viewer"), default="baseline")
+    parser.add_argument("--stage", choices=("editor", "selftest", "baseline", "probe", "prepare-bones", "prepare-flesh", "verify-flesh", "prepare-activation", "prepare-arm", "bake-arm", "prepare-native-muscle", "simulate-native-muscle", "render-native-muscle", "prepare-emil", "simulate-emil", "render-emil", "render-activation", "render-entry", "render-bones", "viewer"), default="baseline")
     parser.add_argument("--emil-step", default="inventory", help="Emil preparation operation (under the normal resource guard)")
     parser.add_argument("--emil-live", action="store_true", help="Run a local MuJoCo child and feed current joint/activation states to native Flesh")
     parser.add_argument("--seconds", type=int, default=15, help="Run budget 1..120 seconds; 0 allows an interactive window to run until exit")
@@ -231,7 +243,7 @@ def main():
         parser.error("--emil-live requires an Emil runtime stage")
     if args.emil_step in ("perf", "perf-no-flesh", "perf-debug") and not args.emil_live:
         parser.error("The held-pose Emil performance probe requires --emil-live")
-    if args.visible and not (args.stage.startswith("render-") or args.stage == "viewer"):
+    if args.visible and not (args.stage.startswith("render-") or args.stage in ("viewer", "editor")):
         parser.error("--visible requires a rendering stage or viewer")
     if args.capture_frame and args.stage not in ("render-bones", "viewer"):
         parser.error("--capture-frame requires render-bones or viewer")
@@ -260,7 +272,7 @@ def main():
     awake = False
     start = time.monotonic()
     try:
-        if args.visible and args.seconds == 0:
+        if args.stage not in ("baseline", "selftest"):
             keep_awake(True)
             awake = True
             report["temporary_execution_request"] = "system/display awake until this guarded process exits"
@@ -441,12 +453,13 @@ def main():
                 if args.stage in ("simulate-native-muscle", "render-native-muscle"):
                     expected_map = "L_NativeBiceps"
                 if args.stage in ("simulate-emil", "render-emil"):
-                    expected_map = "L_EmilReview" if args.emil_step.startswith("review") else ("L_EmilPlayback" if args.emil_step in ("cache-play", "cache-stream-validate", "cache-native-probe") else ("L_EmilFiber" if args.emil_step == "audit-fiber" else ("L_EmilAudit" if args.emil_step.startswith("audit") else ("L_EmilCache" if args.emil_step.startswith("cache") else "L_EmilArm"))))
+                    expected_map = "L_EmilOriginal" if args.emil_step == "rebuild-original" else "L_EmilWorkspace" if args.emil_step.startswith("rebuild") else "L_EmilReview" if args.emil_step.startswith("review") else ("L_EmilPlayback" if args.emil_step in ("cache-play", "cache-stream-validate", "cache-native-probe") else ("L_EmilFiber" if args.emil_step == "audit-fiber" else ("L_EmilAudit" if args.emil_step.startswith("audit") else ("L_EmilCache" if args.emil_step.startswith("cache") else "L_EmilArm"))))
                 report["target_map_loaded"] = any(Path(path.split("?")[0]).stem == expected_map for path in report["loaded_maps"])
                 if not report["target_map_loaded"] and report["status"] in ("completed", "stopped_at_time_budget"):
                     report["status"] = "target_not_loaded"
             report["fatal_log_lines"] = [line for line in console.splitlines() if any(marker in line for marker in (
-                "Fatal error:", "Assertion failed:", "Ensure condition failed:", "GPU crashed", "DXGI_ERROR_DEVICE_REMOVED"))][:10]
+                "Fatal error:", "Fatal error!", "Unhandled Exception:", "=== Critical error:",
+                "Assertion failed:", "Ensure condition failed:", "GPU crashed", "DXGI_ERROR_DEVICE_REMOVED"))][:10]
             if report["fatal_log_lines"]:
                 report["status"] = "engine_log_failure"
         if records:
