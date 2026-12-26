@@ -1,5 +1,3443 @@
 # Проверки проекта
 
+## Контроль перед Git checkpoint — 2026-12-26
+
+Профильные `tests/test_emil*.py` и `tests/test_rlmuscle*.py`:51passed22.21s,
+CPU, pytestbasetemp внутриworkspace `.cache/pytest-git-checkpoint-01`.
+ASTparse всех147новых/изменённыхPythonфайлов PASS. Git whitespacecheck
+исходников PASS; patchfiles исключены, поскольку их обязательные context
+строки содержат исходные tab/blank строки. Бинарные данные/thirdpartyassets/
+`.cache/` не добавлялись; профильные GPU/UE проверки записаны ниже.
+
+## Бицепс в полной руке — ЗАВЕРШЕНО, 2026-12-26
+
+ExactoriginalID1251v/3938t/171hard→14463v/41607t/2117hard,8050mask/BIC-only
+nativeVolume10MPa/softK100/ARP1e6/aniso1e8. Остальные cellmasks unchanged,
+компоненты disjoint/FEMdensity совпадает; GS+within-substepL GLOBAL явно.
+Native8steps PASSED65.719s/children0/transfer0/hard0. LiveGUI01 исометрия
+24.391°, actuala.000437→1, jointdrift.0000159°, BICsurfaceRMS6.776mm,
+но guardFAILED220.875s наOURcameraR expectation afterzoom; исправлено.
+LiveGUI02 PASSED254.375s/children0, WMcamera/Space/P/physicalkeys/I/X/Z/4→1
+PASS. Displayrole override иVertexColoroutput исправлены; prepare02
+PASSED21.25s, previousVertexColorConnectedFalse→connectedTrue. Nativeпара
+без новогоFEM воспроизведена correctedshader/light/front: replay02
+PASSED23.359s/children0, sourceSHA/exactrender0cm/cameraWM; actual bothPNG
+VIEWED. Replay01 CLIfailed beforeengine, corrected --test-replay validation.
+17CPUtests/compilePASS/allownedjobsEXITED/lockFREE. cmddefaultnewprofile,
+originalcontrol retained. Not realtime (5.8..6.5s/tissueupdate), notteacher/
+volume or largeROM fix. [Состав, доказательства и команды](rlmuscle-biceps-full-arm.md).
+
+## Возврат к anisoARAP и светлый показ — ЗАВЕРШЕНО, 2026-12-26
+
+OwnerdeferredMillard, selected fixed90 ARAP1e6+Volume10MPa+aniso1e8ratio.6,
+8050mask/softK100/171hard/100steps. Actualoldstates reused, noFEM/UE.
+aniso-current-light-01/review-02 PASSED8,531s/children0: lightdefault
+#f3f5f7/darktext/side-by-sidea0a1, samecamera perpair,40%opaque bones,
+continuousmask; cleanandsoftoverlay. SavedSHAprovenance/metrics agree:
+redfiber−12.254826%,redV−11.943671%,bluefiber+11.790653% (notwholelength).
+Actual finalclean90 +priorarm270/link90 VIEWED; correctedclippedtitleanchor.
+No volume/equilibrium/teacher acceptance; 9tests/compilePASS/alljobsEXITED.
+Full-armlive staysaniso/K100, offlineVolume+mask notpromoted silently.
+[Текущая ветка и изображения](rlmuscle-bicep-snh-millard.md).
+
+## Millard32/64/128 до TOTAL100 — ЗАВЕРШЕНО, 2026-12-26
+
+mid100-01 PASSED1148,375s/exit0/children0/peakGPU1428MiB. На каждыйk
+10historical+90NEW=100total, всего270new. SAME8050/90deg/ARAP1e6/Volume10MPa/
+171hard/1080softK100/QS/contacts/MGoff/sigma300kPa/scale1. Actual10checkpoint
+7arrays restoredexact; fullsubstepgraph a0/a1 ATcheckpoint bitexact,
+static/settings/seed/SHA checked. Passive100 reused actual MillardK1 olda0,
+SHA/oldguard/settings verified, не новыйpassiveFEM. Finalredfiber
+−4.785/−1.394/−.105%,redV−5.957/−6.436/−6.326%,hard0. Lastmaxdx8.505/
+11.617/19.668mm; неgeometrystable/forceequilibrium/teacher.
+Finalreview PASSED12,765s/children0,6SHAs/actualk100/CPUfiberJ/resumechecks;
+durationreview PASSED23,328s/children0,12SHAs/10==resumeinput/samecamera/
+native20reportpoints percase. Actual finalvolume90/arm270/durationvolume90/
+trajectoryPNG VIEWED: folds/volumeproblem сохраняются, особенно128.
+13tests/compilePASS/allownedjobsEXITED. No furtherFEM/UE/ML/source/engine/
+live setting/Git changes; vieweraniso/K100 unchanged.
+[Снимки, продолжение и ограничения](rlmuscle-bicep-snh-millard.md).
+
+## Millard32/64/128,10шагов — ЗАВЕРШЕНО, 2026-12-26
+
+mid10-01 PASSED156,547s/children0/peakGPU975MiB. SAME8050seed/90deg/
+ARAP1e6/Volume10MPa/171hard/1080softK100/QS/contacts/MGoff/sigma300kPa/
+scale1, onlynativek32/64/128. Perk otherrows exact +fullsubstepgraph a0/a1
+7arrays bitexact. Passive10 reused SHA/settings/BC checked. Redfiber
+−4.026/−1.003/−.410%,redV−5.415/−4.400/−7.338%;bluefiber+1.859/−3.873/
++43.883%; hard0. Midreview PASSED11,735s/children0,6SHAs/actualk/step10/
+CPUredfiberJ verified. Paired16-128review PASSED14,875s/children0,old16
+andnew3 byteSHAcopied, samecamera/staticfields; actualvolume90+arm270PNG
+VIEWED.128 has visible distal folds/endzone deformation. Lastpointdx
+8.504/9.498/18.584mm: NOT converged/teacher, no monotonicimprovement.
+13tests/compilePASS/allownedjobsEXITED. Liveaniso/K100 unchanged, UEнет.
+[Снимки и параметры](rlmuscle-bicep-snh-millard.md).
+
+## Millard k2/4/8/16,10шагов — ЗАВЕРШЕНО, 2026-12-26
+
+small10-01 PASSED198,891s/children0/peakGPU1004MiB,4independent a1 fromsame
+8050seed. Nativek/unchangedotherrows, whole-substepgraph a0/a1 7arrays exact.
+Commonpassive10 reused fromsweep10-02: SHA/seed/settings/timestep/BC/static
+fields/oldguard checked, НЕ новый passiveFEM. Остальные параметры прежние.
+Redfiber a1/a0-1 −2.516/−4.377/−6.259/−5.655%, redV−2.154/−3.835/−5.581/
+−6.047%; harderror0. Reviewsmall10-review-01 PASSED13,843s/children0,
+8SHAs+reuseSHA/actualk10/staticfields/CPUfiberJ PASS. Actualvolume90/arm270
+PNG VIEWED: нет high-k катастрофическихfaces,16неровнее, volumeissueостаётся.
+Последний maxstepdx1.939/4.593/3.407/3.309mm: неconverged/acceptedteacher.
+13tests/compilePASS/allownedjobsEXITED. Liveaniso/K100 unchanged, UEнет.
+[Снимки и параметры](rlmuscle-bicep-snh-millard.md).
+
+## Пять kMillard при10шагах — ЗАВЕРШЕНО, 2026-12-26
+
+`bicep90-millard-sweep10-02` PASSED253,875s/exit0/children0, peakGPU1348MiB.
+k1e4/1e5/1e6/3.5e6/1e7, fixed90/8050mask/171hard/1080softK100/ARAP1e6/
+Volume10MPa/QS прежние. Общий passive10once+5active10each SAMEseed;
+никаких100шагов. Nativecoefficients/unchangedotherrows и whole-substep
+graph a0/a1 exact дляКАЖДОГОk. ReviewPASSED18,063s/children0,10snapshotSHA/
+samepassiveSHA/staticfields/actualk/step10/fiberJCPUcheckPASS. Actual
+volume90/arm270PNG просмотрены: ВСЕ5 дают сильное смятие/вытянутые faces,
+неприняты. Redinversions945..999, pointRMS64.9..74.0mm/harderror0;
+signedvolume cancellation нельзя трактовать как физиологическое сокращение.
+Начальная попытка01 failed OUR nestedcapture BEFOREcases/children0;
+fixedretainedoriginalfine, frozenRLMcheckout unchanged.13tests/compilePASS.
+Всеownedjobs exited, UE не запускался; live STILL aniso/K100, cache/MLнет.
+[Снимки и полные результаты](rlmuscle-bicep-snh-millard.md).
+
+## Нормировки ARAP/Millard — CPU-аудит, 2026-12-26
+
+`analyze_rlmuscle_material_scaling.py --output .cache/rlmuscle/material-scaling-01`
+exit0; SHA actual current Millard-soft100a1 и настроек записаны.3938restV0>0,
+1971redtet; kA1e6 безV0 против Millardk1*V0*sigma300kPa. Для medianredV0
+1.63065e-7m³ формальный sA6.1325e12Pa; abs(dEA/dlambda)/abs(dEM/dlambda)
+при J1/укорочении1%=308967. Проверки конечных разностей3точки, shear/bulk
+и volume-weighted subdivision PASS. Это энергии/нормировки, не Newtonforce/
+native residual/изометрическое равновесие; причинность полного стенда
+не доказана. Обоснована диагностическая нормировка kA_t=sA*abs(V0_t),
+но новые настройки НЕ применялись. FEM/GPU/UE не запускались.
+[Подробности и точные результаты](rlmuscle-bicep-snh-millard.md).
+
+## Millard при мягких привязках K100 — ЗАВЕРШЕНО, 2026-12-26
+
+[Параметры, снимки, ограничение вывода](rlmuscle-bicep-snh-millard.md).
+Native Millard-soft1e2-01 PASSED646,250s/children0, actual100steps a0/a1,
+kMillard1/sigma300kPa/1080ATTACH K100/171hard error0. Остальные поля/ARAP/
+volume прежние; native active stiffness range1..1, граф полного подшага
+по7массивам exact. AnisoK100100step контроль переиспользован/без resimulation.
+Review PASSED14,859s/children0,4stateSHA иstaticfields exact; actual cleanmask
+иsoft-overlay90 PNG просмотрены. Redfiber−1,113%/redvolume−1,044%, bluefiber
+−1,848%; a1maxmotion1,159864мм/maxlast5=2,719975мм. Небольшой отклик приk1,
+не общий приговор Millard и не equilibrium/teacher/качество объёма.13CPUtests/
+compilePASS. All ownedjobs exit0/children0. UE/live model/source/engine,
+cache/ML/публикация не изменялись.
+
+## Ещё два порядка мягче: K100 — ЗАВЕРШЕНО, 2026-12-26
+
+[Параметры, снимки и сравнение3вариантов](rlmuscle-bicep-snh-millard.md).
+Native soft1e2-01 PASSED579,875s/children0,100steps a0/a1,1080ATTACH actualK100,
+171hard/error0, exact поля geometry/mask/fibers/bones/targets. КонтролиsoftOFF
+иK1e4 взяты из прежних100step snapshots; не пересчитаны.6review SHAexact.
+CPU review PASSED27,656s/children0, actual cleanmask/soft-overlay90 PNG viewed.
+Redfiber−12,255%/redvolume−11,944%,bluefiber+11,791% (a1 vs a0). Ни steady
+geometry, ни forceequilibrium/teacher не объявлены достигнутыми.
+Main defaultK100 propagated иПРОВЕРЕН вactual12346native rows min=max100:
+GUI soft1e2-hold01 PASSED65,875s/children0, WM Space/P/clockresume PASS;
+actual screenshot viewed.13CPUtests/compilePASS, все ownedjobs exit0/children0,
+viewerlock свободен. Source/engine/live material/mask не менялись, cache/ML/
+публикация не запускались.
+
+## Возвращены мягкие привязки K1e4 — ЗАВЕРШЕНО, 2026-12-26
+
+[Параметры/результаты/фотографии](rlmuscle-bicep-snh-millard.md).
+Native isolated weak100 PASSED588,343s/children0,1080actualATTACH K10000,
+171hard/error0,100steps a0/a1; geometry/mask/fibers/bones/targets exact.
+КонтрольsoftOFF actual100checkpoints прежнего400-02 переиспользован SHAexact,
+не пересчитан/без новогоguardclaim. Paired review PASSED20,297s/children0,
+actual masked surfaces иsoft-overlay PNG просмотрены. Redfiber−15,082→−3,503%,
+redvolume−15,971→−3,623% (softOFF→K1e4),bluefiber+15,791→+3,497%.
+Колебания/потеря объёма не объявлены исправленными; не equilibrium/teacher.
+Live defaultK10000 передан через3процесса иПРОВЕРЕН вactual12346rows,
+min=max10000. GUI weak-hold01 PASSED71,203s/children0, WM Space/P/clockhold
+иresume passed; actual screenshot просмотрен.13CPUtests/compilePASS.
+У всех3ownedjobs exit0/children0, viewerlock свободен. Source/engine,
+геометрия иliveматериал не менялись, cache/ML/publish не запускались.
+
+## Движение удержано, ткани продолжают считать — 2026-12-26
+
+[Управление и проверка](rlmuscle-experiment.md). Space теперь motion_paused,
+P полная пауза; старый JSON paused сохраняет full-pause смысл. Нет остановки
+по отсутствию клавиш. Отдельный boneframe counter не растёт во время удержания.
+13CPUtests PASS (4новых: раздельные часы, initial/fullpause, resume без catchup,
+повторная релаксация sourceframe). Actual guarded UE62,609s PASS/exit0/children0:
+WM Space удержал MuJoCo time/qpos/qvel/activation exact при FEM27→31; P ACK
+на32/новых шагов нет, P продолжил FEM с тем жеphysicaltime, Space возобновил
+физику1,083→1,208s. Snapshotmeshreadback0cm/bonereadback0cm/activationerror0.
+Actual screenshot просмотрен, own preview закрыт/lock свободен. Нет изменения
+исходного RLMuscle solver, материала/геометрии/привязок или новых cache/ML.
+
+## 400 шагов без мягких привязок — ЗАВЕРШЕНО, 2026-12-26
+
+[Протокол/изображения/результаты](rlmuscle-bicep-snh-millard.md).
+Native aniso-no-soft400-02 PASSED2001,984s/children0, оба a0/a1 actual400;
+CPU duration-review PASSED11,718s/children0.12checkpoints/160records и6review
+SHA проверены, finite/hard0/0soft, exact исходные rest/tets/mask/hardIDs.
+Реальные close90/fullarm270/trajectory PNG просмотрены. Redfiber a1/a0
+−15,105%→−15,152%, blue+6,296%→+17,550%, redvolume−15,672%→−15,105%
+(10→400). На400 средние скаляры почти не меняются, но a1 maxmotionlaststep
+0,962732мм/maxlast5=1,997959мм; a0 .101504/.447456мм. НЕ геометрическая
+сходимость/не FEM force equilibrium/не accepted teacher. Некоторая фасетность
+уменьшилась (P95 normals39,152→36,685°), дефект объёма/движение остались.
+Гипотеза «только мало шагов» недостаточна. UE/cache/ML/mainviewer не менялись.
+
+## Переходные цвета и CPU-аудит механики — 2026-12-26
+
+[Новая палитра/проверки/пределы вывода](rlmuscle-bicep-snh-millard.md).
+3D больше не отсекает цвета порогом m0,5: общая с2D continuous red-orange-teal
+палитра по исходной маске, полностью hardcells синие. Render-only guard
+review-mask02 PASSED8,531s/children0; close90/fullarm270 actual PNG просмотрены.
+Четыре native snapshot переиспользованы без FEM/сглаживания/изменения геометрии.
+CPU `analyze_rlmuscle_bicep_balance.py` PASS: same geometry/IDs, continuous
+цвета проверены, finite differences трёх material derivatives в3точках PASS.
+Красная поверхность aniso median adjacent-normal-angle6,162°→10,821°:
+неровность геометрическая, причинная настройка не изолирована. Виртуальная
+volume-preserving деформация1%: formal abs(dEM/dlambda)/abs(dEA/dlambda)
+3,2366e-6, сильная поддержка гипотезы слишком слабого kMillard1 относительно
+ARAP-SVD1e6; НЕ actual FEM force residual/силы вN/равновесие и НЕ рецепт k.
+Новый GPU solve/UE/ML не запускался.
+
+## ARAP + Volume + исходный anisoARAP, без мягких привязок — 2026-12-26
+
+[Протокол/параметры/реальные изображения](rlmuscle-bicep-snh-millard.md).
+Native aniso-no-soft02 guard PASSED73,016s/children0,10шагов a0/a1,
+mask8050-02/171hard/error0/0ATTACH. ARAP1e6/volume10MPa прежние;
+aniso1e8/ratio0,6/scale1 проверены в фактическом native состоянии.
+Whole-substep graph a0/a1 по7массивам bit-exact; paired массивы геометрии,
+маски/волокон/костей/hard IDs/целей/seedSHA совпали с Millard-no-soft02.
+01 упал только на нашем неверном parameter assertion до опытов;
+scalar ratio проверялся как c_restdir. Проверка исправлена, source неизменён.
+CPU paired review PASSED8,547s/children0, close90 и wholearm270 просмотрены.
+Pure-red fiber a1/a0−1:−15,105%, blue:+6,298%, redvolume:−15,673%.
+Заметное сокращение есть, но объём/поверхность не приняты. Не сходимость.
+9CPUtests/compilePASS, UE/main viewer не менялись, все owned jobs вышли.
+
+## Временное отключение мягких привязок — 2026-12-26
+
+[Текущий отдельный профиль и результаты](rlmuscle-bicep-snh-millard.md).
+`bicep90-arap-volume-millard-no-soft-02`: native guard PASSED77,187s/children0,
+по10шагов a0/a1 на точной выбранной mask8050-02. ATTACH rows0/soft_ids0;
+171hard обоих концов/геометрия/цели сохранены. ARAP1e6/volume10MPa/Millardk1.
+Первый01 остановлен нашим assertion: K0 при enable=True оставлял строки;
+во02 явное enable=False и фактическое отсутствие строк проверены.
+Graph full-substep a0/a1 по7массивам bit-exact. CPU review PASSED5,344s,
+оба actual close/full-arm90 PNG просмотрены: костная opacity0,4, мягких линий0.
+Core active/passive fiber0,991609; выраженного выпячивания пока нет.
+Не сходимость/не accepted teacher; нет парного mask02 softON контроля.
+Compile5scripts/9CPUtests PASS. UE/main viewer/source checkout не менялись.
+
+## Выбранная mask02, кости и мягкие привязки — 2026-12-26
+
+Владелец выбрал именно mask8050-02 по приложенному PNG; это заменяет наш03.
+[Текущая маска, изображения и точное происхождение связей](rlmuscle-bicep-mask8050.md).
+CPU renders показывают7534right-arm bonefaces с opacity0,4 и1080реальных
+ATTACH K1e6 от вершины к сохранённой offset-цели. Точные пары вNPZ,1080линий,
+171hard исключены. Selected mask/geometry SHA прежние, FEM/UE не запускались.
+Actual softbindings/close/wholearm PNG просмотрены. 3D helper также проверен
+на исторических snapshots: guard PASS8,547s/children0, arm90 просмотрен.
+Generator default теперь rest, material-controls default02; compile/9testsPASS.
+
+## Новая маска 80/50мм +20мм — 2026-12-26
+
+[Определение длин, изображение и текущий профиль](rlmuscle-bicep-mask8050.md).
+CPU-only `mask8050-03`: размеры в passive90° вдоль оси плеча; m0,89,
+переход20мм к0, остальное красное.171hard/все geometry fields сохранены.
+476red vertices вместо прежних242центральных;749benchmark IDs прежние.
+Точный seed readback/rigid-transform invariance/zone bounds PASS;
+изображение просмотрено. Material-controls default обновлён, старые команды
+получили явный mask89 input. Новый FEM/UE ещё не запускался. Compile/9CPUtestsPASS.
+
+## ARAP + Volume + Millard — 2026-12-26
+
+[Дополнительный контроль и параметры](rlmuscle-bicep-snh-millard.md).
+Native PASSED96,531s/children0;10шагов a0/a1, fixed90°, mask89, тот жеGS/BC.
+ARAP1e6 + volume bulk10MPa + Millardk1. Actual constraints/K calibration
+после coloring163 проверены; graph whole-substep a0/a1 по7полям exact.
+Core V0,998898/localerr1,004%/0bad, но fiber a1/passive1,000559: заметного
+сокращения нет. Всего58инверсий. Не принят teacher/исправление поверхности.
+CPU paired review3,250s, actual surface90 просмотрен, SNH snapshots reusedSHA.
+Compile/9CPUtestsPASS; UE/default viewer/source checkout не менялись.
+
+## Исправленный SNH и Millard на бицепсе — 2026-12-26
+
+[Исходные формулы, полный протокол, результаты и изображения](rlmuscle-bicep-snh-millard.md).
+Три10шаговых профиля PASSED50,844/48,750/48,750s, children0; UE не запускался.
+SNH balanced+GS accumulation rest fixtures PASS, real90deg a0/a1 fine graph
+bit-exact с обычным whole-substep по7полям. Сохранены маска/геометрия/крепления;
+hard вершины теперь stopped в fine-проекциях — отдельное изменение реализации BC.
+SNH+aniso даёт смятость и47core инверсий, локальную ошибку объёма53,1%.
+SNH+Millard среднее V0,9981, но локальная ошибка2,05%/J0,289..1,671 и слабое
+сокращение0,1%; всего36инверсий. Не принят teacher/материал/сходимость.
+ARAP-контроль с тем жеGS тоже имеет локальные дефекты. CPU review PASS3,234s,
+surface90/curve PNG просмотрены; derivative curve check/compile/9CPUtests PASS.
+
+## Объём бицепса при неизменной маске — 2026-12-26
+
+[Протокол, результаты и подготовленный следующий контроль](rlmuscle-bicep-volume.md).
+`bicep90-volume-01` PASSED109,703s/children0: объём OFF/1MPa/100MPa ×a0/a1,
+по80шагов, одинаковый passive seed, угол90°, mask89, исходный активный закон.
+V/V0 центра active0,834316/0,893933/0,894435; увеличение жёсткости в100раз
+почти не помогает. Не сходимость и не принятое сохранение объёма.
+CPU review PASSED3,484s, volume90 PNG просмотрен. 4CPU tests/compile PASSED.
+Подготовлен split4-volume контроль, но `split-01` остановлен guard по
+commit_reserve12,594s до результатов; собственные процессы вышли.
+UE/исходный checkout/default viewer не менялись, защитные пороги сохранены.
+
+## Расширение зон tendonmask=0,89 на 80 мм — 2026-12-26
+
+[Протокол, изображения и результаты](rlmuscle-bicep-mask89.md).
+Native `bicep90-mask89-01` PASSED73,453s/children0; UE не запускался.
+Кости90°, исходные1251v/3938t/171hard, материал/привязки/контакты сохранены.
+80шагов на активацию; сходимость не запрашивалась. Контроль с исходной маской
+и новая маска стартовали из совершенно одинакового пассивного состояния.
+CPU review-subsets PASSED2,188s, маски/поверхности/наложение точек просмотрены.
+749общих центральных элементов: fiber a1/passive0,847635→0,834894,
+volume0,846358→0,834509. 2267общих элементов будущего плато: fiber0,899365→1,008089.
+Растяжение добавленных зон появилось, выраженное выпячивание не получено;
+центральный объём продолжает уменьшаться. Это короткая проба, не равновесие.
+Проверены неизменность pins/геометрии/костей, точность native-маски, общий
+passive, реконструкция исходной fiber-метрики; scripts compile PASSED.
+
+## Размеры и цветная геометрия областей бицепса
+
+CPU-анализ bicep90-regions02: [изображения, размеры и анатомическое сравнение](rlmuscle-bicep-regions.md).
+Native/FEM/UE не запускались, исходный NPZ SHA неизменен. Классифицированы
+все3938тетраэдров. Наружные грани окрашены по владельцу, показан точный
+плоский разрез; крупные виды концов в одинаковом масштабе. Оба PNG просмотрены.
+Face/edge connectivity, наружная граница двух тетраэдров и аналитическая
+площадь сечения PASSED; script compile PASSED.
+ВерхA/ВерхB/Низ: размахи69,4/78,3/46,8mm; жёсткая часть19,9/32,0/20,8mm;
+переход52,5/56,7/30,4mm. Это перекрывающиеся проекционные интервалы, не длины
+анатомических сухожилий. Брюшко по маске272,3mm. Медицинское соответствие
+границ маски не установлено, отдельный внутренний апоневроз не верифицирован.
+
+## Кости90° + один бицепс, короткий расчёт и UE-вьювер
+
+[Протокол, управление и кадры](rlmuscle-bicep90-stand.md).
+Native bicep90-stand01 PASSED74,406s/children0;1251v/3938t/171hard.
+Измеренный внутренний угол90,000000°, native q90,027998°;80шагов/активацию,
+без запроса сходимости. Геометрия/волокна/mask/hard pins исходные. Hard/activation
+errors0. Сохранились19/13инверсий passive/active, качество ткани не принято.
+Из431тетраэдра высокой tendonmask380полностьюhard. Средний a1/passive
+fiberstretch брюшка−14,04%, объём−14,06%: проблема выпячивания остаётся.
+
+UE saved-state replay preview02 PASSED107,157s/children0, точные a0/.5/1 без
+интерполяции/повторного FEM, native render readback0cm. Реальные PNG passive,
+active, active-back просмотрены. WM-клавиши камеры/X/Z/B/Space/Esc проверены;
+H скрывает маркеры. Preview01 отклонён из-за нашей ошибки центра replay,
+исправлено без изменения native-частиц. Все owned UE завершены, lock свободен.
+10CPU tests PASSED (5независимых тестов углов+5критерия), новые скрипты compile.
+Команда пользовательского запуска: `.\view-bicep90.cmd`.
+
+## 120°: все четыре варианта и наложение точек — 2026-12-20
+
+suite04 COMPLETE: все4 по4000,0стабилизированных. Active MG off/on guard
+PASSED/children0; автоматический полный review PASSED. GPU solver завершён.
+Active BIC volume ratios0,887849/0,901909, fiber stretch0,893117/0,909786;
+window10,020/22,872mm. Не равновесие и не принятый teacher.
+
+По запросу владельца review пишет overlay-activation/mg/all в трёх
+ортографических проекциях. Общие bones/rest/tets/hard IDs проверены,
+использованы одинаковые индексы BIC surface, без fit/rescale/correction.
+Сами точки/basis сохранены в NPZ, условия в JSON.
+review-overlays-02 guard PASSED14,859s/children0; activation PNG просмотрен.
+RMS passive-active7,928mm(noMG)/6,984mm(MG). Новый FEM не запускался.
+Ссылки на изображения — в [протоколе](rlmuscle-held120-equilibrium.md).
+
+## 120°: предел 4000 и просмотр сохранённых состояний — 2026-12-20
+
+По запросу владельца новый предел — 4000 вместо 40000; текущая suite04.
+suite03 остановлена по запросу на16233: guard PASSED, children0.
+Повторно использованы настоящие checkpoint-step04000 пассивных MG off/on
+из suite02/03. Проверены seed SHA, rest/tets/bones/hard IDs, конечность
+координат и сохранение hard positions. Копии побайтные, SHA и исходные настройки
+записаны; переносу не приписан новый успешный расчёт/guard.
+
+CPU review-passive-4000 PASSED9,609s/children0: arm90, biceps90/270 просмотрены,
+одинаковые камера/масштаб/свет. Два пассивных состояния НЕ сошлись:
+window14,119/27,785mm при допуске0,02; BIC surface RMS между ними1,419mm.
+Это сохранённые частицы, не UE screenshots/teacher. Active MG off/on идут
+последовательно с новым пределом; проверять suite04/suite.json и guard.
+См. [протокол и изображения](rlmuscle-held120-equilibrium.md).
+
+## Восстановление удержания120° — 2026-12-20
+
+suite02 STOPPED_BY_GUARD, mg0a0 last9800/checkpoint9500 verified SHA+finite.
+Window10.3706мм, не сошёлся; native3923s, guardwall20173s. nvidia-smi timeout
+с отрицательным remainingtime; Kernel-Power42 подтверждает System Idle sleep.
+Старых процессов нет; это мониторный stop, не принятая/отклонённая геометрия.
+Три остальных не считались. Возобновлена suite03: MG1a0/MG0a1/MG1a1 затем
+MG0a0 с9500, те же физика/criterion/40000totalcap. MG1a0 at100 пока НЕ stable,
+window27.1086мм/coarse157bad, actualpose120/activationerror0.
+SYSTEM_REQUIRED на время очереди, display sleep допускается, планпитания
+не меняется; guardlimits те же. Review не объявляет чистый speedup для
+прерванной пары. Five convergence tests+compilepassed. Все результаты пока
+промежуточные; актуальный статус в held120-suite-03/suite.json.
+
+## Удержание120° с MG/без, активация0/1 — запущено 2026-12-20
+
+Идёт `held120-suite-02`; это **ещё не завершённый результат**.
+[Постановка, контрольные точки и команды](rlmuscle-held120-equilibrium.md).
+Четыре SERIAL native профиля с общим seed02, фиксированными костями/активацией,
+одинаковыми fine/материалом/креплениями/всеми3контактами. Limit40000macrosteps
+на вариант, прежний GeometryStop100×3, движение ВСЕХ точек и BIC scalar spans.
+Нет UE/heuristic advance/нового cache/ML. Force equilibrium не доказано.
+Seed02 ordinary ramp PASSED73.329s/children0. Graph acceleration исключён:
+контрольна120 разошёлся5.318мм, причина не установлена. Нельзя использовать
+прошедшую только rest проверку для этого опыта. Upstream/engine не правились.
+На шаге300первого mg0a0 motion5.40мм/window10.65мм, vel0/hard0, окна не пройдены.
+389bad/BIC36 — диагностика, не причина остановки. Не сокращать cap без указания.
+Проверять suite.json, progress.json, guard summary и liveness; по завершении
+автоматический CPU review должен сформировать настоящие финальные сравнения.
+
+## RLMuscle MG и настоящий ML Deformer — 2026-12-20
+
+Подробности, команды и ограничения: [MG → кеш → ML](rlmuscle-multigrid-cache.md).
+`mg-cache-off-02/on-01`: 90 одинаковых native шагов, fixed pose1,
+активации0/.5/1, fine14463v/41607t, hard2117, softK1e6. Построен
+проверенный affine restriction для frozen3102v/6729t cage; та же поправка
+теперь ставится live worker при `--multigrid`. Fine geometry/material unchanged.
+Медианы шага130.98/146.93мс; максимум инверсий3/1, последние1/0.
+Не измерено время до одинакового допуска; ни ускорения, ни равновесия не заявляем.
+Saved BIC front/back plots ACTUALLY viewed, без коррекции поверхности.
+
+Native UE cache10733v/21378tri ×90frames импортирован после настоящего
+FBX roundtrip (USD skeletal lacks SourceGeometryParts). Coordinates/weights/
+triangles exact, imported IDs bijective, ML ground truth error≤0.004312мм.
+`rlmuscle-cache-interop-12` PASSED56.532s/children0: реальный training sampler
+1bone/1curve/10733v/90frames, bone input variation0, activation error4.77e-7,
+delta error0.004314мм. Затем настоящий Train(true),200iterations, NeuralMorph
+GLOBAL8+mean=9morph targets; saved IsTrained=True, NumCurves1/Vertices10733.
+Checkpoint настоящих weights/.nmn/input/output сохранён. Диагностическое
+обучение из переходного кеша, НЕ production teacher, не готовая ML-рука.
+Ошибки НОВОГО импортёра (FName вместо CurveName struct, последний NextSample)
+исправлены; прежний MuJoCo→Warp activation transfer не менялся.
+Закрытие toolkit и отложенный quit устранили AV immediate shutdown.
+
+`live-mujoco-mg-smoke-01` PASSED26.516s/children0,8real live steps, MG on,
+all3contacts/2225springs, activation/bone error0, finite stream. Последний
+35bad/minJ-5.346 — интеграция, не visible acceptance. Нового UE viewer не
+запускали для этого smoke. 7 CPU tests passed (boundary + convergence),
+5 scripts py_compile passed. Исходный RLM checkout и engine не менялись.
+
+Повтор с чистого импорта `rlmuscle-cache-final-fbx-01` →
+`rlmuscle-cache-final-01` PASSED54.188s/exit0/children0, без reuse ML.
+SHA5checkpoint files verified; фактические optimizer inputs90×7 и outputs
+90×32199 **точно** совпадают с native sampler, включая activation curve.
+Все UE закрыты, viewer lock free. Финальный отчёт/команды в ссылке выше.
+
+## Ориентация и видимая выпуклость — 2026-12-19
+
+`bulge-shape-audit-01` CPU-only saved QS12300/dynamic40000. Best rigid
+alignment belly14.764° без масштаба. Native projected width P05–P95
+47.0107/51.4880мм, aligned dynamic47.0389мм. Mean radius относительно
+собственной PCA-оси21.4050/21.8367мм (~2%); aligned shape RMS2.970мм,
+локальные отличия остаются. Глобальный поворот усиливал видимую выпуклость.
+Два actual native/aligned renders открыты. det1/orthogonality/все tet volumes
+инвариантны под преобразованием; исходные частицы не менялись. Analysis-only
+aligned copy не является новым физическим ригом/teacher. GPU/UE не запускали.
+Подробности и команда в [разборе активаций](rlmuscle-activation-regression.md).
+
+## Критерий остановки и40000cap — 2026-12-19
+
+Новый diagnostic runner `rlmuscle_equilibrium.py`: все1251вершина авторского
+fiber4, a1/Millard/проксимальные86pins/50substeps, MGoff. Не меняет upstream
+или viewer. Каждые100шагов: maxstep≤.01мм, max excursion всей сотни состояний
+≤.02мм, volume/fiber spans≤1e-4, maxspeed≤.1мм/с, harderror≤.0001мм;
+3последовательных прохода, минимум500шагов, cap40000TOTAL. Это геометрический
+допуск, force_equilibrium_verified=false.5CPU тестов PASSED, compile прошёл.
+
+`author-bicep-quasi-converge-01` PASSED130.094с/children0, geometric stop12300
+(8300новых+4000восстановленных). Source SHA/material/rest/tets/pins сверены.
+Final axial ratio.765038 (−23.50%), V/V0.816856,9bad диагностически. Последнее
+окно maxstep.007538мм/excursion.007462мм, scalarspans~2.2e-6, harderror0.
+Convergence plot открыт. Teacher/анатомическая форма не приняты автоматически.
+Парный `author-bicep-dynamic-converge-01` завершён541.375с/children0: остановка
+по лимиту40000, критерий НЕ пройден (0успешных окон). Последнее: stepdx.118982мм,
+windowexcursion2.610024мм, maxspeed8.26015мм/с. Axial.750461, V/V0.789665,
+16bad диагностически. Это продолжающееся движение, не другое доказанное
+статическое равновесие. Материал/pins/a1/criteria/MGoff одинаковые.
+Сверены48300реальных computed rows/a1, hardpoints точны, оба finite/jobs0.
+Paired final front/back native PNG и dynamic convergence plot открыты.
+5CPU tests повторно passed. Все owned расчёты завершены, UE не запускали.
+
+## Уточнение сходимости и physical tendon telemetry — 2026-12-19
+
+Read-only saved trajectory audit: author dynamic400/QS400/QS4000 axial ratios
+.750046/.913465/.770293. Ранее25%vs9% описывали равный бюджет400шагов,
+а не подтверждённые равновесия. QS4000 уже даёт22.97%укорочения. Dynamic400
+maxspeed5.918мм/с; QS vel0 навязано, FEM force residual не измерена.
+Подробности и следующий reciprocal warm-start контроль в
+[разборе активаций](rlmuscle-activation-regression.md).
+
+CPU-only `isometric-equilibrium-audit-01`: при60° physical BIC tendon extension
+11.016/6.648мм компенсирует fiber shortening, native path change<0.000025мм.
+Это1DSeriesElastic, не валидация видимых тканей. В physical snapshot добавлены
+длины пути/волокна/сухожилия, strain и1Dсиловая невязка. Все6каналов PASSED:
+lengthsum error<1e-8м, force residual<1e-3Н; compile прошёл. GPU/UE не запускали.
+
+## Активация до/после MuJoCo: одинаковые входы — 2026-12-19
+
+[История изменений и методика A/B](rlmuscle-activation-regression.md).
+Последний до-MuJoCo запуск201031 уже имел softK1e6,2225m2m и inter contact.
+MuJoCo заменил источник позы и управление: X задаёт effort ceiling, а не
+непосредственный a1. Материал/fibers/mass/hardpins/100fine×10substeps прежние.
+Старый frame200 соответствует примерно93.75°, не200°.
+
+`activation-regression-01` PASSED165.125с/children0, без UE.18состояний a0/1/
+passive repeat при source40/fitted40 +2physical input controls. Direct BIC1
+и actual physical activation~1 дают ТОЧНО одинаковое native per-tet поле,
+maxerror0; поверхность совпадает RMS0.00438/0.01915мм. Передачи1→.08 НЕТ.
+Наблюдавшиеся.08 были самой физической активацией при effort ceiling1.
+
+Source40: bone-only/inter/closed a0→1 surface RMS7.8065/7.8040/7.8039мм,
+active/passive volume89.6316/89.6338/89.6395%. Следовательно потеря объёма
+воспроизводится без динамического управления MuJoCo. При выключенных soft
+ATTACH RMS12.8034мм, volume85.5310%: сильнее деформация, хуже сохранение объёма.
+Default не менялся. Fitted hinge44.1969° vs source40: boneRMS2.129мм/max3.645мм,
+active BIC surfaceRMS0.118мм; реакция7.8038мм/volume89.6385% почти та же.
+Все active BIC controls с soft ties имеют0inversions, harderror0. Это не
+полная tissue acceptance и не доказательство сходимости за24QSsteps.
+График native particles просмотрен, сохранены raw states; новых UE не запускали.
+Compile3scripts и post-readback assertions поля/hard ошибок прошли.
+
+## Контакт у локтя и сравнение активаций — 2026-12-19
+
+Повторная жалоба владельца относится к реальному дефекту поверхности. Аудит
+`live-elbow-audit-02/03` использует синхронные сохранённые state.bin/physics
+пользовательской сессии `rlmuscle-20261219-215424`, последний угол123.344°.
+Это близкая поза, не точное состояние кадра124.5° из сообщения. Три исходных
+длинных кости замкнуты, boundary/nonmanifold edges0. У2117hard targets нет
+проникновений глубже1мм в rest/user123/deep141; maxdepth соответственно
+0.030/0.043/0.094мм. На1487видимых hard vertices ошибка следования1.49e-8м.
+При этом13FREE surface vertices провалены:1humerus3.710мм и12radius до10.023мм.
+Все13пропускает closest-normal sign объединённого скелета, отдельные замкнутые
+кости определяют их правильно. Это ограничение выбранного примера контакта,
+не доказательство неправильной авторской разметки креплений.
+
+Новый отдельный contact adapter в Warp использует три исходных замкнутых кости,
+native winding queries, hard invMass0, gap0.01мм; ни pins, ни rest geometry,
+ни волокна/масса не изменены. `closed-bone-fixture-02` PASSED:64прохода с ранним
+выходом устраняют free penetration>0.1мм, harderror0;16проходов оставляют одну
+точку глубиной0.227мм. Исходный whole collider за10проходов эти13точек не исправляет.
+Fixture01/02 одинаково проходят; первый FEM `live-elbow-closed-01` остановлен
+из-за НАШЕГО Warp codegen (динамическая loop bool), до расчёта. Исправлен bool(False).
+
+`live-elbow-closed-02` PASSED82.25с/children0: реальный native QS FEM,
+170шагов плавного сгибания до123.344° +36удержания, a1. Free surface vertices
+внутри костей глубже0.1мм0/maxdepth0, harderror0. Сохранены held-particles.npz.
+408inverted/minJ−77.726 остаются диагностикой; визуальное качество/teacher не
+приняты. Проверка вершин не доказывает отсутствия пересечений граней.
+
+Активация реально подключена (исходный fixed60° probe ниже), но утолщение
+страдает от потери объёма. Дополнительные same-state24step trials:
+`live-activation-volume-01` scalarK1e10 a1fiber.89072/V.89323;
+`live-activation-bulk-01` bulk1MPa a1fiber.89080/V.89355;
+`live-activation-bulk-static-01` тот же bulk без damping a0fiber.99566/V.99504,
+a.5 .94492/.96237, a1 .89725/.92975, displacementRMS7.279мм. NativeK проверен:
+9.484e11…1.094e16, ни один biceps cell не попадает под native gradient cutoff.
+Вывод об ошибке cutoff не подтверждён. Ни один материал не включён в default.
+
+Добавлен I изометрический стенд: отключаемый joint equality в настоящем
+MuJoCo держит текущий угол, X/Z или [/] задают BIC excitation, затем применяется
+исходная delay/activation модель. Положение костей не перезаписывается.
+CPU fixture60°/2с/a1: drift0.0000357°, reaction−14.278Nm.
+
+`closed-bone-isometric-01` PASSED287.484с/children0. Использована одна живая
+UE/FEM сессия; исходное автоматическое ожидание125° заменено командами того же
+стенда на удержание фактически достигнутых121.117° (не изменение qpos).
+30QSшагов расслабления и40напряжения: BIC~0→1, drift0.0000384°, displacement
+RMS7.853мм/max14.331мм. Native procedural readback0см, physical probes
+1.86544e-5см. Реальные клавиши I/X/Z/I проверены, также камера, arrows и4/1.
+Открыты все4PNG: elbow-relaxed/active, biceps-relaxed/active. Разница формы
+видна слабо; ожидаемый выраженный bulging не получен. У локтя остаются острые
+выступы/складки даже при reported free depth0. Поэтому визуальное качество
+не принято, исправление контакта не объявлено исправлением всей поверхности.
+Сохранены surfaces+physics для обеих активаций без необходимости нового FEM.
+Новый контакт увеличил solve до~420…780мс в этих кадрах (~1…2states/s), upload
+~230мс, на паузе60FPS; это не realtime. Для следующей автоматической проверки
+предусмотрено удержание достигнутого угла>=118°, а не точное достижение125°;
+её конечный бюджет600с. Пользовательский запуск по-прежнему без таймера.
+Lock свободен. Stream pytest1passed; py_compile/scoped whitespace прошли.
+
+## Перенос существующего MyoArm по пропорциям — 2026-12-19
+
+После уточнения владельца принят перенос исходного `data/myoarm/model.xml`,
+а не генерация новых physical paths по RLMuscle footprints. Актуальная
+[методика V3](rlmuscle-myoarm-transfer.md). V1/V2 оставлены отдельными controls;
+источник неправильной проводки V1 — наше упрощение/новый цилиндр, проверенный
+только22…94°. Source XML не изменён. V3 сохраняет490sites и43узла существующих
+spatial paths, полное дерево ссылок и исходную контактную пару.
+
+Масштабы плеча/предплечья/кисти1.080262528/1.192626843/1.006598184.
+Ориентиры плечо/локоть/запястье совпадают с ошибкой<1e-6м; размер кисти
+17.5036см. Формы костей и поза отдельных пальцев различаются; это не полный
+персонализированный анатомический fit. Ось сустава явно подогнана под RLM;
+одновременно совместить различные carrying angles одним поворотом нельзя.
+Сохранены исходные массы; forearm+hand1.783386кг, инерции*s².
+
+`myoarm-transfer-check-04` PASSED:291native poses15…160°, все шесть плеч имеют
+правильные знаки, central-difference против native tendon Jacobian maxerror
+1.16062e-10м. Source spatial graph структурно идентичен. Цели60/100/130/60
+после9с каждая:60.00281/99.84668/126.58172/60.06511°. Upper joint range∞,
+native actuators0. Тестовые40Nm без мышечной модели (ТОЛЬКО fixture): contact
+ON ограничивает максимум155.908°, reaction−78.5868Nm; contact OFF333.096°.
+Это доказывает native contact response, не анатомическую калибровку stiffness.
+Обычная эвристика при цели160° достигает max142.620°/0contacts: в этой пробе
+раньше ограничивают мышечная сила/пассивные свойства/fatigue, не contact.
+
+`myoarm-transfer-live-01` PASSED45actual worker steps без UE, физические
+активации/native collider/native guide errors0, конечные stream positions.
+`myoarm-transfer-materials-01` PASSED: добавлен синий материал физических костей.
+view01 с полным массивом58тыс.physical vertices остановлен диагностически;
+для rigid bones применены два component transforms. view02 поймал ошибку
+НАШЕГО нового пересчёта center: scene center уже в UE-axis order. Исправлен
+перевод в source перед формулой поворота. Это не ошибка прежнего target frame
+transport. Native04 проверил все физические точки на291позе:
+rigid overlay maxerror1.30261e-5см.
+
+`myoarm-transfer-view-03` PASSED127.734с, normal exit/children0. Реальные
+WM camera A/W/Q/R, Up/Down +5°/−5°, X/Z effort,4/1 и pause. Native procedural
+tissue/bone readback0см, actual world-transform physical probes5.7531e-6см.
+Все4PNG открыты: physics-overlay/muscles около116°, physics-deep около138.6°,
+muscles-deep141.21° при цели160°/aBIC.785. На большом сгибе есть небольшой
+выступ ткани снизу локтя;499inverted остаются диагностикой, teacher не принят.
+Режим4 показывает синие реальные MyoArm bones и original tendon paths через
+ghost RLM anatomy. Движение при непрерывных Python uploads остаётся медленным:
+~3–4renderFPS в просмотренных moving frames, >50на паузе, source~3–4states/s,
+upload~250мс. Не заявлено real-time. Owned viewer закрыт, lock свободен.
+
+Проверка жалобы на активации: пользовательский запуск1302states имел BIC
+до.81835, last.48514/груз5кг, native activation error0. Отдельная causal
+`live-activation-probe-02` PASSED50.75с/children0: фиксированные60°, один
+seeded QS state,24шага на каждый a0/.5/1. Mean fiber stretch .99613/.94100/
+.88872; V/V0 .99435/.94071/.88944. Приa1 RMS смещения7.853мм/max14.660мм.
+Hard/native activation error0; passive repeat RMS.03887мм. Активация реально
+меняет ткань, но теряется объём вместо ожидаемого bulging. Это finite-budget
+response check, не равновесие/teacher и не причина искусственно усиливать a.
+Probe01 имел нашу ошибку имени vel (v);02 исправлен, исходный solver не менялся.
+
+Stream pytest1passed; py_compile изменённых скриптов и scoped diff whitespace
+прошли. Старые unrelated Flesh patch whitespace не исправлялись.
+
+## RLMuscle → отдельный мышечный MuJoCo-стенд — 2026-12-19
+
+Владелец визуально принял текущую руку как основание следующего этапа и
+попросил подогнать MuJoCo к RLMuscle. Реализован отдельный режим;
+[параметры, допущения и воспроизведение](rlmuscle-mujoco-registration.md).
+Старая модель MyoArm/Emil и обычный RLM viewer не заменены.
+
+`mujoco-registration-01` измеряет42позы исходного stand. Один шарнир имеет
+остаток до1.931732°/16.108964мм; поэтому не заявлено точное соответствие записи
+и шарнира. `mujoco-arm-v1` использует source bone meshes без масштабирования,
+подобранную ось/центр и q0..71.83555°. Геометрический PCA offset21.91522°,
+display21.91522..93.75077°. Native paths из агрегированных source hard tendon
+footprints; исходные individual FEM bindings неизменны. Our triceps cylinder
+2см нужен для сохранения знака момента у двух головок; это не source collider.
+В13позах проверены положительные плечи трёх сгибателей и отрицательные трёх
+разгибателей. XML/OBJ/registration/model имеют SHA manifest; source hashes
+сохранены отдельно. Ассеты не публикуются.
+
+`mujoco-native-05` PASSED: actual MuJoCo compiled mesh world clouds против
+передаваемых костей на13позах, maxerror6.9664e-8м; fixed bones exact.
+Далее настоящее интегрирование1мс под силами6SeriesElasticMuscle, native
+actuators0, без перезаписи q. Три цели .25/.8/.25 от диапазона после4с:
+ошибки .15182/2.23803/.91682°. Внешний момент меняет q. Груз1кг+coact.2:
+ошибка после6с−.10950°; release через.4с уменьшил суммарную активацию >100×.
+Ранние native01/02 — промежуточные controls до slew/length recalibration;
+актуальный05 включает сглаженную цель и balanced coactivation.
+
+`live-mujoco-smoke-01` — первый быстрый transport control, затем02 с
+перекалиброванной rest length/плавной целью PASSED60steps/2.5physical s:
+реальные physical activations ->5tissue groups, transfer error0;
+collider CPU transport0. На02 final physical angle61.2771°, target75°/
+filtered62.3173°, BIC activation.02308. Это не присвоение q по кадру.
+Inv135на60шаге остаётся диагностикой, не teacher gate.
+
+`rlmuscle-mujoco-materials-01` PASSED: один headless UE prepare добавил
+прозрачный M_Ghost; исходные материалы переиспользованы. `view-01` показал
+настоящее окно/overlay, но OUR test harness упал на Windows PermissionError
+при чтении атомарно заменяемого live JSON. Все owned дети закрылись;
+bounded read_json retry добавлен. Это не ошибка решателя.
+
+`rlmuscle-mujoco-view-02` PASSED69.046с, normal exit/children0. Actual WM
+клавиши A/W/Q/R прошли, initial camera выбран вдоль оси локтя. Native mesh
+readback0cm для тканей и движущихся костей. Mode4 показывает прозрачные
+мышцы и физические tendon paths, mode1 восстанавливает непрозрачный материал.
+Пауза/режимы проверены в одном сеансе. Actual physics-overlay.png и muscles.png
+открыты и просмотрены: рука видимо сгибается, больших заломов на58.7° не видно;
+внутренний счётчик118bad остаётся. Это не приёмка всех углов/контактов/teacher.
+Около2.2states/s, solve423ms, отрисовка при движении~30..37FPS; на паузе60FPS.
+Шесть силовых мышц считаются на CPU; Warp-деформация остаётся CUDA.
+Физическое время замедлено относительно wall time, это явно видно в HUD.
+
+Текущий код дополнительно сравнивает actual native Warp collider/guide mesh
+и actual activation arrays с MuJoCo. Финальная `live-mujoco-smoke-03` PASSED:
+20steps/25.703с/children0, все три actual native errors0. Физический угол
+30.73364°/relative8.81842°, обе контактные системы и пружины сохранены.
+py_compile7скриптов и stream pytest1passed; новый viewer для пользователя
+не оставлен запущенным. Whitespace проверка затронутых документов прошла;
+старые whitespace ошибки в unrelated Flesh patch не исправлялись.
+
+## RLMuscle: совместные межмышечные коллизии и пружины — 2026-12-19
+
+По запросу владельца проверен режим `--contacts both` на обновлённом стенде
+с фиксированным плечом/позой пальцев, мягкими bone ties и m2m springs.
+`live-stand-contacts-smoke-01` PASSED:45actual worker steps/sourceframe40,
+настоящие InterMuscleCollider + AnimatedBoneMeshCollider, в обоих контактах
+hardpin inverse mass0;12346soft ties/2225springs/2117hardpins сохранены.
+Native fixed error0м/hand rigid3.3931e-8м/collider-source0м; payload finite.
+Guard завершился normally/children0,25.69с. Последний шаг27inverted,
+minJ-12.3441; численный счётчик диагностический, не доказано улучшение ткани.
+Графический UE не запускался. Новый smoke variant переиспользует настоящий
+live worker, не меняет исходный solver или default launcher.
+Команда приведена в [эксперименте](rlmuscle-experiment.md).
+
+## RLMuscle: межмышечные связи и движение локтя — 2026-12-19
+
+Замеченные владельцем подъём плеча и сжатие пальцев происходили из полной
+исходной анимации костей; тканевый решатель не управлял этими суставами.
+Новый `ElbowStandSource` убирает движение humerus и переносит radius/кисть/
+пальцы жёстко по относительному движению ulna. Исходная геометрия не правится,
+ось локтя не переоценивается. `--source-motion` сохраняет старую запись.
+Камера нового стенда имеет постоянный центр, чтобы движение предплечья
+не создавало видимость подъёма неподвижного плеча.
+
+`stand-links-fixture-01` PASSED: настоящее CUDA-ядро авторской m2m-пружины
+уменьшает ошибку длины, сохраняет центр масс free/free и неподвижный hard
+endpoint. Закрытый тетраэдральный bone-фильтр отклоняет пересекающий кость
+отрезок и внутренние точки, принимает внешний отрезок. На фактических исходных
+кадрах1/20/40/100/160/200 fixed error0, hand rigid error<=6.43e-8м.
+В исходной записи humerus на200 смещался до29.8см, кисть была нежёсткой.
+
+`live-stand-links-smoke-01` PASSED без UE: реальный live worker,45шагов до
+sourceframe40,12346soft ATTACH K1e6,2117hard pins и2225межмышечных пружин
+K1e4/radius1см. Из10725кандидатов57отклонены bone-фильтром; окончательные
+пары не имеют общих концов, hard endpoints0. Из них130связей BIC/BRA.
+Это наши proximity-пары, не полученная от автора анатомическая карта фасции.
+Используется исходное XPBD-ядро в штатном fine-loop; исходные rest lengths
+сохранены. Пружины не являются полноценной коллизией/самоконтактом.
+
+Фактические native bone particles на40: fixed error0м, hand rigid
+error3.3931e-8м, collider/source error0м. Shared-state payload finite.
+Guard завершился normally/children0, elapsed99.95с с холодным запуском,
+последний solve163.34мс. Инверсии не останавливают интерактивный просмотр:
+на45шаге19bad/minJ-12.3441. Это проверка подключения, не приёмка качества
+поверхности. Нового UE/графических кадров в этой итерации не запускали.
+py_compile7скриптов PASSED; stream pytest1passed с workspace basetemp.
+
+Запуск: `.\view-rlmuscle.cmd --quasistatic --bone-motion --contacts bone
+--soft-bindings`. Новые связи включены для руки по умолчанию;
+`--no-inter-muscle-links` отключает их для сравнения. Старый работающий
+viewer требуется закрыть и запустить заново.
+
+## RLMuscle: мягкие связи подключены к live viewer — 2026-12-19
+
+Владелец заметил, что выданная команда запускала прежний static-fiber profile
+с belly_attachK0. Это был пропуск переноса из проб в viewer. Теперь
+`--bone-motion` включает мягкие muscle-body→bone ties по умолчанию;
+`--soft-bindings`/`--no-soft-bindings` явно управляют профилем и проходят
+через launcher→child→worker. Восстановлены авторские baselineK1e6/damping,
+жёсткие2117сухожильных точек/волокна/масса не изменены. Это xyz-связи,
+не radial springs и не межмышечные связи. HUD показывает on/off.
+
+`.venv\Scripts\python.exe scripts/run_rlmuscle_experiment.py --case study
+--variant live-soft-smoke --frames 3 --output .cache/rlmuscle/live-soft-smoke-01`
+PASSED без UE: настоящий live worker, actual native ATTACH count12346/K1e6,
+hard pins2117, actual sourceframe2/step3, конечные данные shared-state stream.
+Guard завершился normally/children0. Это проверка подключения, не новый
+графический тест глубокой позы. Старые графические режимы воспроизводить
+с `--no-soft-bindings`; работающему viewer требуется перезапуск.
+py_compile4скриптов PASSED; stream pytest1passed с workspace basetemp.
+
+## RLMuscle: авторский USD и материал — результаты зафиксированы 2026-12-19
+
+Проверен и исходный авторский **fiber4 Millard** на отдельном bicep.usd:
+LFS SHA88655838...21508da совпал,1251v/3938tet. Оригинальные make_cfg/
+freeze_tendon/settle, material TETARAP1e10+volume1e10+Millard1e4/sigma3e5,
+50substeps,400steps; a0/.5/1, без изменения геометрии/новых brush.
+`author-bicep-complete-02`: на actual step400/a1 **15inverted**,minJ−5.78805,
+V/V0.790486, axialratio.750046; harderror0. Наa.5 18inverted.
+`author-bicep-quasi-complete-01`: те же входы+QS, vel0, a.5/1 по8inverted,
+a1minJ−5.57837/V.911615/drift.02785mm. a0/rest0bad у обоих.
+Это другие настройки, чем прежний default-builder Millard-контроль.
+
+`author-bicep-quasi-long-01`: a1,4000steps(10×),200000native substeps,
+на4000 всё ещё8inverted/J−5.93394/V.819045/drift.00431mm.
+Последние500активных шагов: всегда8bad, drift.00228..01273mm; vel0 не является
+force-equilibrium gate. `author-bicep-audit-01`:7bad hard/free/1free5.79mm от
+hard region, bad restquality.182..925. Нет whitelist/pin changes.
+Бюджет/инерция не являются достаточным объяснением наблюдаемых дефектов.
+
+Original helper после активных400шагов делает10шагов сa0 до экспорта:
+сохранены отдельно настоящие active400 и relaxed410. Не перепутать labels
+будущего cache. Это не helper старого live viewer и не причина его дефектов.
+В этих **original-protocol diagnostic** пробах допущено выполнение через
+transient inversion для проверки финального состояния; acceptance не ослаблен,
+geometry_gate false/teacher false. Обычные full-arm пробы fail-fast сохранены.
+Author-bicep01/complete01 имели ошибки сериализации нашей telemetry;02 и
+quasi01 — завершённые валидные отчёты. Native source не редактировался:
+проверка467файлов по ZIP CRC19декабря PASSED/source-integrity-2026-12-19.json.
+`author-bicep-review-01`:4матplotlib-вида raw active400, dynamic-front/QS-back
+просмотрены; есть макроскопическое сокращение, инверсии внутри/у закрепления
+не исключаются гладким внешним видом. UE в этой проверке не запускался.
+
+Дополнение той же даты: native `mg-rigid-fixture-01` FAILED rigid-invariance:
+translation maxextra7.08761мм/9inverted, rotation+translation4.40664мм/10inverted.
+Native coarse R(rest) отступает от baked до1.51324м/377inverted относительно
+baked. Новый isolated affine-nullspace completion + согласованный coarse rest
+в `mg-affine-fixture-01` PASSED30cycles/rest/translation/rotation:0fine/coarse
+inverted/maxextra<0.0004мм/Rresterror0. Это наше расширение для rank-deficient
+P, не shipped operator и не приемка FEM. `mg-affine-motion-01` FAILEDsource58,
+J−0.002834,coarse0bad,P95guide15.356мм; старый matched noMG control отказал49.
+Перенос/покой исправлены, требования ткани и следования не закрыты.
+
+`radial-fixture-01` PASSED: native finite distance spring сохраняет10мм
+радиус при касательном смещении и исправляет12→10мм. Новый material-Millard
+radial-static01 применяет формулу статьи вместо xyz spring, сохраняя исходные
+anchor face/UVW/K и hard0;150steps a0→1→0/0bad/minJ0.814005, финальный
+drift0.00731мм. Сам по себе radial spring не передаёт касательное движение.
+Оба эксперимента остаются отдельно от default viewer, cache/ML gated.
+GitHub main19декабря по-прежнему SHA4958a494; ветка one-way отличается только
+документацией, отдельного исправленного вычислительного кода там не найдено.
+
+Подробная сверка «статья / исходный пример / наша адаптация» и команды:
+[rlmuscle-author-reproduction.md](rlmuscle-author-reproduction.md).
+Отдельно загружен публичный Human.usd из LFS закреплённого upstream commit;
+SHA совпал с указателем. `author-usd-audit-02`: точная биекция всех14463вершин
+и одинаковая связность всех41607тетраэдров/22компонентов. Дополнительные поля
+сохранены отдельно; исходный GEO и пользовательский viewer не менялись.
+У всех точек руки bone mask1/glue mask0. Endmask>.75 даёт1608точек;
+при native target field на source20/40 уже2/4полностью hard отрицательных
+ячеек (tricepsLongus/Medialis, supinator), все mixed-bone. Это диагностика
+совместимости границ, не FEM и не анатомическая оценка источника.
+
+Native `material-fixture-01`: SNH(mu1000/lam10000), свободный ненагруженный
+тет1/10см,100итераций → J≈1.097. Однострочная поправка нормы из Macklin–Müller
+в отдельном derived module не прошла повторный rest-gate при per-iter reset
+(fixture02/03). `accumulation-fixture-01` с поправкой и накоплением L удержал
+покой1см: J0.99999993/смещение0.00000644мм. Сжатый тест после100итераций J0.92257;
+не принят как равновесие/rig. Исходный solver checkout не исправляется.
+
+`material-millard-static-01`: native ARAP+volume41607+Millard41607, QS,
+baseline all-softK1e6/hard0, noMG/noContact,100fine×10, старый Jacobi/reset:
+150шагов a0→1→0,0inverted/minJ0.89014, a1 среднее сокращение≈1.87%,
+объём≈0.9816; финальный drift0.00131мм/volume0.999889/vel0. Сокращение слабое;
+это материал-контроль, не новый риг. `material-millard-motion-01` FAILED
+sourceframe52,1inverted/minJ−0.01022. Воспроизведение статьи не заявляется.
+
+`material-millard-xpbd-static-01` INVALID: наша интеграция colored-GS ошибочно
+писала belly targets в старый непрерывный диапазон после color reorder.
+В повторе02 исправлен scatter по actual c_type/c_pts; проверка неизменности
+остальных material restvectors PASSED. GPU Graph vs uncaptured fine sweep
+приa0.4: native maxparticleerror0/PASSED. Per-substep lambda reset, штатные
+colored-GS kernels. Повтор02 остановлен монитором на31state (nvidia-smi timeout),
+не geometry gate. Точная QS recovery изstate031/той же config PASSED;
+recovery01 затем FAILEDstep38/a0.3,1inverted/minJ−0.017213. GS-контроль отклонён.
+
+`material-millard-review-01` завершён,8PNG — matplotlib/Agg по native snapshots,
+не UE. Сравнение a0/1 просмотрено: слабое различие формы соответствует метрикам.
+UE/UBT не запускались. Native процессы завершены; cache/ML/новый viewer не принят.
+`py_compile` скриптов PASSED; `pytest -q tests/test_rlmuscle_stream.py
+--basetemp D:/myo/.cache/pytest/rlmuscle-author-01`:1passed. Первый pytest без
+локального basetemp упёрся в sandbox AppData/Temp; это не ошибка тестируемого кода.
+
+Продолжение: native rigid-invariance Multigrid fixture, без fine FEM/нагрузки;
+результат смотреть в `.cache/rlmuscle/mg-rigid-fixture-01/summary.json` и
+`result.json`. До проверки rest/переноса/поворота грубая сетка не принимается.
+
+## RLMuscle: почему мышцы плохо следуют костям — 2026-12-13
+
+Native target audit02 (без FEM) и независимая face-frame формула на1/2/4/8/11/20/40:
+max target difference0,000277mm. В FEM harderror0. Нарушение переноса вращающегося
+local offset не обнаружено. Matched QS/a0/no-contact/no-MG: `follow-free-01`
+bodyK0/pins2117, `follow-soft-01` sourcebodyK1e6/pins2117,
+`follow-baseline-boundary-01` sourcebodyK1e6/pinmask fallback0. Все прочие fine
+параметры/геометрия/target одинаковы. Первый inverted source frame8/11/49.
+На одном кадре8/общих12346вершинах P95guideerror6,598/2,712/2,906mm;
+изменение soft K улучшает tracking, но качество не принято. Это guide-error,
+не ошибка анатомии. Данные и команды: [contacts-and-mg](rlmuscle-contacts-and-mg.md).
+
+Полностью bone-bound target field имеет4badcells на8/698на40, все mixed-bone;
+это виртуальное поле, не FEM solution. Native snapshot/target анализ сохранён
+вfollow-comparison-01.json; скрипт `scripts/analyze_rlmuscle_follow.py`.
+Пробы `--case study --variant follow-target-audit`, `motion-free-pins`,
+`motion-free-soft-pins`, `motion-free-soft-nopins` завершены нормально с
+диагностической остановкой A/B/C при первой инверсии. UE не запускался,
+нового viewer по непрошедшим состояниям нет. Базовые hardpins/stiffness
+в пользовательском viewer сохранены. py_compile диагностических скриптов PASSED.
+
+## Источник RLMuscle-привязок — 2026-12-13
+
+Дополнительный source-attachment-audit01 обнаружил готовые `target_prim/uvw`
+в cons GEO. Кадры1/40: prim/uvw постоянны, target_pos воспроизводится по
+bone triangles с maxerror6,13e−8m. Native build-only audit02 PASSED:
+`.venv\Scripts\python.exe scripts/run_rlmuscle_experiment.py --case study --variant binding-audit --output .cache/rlmuscle/source-attachment-audit-02`.
+Авторский mesh-mode nearest-surface и сохранённые связи выбрали одинаковые
+кости для всех14463вершин/2117hardpins. CP maxdifference0,03553mm, hard0,01556mm.
+FEM не запускался. Нельзя путать автоматически пересчитанные штатным кодом
+связи с разработанной нами новой разметкой; нельзя утверждать отсутствие
+готовых исходных привязок. Анатомическая достоверность и исходная методика
+разметки не установлены. Подробности в документе contacts-and-mg.
+
+## Уточнение RLMuscle MG: постановка статьи и ранг переноса — 2026-12-13
+
+После замечания владельца сверены первичная статья §III-D/IV-D1 и локальная
+`docs/humanV2_cage_multigrid.md`. Ранее испытан упрощённый fiber-материал без
+muscle SNH/volume с hard tendon pins/free belly, а не полная постановка статьи.
+БезMG инверсии уже были; отказ нашегоMG не опровергает заявленное авторами
+снижение инверсий. Время одного шага не является временем до одинаковой точности.
+Пояснение: [rlmuscle-contacts-and-mg.md](rlmuscle-contacts-and-mg.md).
+
+Read-only algebra audit сохранённого cage04:22/22rank-deficient P blocks,
+273zero-support coarse columns, maxabs(RP−I)=1. Геометрический containment
+100% не проверял эти условия и не означает готовность coarse solve. Команда:
+`.venv\Scripts\python.exe scripts/analyze_rlmuscle_study.py`;
+отчёт `.cache/rlmuscle/cage-rank-audit-01.json`. Это CPU-анализ операторов;
+новые UE/FEM расчёты и правки solver/геометрии не запускались. Не выдавать
+rank discrepancy за доказанную единственную причину всех инверсий.
+
+## RLMuscle: контакты, квазистатика, кости, Multigrid — 2026-12-13
+
+Фактические отчёты, команды и ограничения записаны в
+[rlmuscle-contacts-and-mg.md](rlmuscle-contacts-and-mg.md).
+`contact-fixture-01` PASSED на закрытых двухтетовых объёмах/кости, hard unchanged.
+На руке выявлена необходимость отдельной contact inverse-mass маски2117pins;
+после неё native contact pinInvM0/harderror0, материальные массы неизменны.
+QS native velocities0, но inversion/convergence gates не пройдены. Native
+inter-pins/both-pins отказали21приa0,4, bone-pins61приa1. Это терминальные
+диагностические остановки при первой инверсии, не рабочие teacher.
+
+Source bone audit01: relative shaft rotation до71,86° к reference, world
+displacement0,713m; это не абсолютный угол локтя. Сами bone GEO не строго
+жёсткие: max rigid-fit residual humerus4,53/ulna2,62/radius0,30mm.
+Прямой QS motion-free отказал8, motion-bone-pins4. Held200steps0инверсий,
+достиг критерия drift<0,01mm ×5 на исходных кадрах1/2; кадр3 не завершён.
+
+Cage04 transfer PASSED3102verts/6729tets,100%fine containment/wrong-muscle0,
+rest reconstruction2,403e−7m. Описаны Windows fTetWild/CPU-embedding адаптации
+отсутствующего legacy module; original source не редактировался. HPBD mg01
+инверсия49, sync01 на40, sync-rest01 на38даже приa0. Не включать MG по
+умолчанию. Сводка и bad-cell audit: `.cache/rlmuscle/study-summary.json`.
+
+UE `.cache/unreal/rlmuscle-contacts-motion-02` PASSED как подключение: реальные
+клавиши, actualboneframe40, мышцы и кости native readback0cm на1/2/11/20/40,
+пауза и Esc; children0. Просмотрен реальный motion40PNG:385инверсий, явные
+артефакты тканей. Геометрия REJECTED, cache/ML не запускались. Не выдавать
+успешный выход программы за приёмку тканей. Резерв6GiB не уменьшался.
+Transport pose-header test1passed; py_compile новых/изменённых scripts PASSED.
+
+## Живой RLMuscle → UE и диагностика dotnet — 2026-12-13
+
+Финальная проверка текущего launcher: `rlmuscle-arm-final-01` PASSED,
+`test-result.json.ok=true`, rest/partial/full captures, keyboard и native
+mesh readback0cm. Повторный запуск `--prepare` во время этой пробы отклонён
+workspace lock до создания второй output-папки/UE. Процессы после выхода0.
+Финальная проба165шагов имеет до12инверсий/minJ−16,1446; переход наa0,4
+тоже дал до2инверсий, а после расслабления остаётся переходный процесс.
+Не объявлятьa<=0,4 безопасной областью по прежним отдельным held snapshots.
+Это дополнительные данные о solver-поведении, не отказ моста/клавиатуры.
+
+Запущен независимый `view-rlmuscle.cmd`: внешний исходный Warp CUDA solver
+передаёт реальные вершины в UE ProceduralMeshComponent. Полный solve live03
+завершился нормально; отдельная22-мышечная рука live04 тоже. Исходные ассеты
+не редактировались, старые viewer сохранены. Подробные параметры и ограничения:
+[rlmuscle-experiment.md](rlmuscle-experiment.md#живой-решатель--ue-проверенный-стенд-2026-12-13).
+
+Фактические команды:
+
+```powershell
+.venv\Scripts\python.exe scripts/view_rlmuscle.py --prepare --output .cache/unreal/rlmuscle-prepare-01
+# При запуске live03 arm-only ещё не был default; для повтора сейчас нужен --full-body.
+.venv\Scripts\python.exe scripts/view_rlmuscle.py --test --output .cache/unreal/rlmuscle-live-03
+.venv\Scripts\python.exe scripts/view_rlmuscle.py --test --arm-only --output .cache/unreal/rlmuscle-arm-live-04
+.venv\Scripts\python.exe scripts/view_rlmuscle.py --output .cache/unreal/rlmuscle-arm-controls-01
+.venv\Scripts\python.exe scripts/check_rlmuscle_controls.py --output .cache/unreal/rlmuscle-arm-controls-01 --solver
+.venv\Scripts\python.exe -m pytest -q tests/test_rlmuscle_stream.py --basetemp .cache/pytest-rlmuscle-stream-final
+```
+
+Transport test:1passed. py_compile пяти новых Python файлов PASSED. В arm04
+все22sections прочитаны обратно из UE: indices точны/maxvertexerror0cm.
+Просмотрены реальные rest/full PNG, видна вся правая рука и изменение бицепса.
+Клавиатура действительно проверена адресными WM_KEYDOWN/UP на owned HWND
+изолированного desktop: A/W/Q/R; controls01 также X→actualactivation1,
+Z→0, B изоляция, Space с неизменным pausedstep126, возобновление и Esc.
+Обычный viewer без таймера нормально завершил оба процесса; summaryPASSED,
+active_processes0. Это проверка подключения/управления, не приёмка тканей.
+
+Подмодель:14463verts/41607tets/2117pins; whole components, shared nodes с
+удалёнными тканями отсутствуют. Все исходные pointattrs и rest/tet/fiber/pin
+соответствия проверены; density сохранена масштабированием totalmass.
+Median solve полного тела659,35ms, руки152,11ms (~4,33×); mesh upload через
+Python ~100–130ms, фактический solver4–6states/s, UE~25–30FPS. GPU/CPU мост
+ещё требует оптимизации. Peakjob4,28/3,16GiB; systemVRAM1760/1597MiB.
+Минимальный RAM/commit arm04:18,72/10,60GiB; резерв6GiB не уменьшался.
+arm04 имеет до16инверсий/minJ−10,3190; последний screenshotfull9/minJ−1,9249.
+Это не accepted teacher, MuJoCo/fat/skin не подключены, кости неподвижны.
+
+Ранние отказы относятся к нашей интеграции: live01 неверный Python API
+get_pawn; live02 numpy2 return_inverse сохранил shape и костные triangles
+попали nested вместо flat; arm01 проверял float32 fibers против float64
+JSON без приведения, maxdifference5e−10; arm02 гонка нормального STOP против
+проверки child exit. Исправлены; не приписывать их ошибкам solver source.
+arm03 завершился до отдельно запущенной проверки клавиш: A успел пройти,
+W уже после выхода. arm04 проверяет клавиши до смены активаций, PASSED.
+Первая pytest-проба не получила доступ к системному tmp; workspace basetemp
+устранил это без изменения теста/порогов.
+
+Dotnet popup воспроизведён отдельно: UBT ValidatePlatforms exit0xe0434352,
+UnauthorizedAccessException на удалении AppData Trace-backup*.uba. В новом
+launcher SDK helpers выключены `-Multiprocess -unattended`, согласно source
+установленной UE. live03/arm04:0UBT/Turnkey launch messages, dotnet не запускался.
+AppData/системные права/бинарники не изменялись. Лог в
+`.cache/unreal/rlmuscle-dotnet-audit/stdout.log`. Основная Flesh-разработка
+остаётся на паузе; источники/лицензия RLMuscle не переобъявлены разрешёнными
+для распространения.
+
+## Отдельный RLMuscle / Warp GPU эксперимент — 2026-12-13
+
+По прямому запросу владельца скачаны и проверены закреплённые source/assets;
+отдельное Python3.11 окружение, исходный solver не изменён. Подробные версии,
+хеши, ограничения и команды: [rlmuscle-experiment.md](rlmuscle-experiment.md).
+Существующие MyoArm/Emil/Flesh viewer не заменялись. UE/Houdini не запускались.
+
+Фактические команды:
+
+```powershell
+.venv\Scripts\python.exe scripts/prepare_rlmuscle_assets.py
+.venv\Scripts\python.exe scripts/run_rlmuscle_experiment.py --case baseline --frames 12 --output .cache/rlmuscle/baseline-01
+.venv\Scripts\python.exe scripts/run_rlmuscle_experiment.py --case fiber --output .cache/rlmuscle/fiber-02
+.venv\Scripts\python.exe scripts/run_rlmuscle_experiment.py --case audit --input .cache/rlmuscle/fiber-02 --output .cache/rlmuscle/fiber-audit-01 --cores 3
+.venv\Scripts\python.exe scripts/run_rlmuscle_experiment.py --case render --input .cache/rlmuscle/fiber-02 --output .cache/rlmuscle/fiber-images-03 --cores 3
+```
+
+Архив humanV2 SHA256/PREPARE PASSED:403файла/8,185GB распаковано.
+Исходные467файлов совпадают сsource ZIP. CUDA smoke PASSED наRTX3060,
+Warp1.13.0. Baseline12frames завершился:157369вершин/468162тетраэдра,
+199muscle IDs; warm solve≈172мс/frame. Нет fiber/fascia/self-contact;
+`pinmask` отсутствует, поэтому0hard pins и157369мягких bone targets.
+Все frames finite, но55..76инверсий; в сохранённых snapshots1/5/10/12
+они относятся только кногам. Само завершение процесса не равно geometry pass.
+
+Fiber02 завершён за173,75с, peakjob2,25GiB/peak systemVRAM931MiB.
+Исходные параметры отдельного примера:21764tendon pins, неподвижные кости,
+collision off, aniso_ARAP,5уровней напряжения ификсированное settle40frames.
+Наa0/0,2/0,4 инверсий0; на0,6/0,8/1 соответственно3/6/9, все вбицепсе.
+Приa1 minJ−3,52446, max displacement28,18мм, meanfiber stretch0,83914,
+absolute-volume ratio0,83849. Никакого изменения формул/материалов ради
+прохождения gate не делалось. Это не принятый teacher, равновесие по нашему
+критерию не измерялось, глубокий сгиб ещё не проверялся.
+
+Независимый audit01 всех сохранённых activation states PASSED как инструмент:
+float64J иown boundary crossings пяти мышц.0strict transverse own crossings
+не отменяет9внутренних инверсий; inter-muscle/coplanar/touching не проверены.
+Реальные сравнения a0/1 спереди/сзади икадр правой руки изfiber-images03
+просмотрены. Предыдущий render02 отклонён из-за нашей ошибки масштаба
+subplot (matplotlib менял общий ndarray); исправлено копированиемextent,
+simulation particles/USD/метрики не менялись.
+
+Первый fiber01 прерван guard из-за timeout nvidia-smi, НЕ из-за FEM gate;
+повтор02 выполнен последовательно. RAM/commit reserve6GiB не уменьшался.
+Подготовлены исходный USD, частицы, конфигурации, логи иresource reports.
+MuJoCo humanoid действительно загружается: nq71/nv56/24bodies и284muscle
+paths; таблицы20joint/278muscle correspondences не доказывают общей анатомии.
+Этот demo читает подготовленные bone frames, не liveMuJoCo.
+
+## Авторские настройки Emil в ArtSource — 2026-12-13
+
+По запросу владельца выполнен статический разбор исходной
+`ArtSource/simRoot/Mio_muscle_setup.hip` из скачанного полного семпла.
+Houdini/UE/решатель/установка ПО не запускались, наши assets не изменялись.
+Подробности: [emil-artsource-audit.md](emil-artsource-audit.md).
+
+```powershell
+.venv\Scripts\python.exe scripts/audit_emil_artsource.py --output .cache/unreal/emil-artsource-audit-01/report.json
+```
+
+Разбор PASSED:3794cpio entries/827node definitions, все объявленные raw
+parameters прочитаны. Подтверждены 13не-bypassed muscle-constraint-property
+узлов, 20musclepaint/22fibergroom/22musclesolidify/11muscleproperties,
+52embedded geometry payloads. Бицепс/брахиалис и трицепс имеют сохранённые
+baked masks концов/сухожилий/креплений; цепочки прослежены от named selection.
+Есть авторская костная preparation, bone/muscle collision flags, отдельные
+tissue properties/solver и PDG. ZIP содержит три rest cache, не полный ряд
+simulation output; info.txt указывает19.5.569. Хеши и параметры в отчёте.
+
+Это опровергает общее «в полном Emil только поверхности»; наличие готовой
+Chaos Flesh постановки или работоспособность авторского Vellum cook этим
+не доказаны. Expressions/PDG/HDAs не вычислялись, rest .bgeo.sc не декодировались,
+контактная геометрия и диапазон движения не принимались. Наш FEM остаётся
+на паузе; native plugin/движок/прошлые viewer не менялись.
+
+## Контакт замкнутых мышечных объёмов — 2026-12-13
+
+### Пауза владельца: последний установленный механизм
+
+BUILD41/Host fixture23/all363direction audit PASSED. DLL41 развёрнут,
+SHA `0905b54233f5d604c9feba56d8e1b37c94136bfcd05a6fceba35d0c3aa11ca47`;
+bone-field audit15 PASSED53,593с. `closed-solid-resume-01` проверил реальный
+native restart:18806particles/5269hard, no-op0, испорченная hard точка отклонена
+атомарно, source SHA неизменён, restored readback error0. Первый native entry
+X/P **точно** совпал с исходным entry921 (maxdifference0). Это подтверждает
+восстановление позиции на входе; не доказывает восстановление всех скрытых
+состояний или битовую идентичность дальнейшей траектории: исходный разлёт
+31,6м в resumed probe стал38,2м.
+
+Снимки выявили последовательность: init minJ0,196508/0bad; после штатного
+GS/rigid-collision этапа до нашего contact minJ−0,217494/2bad; после нашего
+contact minJ−6822,395/23bad. Particle10184/g18 сдвинулся на3819,954см.
+Native bounds остановил расчёт на `after surface projection`, **до floor**.
+Таким образом unbounded contact correction установлена отдельно от upstream
+инверсий; floor не является источником этого конкретного разлёта.
+
+Геометрическая проверка actual after-GS input нашла пару
+[7817,10179,10191,10184], invM[0,0,0,0,002464063]. Source point и2target nodes
+hard, единственный free target имеет bary0,000002244984; effective denominator
+1,24188e−14. Gap0,0314263см при требовании0,04см оставляет0,0085737см
+(0,085737мм). Линейная mass-weighted projection предсказывает3819,062см,
+что согласуется с фактическим скачком3819,954см. Это практически жёсткий
+контакт с почти нулевой подвижностью и неограниченной конечной поправкой
+нашего адаптера; правильное направление микрошагов не гарантировало допустимый
+полный шаг. Артефакт: `closed-solid-resume-01/near-rigid-after-gs-probe.json`.
+Исправления геометрии, контактной law или GS на основании этого результата
+ещё НЕ применялись.
+
+Следующий этап после разрешения владельца: ограничить/проверять нелинейный
+конечный contact step и распознавать неподвижные несовместимые features,
+сначала на точном after-GS fixture. Не повышать epsilon и не освобождать IDs
+как скрытое исправление. Отдельно локализовать2upstream инверсии. Затем
+reference/75/deep poses/activation и полный surface gate; fat/skin/cache/ML
+остаются закрыты до приёмки мышц.
+
+Последний UE job завершён, фоновых UE/UBT/cl/dotnet при паузе нет. Summary
+resume01 имеет `engine_log_failure`, children0; native-solve.finishedfalse —
+недоработка finalizer (пока учитывает editor_failed/stopped_by_guard, но не
+engine_log_failure), а не живой расчёт. При продолжении исправить этот учёт.
+Новые сборки и расчёты на паузе не запускать. Цель остаётся незавершённой.
+
+BUILD40/Host fixture22 **PASSED**, включая byte-exact snapshots до/после
+contact и floor, all363direction checks. DLL40 развёрнут,
+SHA `578d2f5c4e5312701fe93763ca15d39c5bfc5dd2e608bc00619487ca7665b80f`;
+bone-field audit14 PASSED52,75с. Контакт+floor16 replay на entry921
+`contact-entry-floor-probe-01` не дал разлёта: maxcontactmove0,269809см,
+maxfloormove0,272113см, finalminJ0,1999271, harderror0. GS/rigid-collision
+промежуток в этом replay отсутствует; источник31,6м всё ещё не установлен.
+
+Полный Volume16 solve03 остановлен guard **monitor_stall** (опрос6,453с),
+children0,148,718с. Это не геометрический отказ; последняя complete heartbeat
+320GS/minJ0,19657/0bad. Последние stage files до333 обычного размера/координат;
+один file input-floor333 пуст, потому что процесс завершён во время записи.
+Не трактовать неполный snapshot как нативные нулевые координаты или floor failure.
+
+Для сокращения повторов готовится отдельный **diagnostic quasistatic restart**:
+после штатной инициализации исходных rest constraints восстановить все X/P
+из положительного entry921, обнулить velocity/acceleration в quasistatic режиме.
+Запрещено менять rest/material/mass/attachments; весь input/owner/hard-boundary
+проверяются до первой записи. Native API отклоняет несовпадающий hard boundary
+в0,0005см. Python сначала проверит no-op и атомарный отказ на испорченной hard
+точке, source SHA/solver params, затем сравнит actual restored readback.
+**Эквивалентность следующего native entry обязана быть измерена**, не следует
+из самого факта копирования позиций. Это не восстановление динамической ткани
+с инерцией и не production cache. BUILD41 пока собирается; old viewers сохранены.
+
+**Найден численный разлёт, предшествующий stall.** DLL39 trace-enabled
+`closed-solid-volume16-solve-02` воспроизвёл прежнюю последовательность,
+но быстрее: per-group search около62–70мс на6cores. Native init921 ещё
+имеет max|position|<144см; init922 уже содержит скачок particle10184/g18
+на **3156,466см** (координаты2321,014/1157,948/−1630,303см). X=P в обоих
+entry; все значения конечны. J следующего entry: min−4,213315/max881,282,
+1inverted. Последний завершённый Python heartbeat195/920GS был положительным.
+Следовательно проверка раз в5substeps не успела остановить испорченное
+внутреннее состояние до следующего native spatial search.
+
+Stage log точно остановился на `init922 GIA begin`. Это устанавливает, куда
+попала испорченная геометрия, **не устанавливает источник скачка**. Отдельный
+native replay init921 `contact-entry-probe-01` вернулся за0,385085с;
+contact-only maxmove0,269809см, fixederror0. Скачок31,6м не воспроизведён
+одним contact-only шагом на начальном X=P этого substep. Нужно раздельно
+снять предсказание после GS/rigid collision, контактный результат и floor.
+Предположение о tiny-bary/near-rigid contact ещё не доказано; начальный
+поиск hard-point→g18 на entry921 такого worst contact к10184 не нашёл.
+
+Новый watchdog штатно завершил solve02 как `native_progress_stall`, children0;
+ручной STOP_PROFILE не понадобился. Есть две точные native entry binaries
+и committed particle heartbeat с реальным углом63,993882°/curves[0,0,0,0,0].
+Публичный исходный меш и исходный rig asset не изменены. Это не отказ GPU.
+
+Pending BUILD40 добавляет stage snapshots before/after contact и minimum-
+volume projection, native1000см bounds check на каждом внутреннем шаге
+(тот же предел уже был в Python boundary gate), а не clamp/ремонт геометрии.
+Огромный iterate должен давать явный диагностический отказ до GIA. Добавлен
+экспорт self-contact deltas для проверки влияния global multi-body GIA на self
+отдельного объёма; это пока только дополнительная диагностика, не новая law.
+Terminal native abort теперь финализируется при editor_failed/children0,
+а не оставляется с finishedfalse. Build40 собирается, не развёрнут.
+
+**Последний checkpoint этой итерации.** Volume16 solve01 не дошёл до первого
+1000GS окна: после engine frame196 перестал продвигаться несколько минут,
+один worker продолжал считать. Graceful native-stop не обработан; принадлежащий
+пробе Job завершён через STOP_PROFILE, children0,977,907с. Это диагностический
+manual guard stop, **не нехватка памяти и не доказанная новая инверсия**.
+Файл STOP_PROFILE после завершения удалён. Сохранены thread-rip.json и
+thread-stack.json: адреса активного worker лежат в Chaos.dll. Symbol lookup
+без engine PDB даёт ближайшие exports с большими смещениями; их названия
+**не устанавливают точную функцию**, GIA как причина пока не доказана.
+
+Recovery01 PASSED без FEM:180raw/minJ0,193464/0inverted. Полная последняя
+поверхность raw179: minJ0,196494, harderror0,000103см, **31own crossings**,
+119inter elbow ROI pairs. Actual activation curves до первого1000GS не
+записаны, в final audit они **null**, не восстановлены из позы. Угол reference
+подтверждён всеми hard particles; такой early diagnostic не является teacher.
+
+BUILD38 PASSED35,25с; Host fixture20 PASSED. Все363contact deltas совпали
+с DLL37 **точно** (maxdifference0), полный finite-direction audit PASSED.
+Search counter на2cores:2calls/349,871мс суммарно, последний174,482мс.
+Host SHA `338b6892ddfe634f33772b2aa2402f4051ccb77c9bc2796e70619f5fc103c3e5`.
+Он пока **не развёрнут** в sample: там DLL37. Отдельная bounded native
+snapshot probe01 на последнем raw179 вернулась за0,338776с/6cores, fixederror0.
+Следовательно последний опубликованный X=P кадр сам по себе stall не повторил.
+
+Новый diagnostic watchdog останавливает native solve при отсутствии обновления
+heartbeat/report120с после initial180с. Heartbeat теперь раз в5callbacks и
+сохраняет две чередующиеся полные particle snapshots с hash, реальным углом
+и реально прочитанными curves. Это сохраняет последний завершённый шаг до
+принудительной остановки и не ослабляет RAM/commit reserve6GiB.
+
+BUILD39 PASSED153,94с, peakjob4,370GiB/minfreeRAM18,508GiB. Перед contact Init
+записываются две bounded X/P entry snapshots, новый replay API различает
+текущий X и предсказанный P. Stage log помечает GIA / cloth-pairs / closest-solid
+queries / projection. Нужно поймать точный вход долгого шага, а не вновь
+проигрывать15мин от reference. Python probe поддерживает entry replay.
+Host fixture21 RUNNING; до его проверки и binary audit новый FEM не запускать.
+Rest-gap модель по-прежнему НЕ РЕАЛИЗОВАНА.
+
+Обновление: Host fixture21 **PASSED**, включая отличающиеся X/P в аналитическом
+контроле и byte-exact X/P native entry capture на всех18806particles.
+Повторный all363finite-direction audit PASSED. DLL39 развёрнут в optional
+sample plugin, SHA `c9dfa06cfcd70f5ef3fc2697ccc9c08a98d2b9da1a1fd78eeac74c417e570269`.
+Bone-field audit13 PASSED55,109с; engine binaries не менялись.
+Последний raw179 имеет31own crossings **только Geometry3**, в forearm group18
+прежние25crossings в этой позе ушли. Это положительный локальный результат,
+не приёмка плечевого пояса/глубоких поз. Geometry3 имеет752hard/1266particles
+(178humerus+574clavicle), поэтому гипотеза «совсем нет origin pins» неверна.
+Эти automatic pins всё ещё не анатомическая разметка.
+Запущен отдельный actual-frame review последнего raw с фокусом Geometry3;
+после него следующая проба — тот же Volume16 с entry capture/стадийным логом.
+
+После освобождения ресурсов продолжена изолированная проверка контакта.
+Основной sample остаётся на DLL34; Host BUILD36 не развёрнут в нём.
+`rig-process-native-build-36` и Host fixture16 прошли сборку и малые
+аналитические controls, но **не прошли геометрическую проверку направления**.
+Это не принятая FEM-геометрия и не разрешение на кеш/ML.
+
+На прежнем положительном snapshot baseline sample47 (minJ0,561758,
+0own crossings) проверены **все** активные межмышечные поправки:
+legacy cloth204, кандидат outward-volume-planes209. Конечная микропроба
+двигает все4узла с фактическими InvM/bary, максимум0,0001см, и заново
+измеряет signed distance до всего замкнутого объёма. Legacy притягивает
+7внешних точек внутрь. Простая замена знака нормали устранила прежние7,
+но создала **другие7** неверных направлений. У кандидата0inward face normals
+недостаточно: нормаль выбранной грани не обязана совпадать с градиентом
+расстояния до ближайшей поверхности. Все микропробы сохранили положительные
+локальные J. Артефакты: `rig-process-native-fixture-16/closed-solid-direction-audit.json`
+и `volume-solid-direction-audit.json`. Не объявлять sample или Flesh broken
+на основании ошибки нашего cloth-as-solid адаптера.
+
+Следующий отдельный Host-кандидат BUILD37 использует GeometryCore BVH+abs(FWN)
+для ближайшей точки и знака всего физического объёма. Межмышечные контакты
+обнаруживаются по всем boundary points и чужим расширенным AABB, включая
+внутренние точки; cloth inter-pairs не задают эту выборку. Native cloth self
+path сохраняется отдельно. Исходные rest meshes, кости и крепления не меняются.
+**BUILD37 PASSED**142,69с (UBT139,98с), peakjob3,775GiB/minfreeRAM15,970GiB.
+Host fixture17 **PASSED**, `native-checks.json.ok=true`.
+Независимый `scripts.audit_emil_contact_directions --volume` проверил363
+активных межмышечных поправки: **0outside-attracted/0inside-driven-deeper**,
+minimum trialJ0,561722, harderror0. Это первая пройденная проверка ВСЕХ
+направлений на этом real snapshot, а не только знаков нормалей выбранных граней.
+Новый поиск нашёл более глубокое межмышечное проникновение (cached gap
+violation0,332087см); после1contact-only pass cached violation0,004197см.
+Это не complete contact/volume/equilibrium acceptance. Self-only контроль
+сохранил native поведение; аналитический тест обеих winding orientations прошёл.
+
+DLL37 развёрнут только в optional sample plugin, SHA256
+`d29dd33eed6b27fce61a033beffa3f43149891a9f7115006933aec771cc3fce3`.
+Engine DLLs не менялись. Bone-field audit12 запущен до нового FEM.
+Новый `closed-solid-reference`/`ClosedSolidReference` использует прежний
+BoneVisibleFasciaV2, без изменения тетры/креплений/материалов. Первый пока
+неоптимизированный nearest-solid поиск выполняется на текущих predicted
+particles. Поэтому batch временно уменьшен5x100→5x1GS для частого полного
+readback и ресурсного монитора. Runtime теперь считает GS по фактически
+прочитанным substeps×iterations, включая ramp, вместо константы500.
+Бюджет/допуски равновесия не ослаблены; floor1pass, contact1pass, SORfalse.
+Сходимость и скорость нового FEM пока не измерены.
+
+Bone-field audit12 и scene `closed-solid-scene-01` **PASSED**.
+`closed-solid-solve-01` **FAILED**35GS/cell8184/Geometry3/source69:
+J−0,406694,1inverted. Все4вершины этой ячейки свободны. Actual floor1
+после шага оставил13belowfloor. Это реальный ранний численный отказ,
+не ресурсный stop и не проблема передачи угла: actual63,993882°,
+harderror0,000109см. Сохранены exact failed particles и7raw samples.
+
+Host fixture18 на этом точном отказе **FAILED** жёсткий допуск после8passes:
+1pass minJ0,113342/5belowfloor,2passes0,151744/4,
+8passes0,198796/2. Fixture19 продолжил **тот же изолированный native control**:
+16passes0,19998489/0belowfloor,32passes0,19998977/0, harderror0;
+`native-checks.json.ok=true`. Это не доказательство сходимости следующего FEM.
+Выбор диагностического числа проходов теперь явный bounded env
+`MYO_NATIVE_PROJECTION_PASSES`, по умолчанию прежние1,2,8.
+
+Actual front/back whole/elbow frames `closed-solid-review-01` просмотрены.
+Geometry3 подсвечена cyan у плечевого пояса; в общем силуэте отказ почти
+незаметен. Усиленный final audit `--whole-surfaces` нашёл26own crossings
+(1Geometry3+25Geometry18), тогда как прежний elbow-only sidecar показывал0.
+Это уточнение **диагностического** отчёта: runtime held surface gate уже
+проверял полные30boundaries. Все прежние elbow ROI counts не глобальные.
+Тот же full-own audit baseline raw47 подтвердил0own crossings всех30мышц;
+363direction checks fixture17 повторены с этим более строгим preflight:PASS.
+
+`audit_emil_inter_anchor_clearance` проверил4981hard boundary points
+неизменённого reference mesh:13внутри чужого мышечного объёма глубже0,001см,
+максимум0,030266см; у9ближайшая target face полностью hard (до0,025502см).
+Отчёт `closed-solid-solve-01/inter-anchor-clearance.json`. Это конфликт
+нашего hard-boundary/contact авторинга; не менять bad IDs и не объявлять
+анатомическую разметку известной. Он сам по себе не доказывает причину8184,
+где все4узла free. Zero-InvM contact не имеет корректирующей степени свободы.
+
+`ClosedSolidReferenceVolume16` меняет только floor passes1→16 против первого
+closest-solid контроля. Scene01 PASSED; solve01 RUNNING6CPU/DLL37/5x1GS,
+scheduling0. На445GS инверсий0/minJ0,196514, ещё нет1000GS окна сходимости;
+допуск floor не принят. Нельзя считать это teacher. Добавлен отдельный лёгкий
+`native-progress.json` между большими equilibrium windows; initial solve phase
+исправлен до первого1000GS, точный early failure допускается в final audit
+только с `failed_boundary.phase=solve` и exact native particles.
+
+Pending BUILD38 source only: независимые read-only closest-volume queries
+по30groups выполняются ParallelFor с детерминированным объединением прежнего
+group/particle order; добавлены counters времени геометрического поиска.
+Stable-order candidate пересортировывает actual refreshed pairs.
+Эти изменения пока **НЕ СОБРАНЫ/НЕ РАЗВЁРНУТЫ**, текущий FEM остаётся DLL37.
+Не компилировать параллельно с UE. Следующий native benchmark и all-direction
+regression обязательны до применения оптимизации. Старые viewers сохранены.
+
+Дополнительное сравнение `inter-anchor-clearance-source.json` проверяет не
+только native tet boundary, но и ближайшую точку **своей исходной artist
+поверхности** против исходной чужой поверхности. Все13точек остаются внутри
+чужого оригинального объёма глубже0,001см. Значит это не впервые созданные
+TetWild разрывы/overlap: исходная геометрия тоже имеет эти пересечения.
+Жёсткая фиксация этих участков — наш авторинг. Различать source surface overlap,
+выбор BC и пригодность контактного закона; это не доказывает broken Epic FEM.
+Для9fully-hard local contacts нет свободного gradient node; новый inter
+адаптер такие пары не проецирует. Их наличие само по себе не доказывает
+причину8184 или наблюдаемой несходимости. Не освобождать эти13pins по списку.
+Следующая возможная проверка — явная rest-gap модель интерфейсов, сохраняющая
+начальные зазоры/overlap и препятствующая только дополнительному проникновению,
+вместо искусственного раздвигания всех исходных поверхностей на0,04см.
+Она пока НЕ РЕАЛИЗОВАНА и не является исправлением исходной анатомии.
+Нужны отдельная проверка zero-force reference, направлений и глубоких поз;
+не подменять ей или contact tolerance проверку surfaces/production acceptance.
+
+Python compile checks PASSED. `pytest -q tests/test_emil_attachment_plan.py
+tests/test_emil_surface_intersections.py --basetemp .cache/pytest-native-closed-solid-02`:
+**7passed**0,29с. Новый контроль показывает реальное пересечение у плеча,
+невидимое для8см elbow ROI. Физическая модель MuJoCo не менялась.
+
+## Продолжение после освобождения ресурсов — 2026-12-12
+
+Владелец разрешил продолжить. Начальный preflight: RAM22,621GiB,
+commit15,929GiB, VRAM790MiB/55°C; UE/cl/dotnet отсутствовали. Резерв6GiB
+и запрет одновременного UE/UBT сохранены. Предыдущий ресурсный blocker снят.
+
+**BUILD32 PASSED**, `rig-process-native-build-32`:479,17с,
+peakjob4,392GiB/minfreeRAM19,978GiB, children0. Portable SDK переиспользован,
+UAC/системная установка не потребовались. Shared editor PCH2,575GB;
+read-only sequential read с4MiB buffer занял24,85с (98,81MiB/s).
+Сборка не прерывалась. Чтение PCH не является новой сборкой или изменением
+исходников; причинную оценку ускорения этим одним замером не устанавливаем.
+
+**Host native fixture10 PASSED**, фактический `native-checks.json.ok=true`.
+Сохранённый GIA failure, все54325cells, native mesh projection:
+1проход minJ0,19954955/1belowfloor;
+2прохода0,19998483/0;
+8проходов0,19998648/0. Fixed error0, maxmove0,058392см.
+Совпадение с прежним NumPy control подтверждено этим native результатом,
+но это **projection-only**, не сходимость контактного FEM и не teacher.
+Native contact fixtures relaxation1/0,5 и closed-solid GIA direction тоже
+прошли. `coupled-projection.json` сохраняет отдельные численные ответы.
+
+DLL32 развёрнут только в отдельном sample plugin; SHA256
+`f1b86de770779678485214efc83e229b85f8a16f07ea4d275db83d0efb1b1f78`,
+BuildId55116800. Engine binaries и старые viewers не менялись.
+`rig-process-bone-field-audit-09` запущен для проверки нового binary
+fingerprint перед FEM. Мышечная геометрия/кеш/собственный ML ещё не приняты.
+
+Bone-field audit09 **PASSED**. `wrist-contact-scene-02` заново сохранил
+reference-only baseline на DLL32 с прежними5269pins, native GIA, contact
+relaxation1, floor1pass. `wrist-contact-solve-02` намеренно остановлен после
+23000GS без равновесия: drift0,11465см/1000GS. Это диагностическое завершение,
+не исчерпание бюджета100000GS. Все48raw frames: minJ0,1999541,0инверсий.
+Не утверждать, что floor никогда не работал, только по lambda0 в отдельных
+1000GS checkpoints. В последних checkpoints floor не ограничивал движение.
+
+`scripts.audit_emil_final_snapshot` добавляет **отдельный** аудит последней
+несошедшейся held-позы. Обычный `native-quality-audit` при states0 не проверяет
+поверхности последнего raw и не означает их чистоты. Новый sidecar не добавляет
+такое состояние в accepted checkpoints: native-final-diagnostic.json явно
+unconverged/geometryAcceptedfalse/MLfalse. Baseline sample47: minJ0,561758,
+0инверсий, hard-anchor error0,000103см,0own crossings,129inter-muscle ROI pairs
+против198rest. Counts не являются глубиной и не доказывают анатомическую приёмку.
+Raw→rendered-boundary maxerror **0**.
+
+Настоящие front/back whole/elbow кадры `rig-process-wrist-contact-review-01`
+сняты на Codex desktop и просмотрены. Грубого разрыва в этой reference-позе
+не видно, но сходимость не достигнута, глубокий сгиб не проверен.
+
+`wrist-cut-contact-half`/`WristCutGIAReferenceHalf` меняет только contact
+relaxation1→0,5, floor остаётся1pass. Prepare01 PASSED; solve01 на22000GS
+всё ещё drift0,0727см/1000GS, cached-gap violation0,0526см. Запрошено
+диагностическое завершение для разбора native contact на сохранённых частицах.
+Job вышел нормально, children0,349,59с; native solve не принят.
+Дополнительные floor passes пока не проверяют основную причину колебаний:
+bulk reference J остаётся высоким, а контактные зазоры не сходятся.
+
+В source подготовлены **pending BUILD33**: worst native contact pair с full
+particle IDs/InvM/bary/normalFlip, contact-only SurfaceSnapshotFixture на
+реальном raw snapshot (контакты обнаруживаются заново, это не чтение прежнего
+runtime cached set), optional stable lexicographic contact order и несколько
+проходов контактного блока. Используются публичные native Chaos GetDelta/Apply,
+исходные assets не меняются. По умолчанию остаётся native order/1pass.
+Сборка33 запущена **после** выхода half solve; новые пути ещё не проверены.
+Прежде чем следующий full FEM, проверить эти контакты изолированно в Host
+fixture11; не объявлять source patch исправлением дрожания. Native Faces у
+всех30volumes имеют отрицательный signed boundary volume; это само по себе
+не доказательство неверного знака отталкивания: native Init сначала выбирает
+сторону по положению точки. Winding не менялся.
+
+**BUILD33 PASSED**63,72с; Host fixtures11/12 **PASSED** (`ok=true`).
+Contact-only переобнаружение746пар на baseline raw sample47:
+максимальное нарушение до projection0,079988см;
+после1прохода0,043332см,8проходов0,009238см,32проходов0,000626см.
+Все hard points сохраняются точно. Stable lexicographic order даёт близкие
+числа (32прохода0,000645см); его отдельная польза для FEM пока не доказана.
+Поэтому следующий control меняет **только число contact passes1→32**, а не
+одновременно порядок/relaxation/floor. Это именно контактные проходы,
+не прежние8проходов volume floor; их не путать.
+
+Half-control full raw audit:48samples/minJ0,601313/0bad. Последний raw:
+minJ0,830428, harderror0,000103см,0own/133interpairs; равновесия нет.
+
+DLL33 развёрнут: SHA256
+`5007feb8ab6994e0c7cd13a91a465a92b5096f5b5bb5308a3657c385c0651128`.
+Bone-field audit10 запущен перед новым FEM. Stage `wrist-cut-contact-block`,
+case `WristCutGIAReferenceContact32` подключены в CLI/runtime; сцену ещё нужно
+подготовить. Exact setting readback обязателен. Rest/tets/pins/материал/
+nativeGIA/relaxation1/floor1 сохраняются. Это проверяемая наша интеграция
+публичного Chaos contact API в Flesh evolution, не готовый Epic simulation rig.
+
+Bone-field audit10 и block-scene01 **PASSED**. Полный reference FEM с32contact
+passes/floor1 **FAILED1000GS**: native minJ−0,175383/3инверсии,
+11belowfloor. Это реальный native failure, не падение движка; job вышел.
+`audit_emil_final_snapshot` теперь предпочитает exact failed-particles.npy,
+если gate сработал раньше следующей публикации USD. Snapshot-kind явно указан;
+последний positive raw не может скрыть более позднюю native инверсию.
+Exact failure audit совпал с native gate:3bad, harderror0,000109см.
+
+Host fixture13 проверила **именно этот новый failure**, путь передан через
+MYO_NATIVE_PROJECTION_SOURCE, под owned .cache/unreal/. Все старые fixture
+тоже прошли. На этих54325cells floor1 даёт minJ0,19605/2belowfloor,
+floor2 —0,19742/1, floor8 —0,1999118/0; harderror0.
+
+Следующий control `wrist-cut-contact-block-volume` /
+`WristCutGIAReferenceContact32Volume8`: от failed block32 отличается только
+floor passes1→8. Prepare01 PASSED, solve01 запущен. Первые1000GS native
+minJ0,2000086/0bad; cached gap violation0,05662см, равновесия ещё нет.
+Сохраняются rest, тетры, anchors, material, order, GIA и коэффициент контакта.
+Один удачный snapshot projection не выдаётся за принятый FEM.
+
+**Найдена ошибка нашей регистрации solver hooks.** Block32/floor8 solve01
+всё же FAILED2500GS:1native inversion/minJ−0,137703. При этом Floor Audit
+показывал active0/lastpass1, противореча отрицательному committed X.
+Installed source `PBDEvolution.cpp`: PostCollisionConstraintRules вызываются
+через ActiveView.RangeFor(...,bUseSingleThreadedRange), где
+`bUseSingleThreadedRange=!p.Chaos.PBDEvolution.UseNestedParallelFor`;
+default CVar=true. `PBDActiveView.h` запускает отдельные ranges через
+PhysicsParallelFor и **не объединяет** соседние active ranges. Мы добавили
+contact и volume как2ranges, меняющих те же particles; append order не
+обеспечивал последовательное выполнение. Это **наша ошибка интеграции**,
+не доказанный дефект Epic. Предыдущие full-arm PBD+floor controls могли
+содержать гонку, нельзя объяснять разницу между ними только настройками.
+Host projection-only fixtures выполнялись последовательно и сохраняют силу;
+старые noPBD/floor-only результаты этим автоматически не отменяются.
+
+Runtime теперь до первого FEM задаёт
+`p.Chaos.PBDEvolution.UseNestedParallelFor 0`, читает actual значение обратно
+и прекращает запуск, если actual!=0. Параллельные particle/GS graph-color
+операции остаются; последовательно выполняются shared-particle ranges.
+Никакой новый DLL/asset не требовался. Повтор того же block32/floor8:
+`rig-process-wrist-contact-block-volume-solve-02`, единственное изменение —
+эта scheduling correction. Run подтвердил before1/actual0; на1000GS
+minJ0,198503/0инверсий, cached gap violation0,002841см (в допуске0,005см),
+flooractive4/8passes. Это ещё не equilibrium/teacher; расчёт продолжается.
+
+**Scheduling fix необходим, но не решил всю задачу.** Serialized block32/
+floor8 solve02 FAILED5000GS:1inversion/minJ−0,784877, с реально отработавшим
+floor8 (lambda активны). Чистый baseline contact1/floor1 на том же scheduling0
+(`wrist-contact-scene-03/solve-03`) без равновесия после22000GS,
+drift0,24853см/1000GS. Запрошен diagnostic stop, job exited/children0.
+Не объяснять оставшуюся нестабильность одной гонкой или выдавать её устранение
+за принятую деформацию.
+
+**Аудит наших radius-created fascia выявил прямые связи через кости.**
+`scripts.audit_emil_fascia_clearance` читает11908source/target springs из
+frozen WristCutBoundary. Вычисляет обе barycentric rest positions, пересечения
+их прямого сегмента с original bone triangles и длину chord внутри solid;
+оба endpoints должны быть снаружи, чтобы не смешать это с допустимым embedded
+anchor. Маски/исходники этим аудитом не меняются. Всего56crossings длиннее
+0,01см:22humerus/28ulna/6radius; из них со свободными nodes10/2/0.
+Максимальные free-involved chords: humerus0,59856см (BRA↔TRImed),
+ulna0,44140см (две forearm Geometry18/19). Геометрическая видимость не доказывает
+анатомическую точность фасции; это проверка ограничения нашей прямой пружины.
+Причина появления — наш общий SearchRadius1см без проверки кости между tissues.
+Аналитический cube-control дал chords2/0/0см для crossing/miss/embedded-endpoint.
+
+**BUILD34 и Host fixture14 PASSED.** Добавлен native installer guard,
+запрещающий shared projection ranges при CVar!=0, независимо от Python.
+Closed-tetra GIA fixture проверила обе ориентации всех граней: одинаковое
+правильное outside gap+0,039999979см с GIA и inside−0,039999996см без неё;
+boundary volumes+0,333333/−0,333333 подтверждают фактический reversal.
+Отрицательный winding native Flesh **не является причиной этого sign failure**.
+Грани не менялись. DLL34 SHA256
+`1753f367a2a0c3c4a08168ddc2ee0f9532fea72b5fa72322328af9d23251d4c8`;
+bone-field audit11 PASSED.
+
+**BoneVisibleFasciaV2 prepare03 PASSED.** Отдельная small Dataflow revision
+zeroes только56из11908K по правилу source chord>0,01см внутри bone и оба
+endpoints outside. Rest/теты/faces/массa/материал/bone bindings/flags/индексы/
+веса fascia/5activation groups проверены неизменными. Остальные K совпали
+побитно с native source. Это наша корректировка авторинга, не Epic ground truth.
+Manifest: muscles/bone-visible-fascia.json; старый frozen rig сохранён.
+
+Prepare01 был отвергнут **до FEM**: scalar weight-property node зажимает
+не только PaintWeightMap, но и такие values в[0,1], а исходные K60..64192.
+Prepare02 не создал новые typed nodes на старом графе из-за Graph.fresh=false;
+новая V2 revision сохранила типизированный multiplication исходного K на0/1
+mask и проверила все значения. Не использовать отвергнутый первый Flesh asset.
+`pytest tests/test_emil_attachment_plan.py tests/test_emil_surface_intersections.py
+--basetemp .cache/pytest-native-fascia-clearance-01`: **6passed**,0,38с;
+конкретная regression не удаляет valid embedded bone anchors по chord rule.
+
+`rig-process-bone-visible-fascia-solve-01` RUNNING: case
+BoneVisibleFasciaReference,6CPU/DLL34, scheduling0, nativePBD GIA contact1,
+floor1, SORfalse, unchanged rest reference/allactivations0. Native acceptance,
+deep flexion, fat/skin/cache/ownML по-прежнему pending.
+
+**BoneVisibleFasciaReference solve01 FAILED3500GS**, native
+minJ−0,164870/1bad; job terminal/children0. Отсутствие прямых связей сквозь
+bone полезно для авторинга, но само по себе не исправило контактный solver.
+Не называть эту revision готовой тканевой моделью.
+
+**BUILD35/Host fixture15 PASSED как диагностические API, не tissue acceptance.**
+Добавлена выдача реальных native contact deltas **до применения проекции**
+на известном положительном baseline raw sample47: minJ0,561758,0own crossings.
+Sample/source/topology совпали. В native GIA detector найдено9активных
+inter-muscle пар с направлением внутрь целевого closed component.
+`scripts.audit_emil_contact_directions` сделал отдельный finite geometric
+check: двигаются все4узла с настоящими InvM/bary/delta, maxmicrostep0,0001см;
+signed distance измеряется по всей закрытой target Geometry, не по одной
+плоскости. В **7пар** внешняя точка двигается к внутренности target solid,
+local trial J остаётся положительным. Примеры: Geometry17→21 (source92,
+который часто инвертировался),22→24,27↔28. Для13→9 это происходит даже при
+истинном расстоянии0,04375см, больше нашего целевого gap0,04см.
+Это не вывод по уже разрушенной геометрии. Артефакты:
+`rig-process-native-fixture-15/contact-directions.json` и
+`closed-solid-direction-audit.json`.
+
+Двусторонняя **cloth** repulsion с глобальной GIA на нескольких пересекающихся
+closed volumes оказалась неподходящей нашей межмышечной contact adapter.
+Простой closed-tetra test верно проверял один случай, но не гарантировал закон
+контакта для всех30солидов. Это **наше применение API**, не доказательство
+дефекта Neo-Hookean Flesh или исходных мышц. Контактный Hessian bug stock GS —
+отдельная, ранее подтверждённая проблема; stock binary по-прежнему не исправлен.
+
+Следующий шаг: отдельный native closed-volume inter-contact law с явным
+VertexGeometry/ориентацией материальной границы; сохранить self-contact
+отдельно и не менять source vertices/tets. Сначала проверить на **всех**
+межмышечных deltas этого положительного snapshot, включая finite signed
+distance (нельзя исправить только7ID). Если одной outward-plane нормали
+недостаточно у concave/edge candidates, использовать настоящий closest-solid
+distance/gradient, а не объявлять snapshot исправленным. Только затем full
+FEM/reference → flexion/activation →fat/skin/cache/ownML. Новый закон пока
+**не реализован**. Не запускать ещё один full FEM с тем же cloth adapter
+в расчёте на иные stiffness/iterations. В sample остаётся DLL34; DLL35 пока
+только в Host и не требует повторного SDF audit до следующего deploy.
+
+## Возобновление мышечного стенда — 2026-12-12
+
+После паузы UE/Python jobs из предыдущих запусков отсутствуют: проверены
+реальные процессы, а не только оставшиеся `status:running` файлы.
+`BoneFootprintsGuided/solve-01` остановился до120°; его нельзя считать пройденным.
+Повторный native `rig-process-footprint-guided-solve-02` использует тот же
+замороженный риг без повторного авторинга,10CPU и прежние пределы ресурсов.
+При старте: freeRAM18,04GiB/freecommit18,01GiB, VRAM962MiB/34°C.
+
+**Внешний контакт подтверждён actual native response.**
+`rig-process-collider-probe-solve-02`: диагностическая сфера радиусом0,1см
+центрирована на свободной граничной частице13000 неизменённого рига.
+После1000GS фактическая native позиция находится на расстоянии
+**0,100000698см** от центра сферы. Сохранены2raw samples, minJ0,98847,
+0инверсий; rest/tet точно совпадают с fingerprinted input.
+Это доказывает работу механизма внешних коллизий в данном запуске, но
+не точность12костных hulls и не качество руки на сгибании. Сфера существует
+только в отдельном `ColliderProbe`, production сцены не менялись.
+
+Попытка восстановления прерванного `collider-probe-solve-01` не дала particles:
+в оставшемся USD нет `tetVertexIndices` (recovery01, `StopIteration`).
+Поэтому проба повторена и штатно завершена; старый неполный USD не используется.
+Recovery теперь сохраняет указанную причину остановки вместо безусловного
+сообщения «surface quality gate failed» для любой прерванной записи.
+
+`BoneFootprintsGuided/solve-02` достиг равновесия на120° за9000GS,
+fully-boundary minJ0,72032. Тем не менее native surface gate нашёл13strict
+own-muscle crossings вBRA/Geometry25 и штатно остановил дальнейший план.
+`rig-process-footprint-guided-bra-review-01`: настоящие front/back/elbow
+кадры этой отдельной мышцы с костями просмотрены. Без инверсий не означает
+без пересечений; candidate не допущен к teacher/ML.
+
+Проверены11908fascia springs: связей внутри одной Geometry нет,2591 связывают
+только hard particles. Остальные связывают разные мышцы, в том числе BRA с
+BIC/TRImed и несколькими forearm-компонентами. Новый `FootprintSliding` меняет
+только11908IsAnisotropic false→true: штатные signed normal gap springs вместо
+удержания длины расстояния. Индексы, веса, K, реальные particles/tets, pins
+и material проверены неизменными при authoring. Native solve пока проверяется.
+
+`rig-process-collider-shapes-01/02` экспортировал реальные12simple hull meshes
+без изменения source assets. Все element transforms единичные: гипотеза
+потерянного масштаба ConvexElem не подтвердилась. Старый BoneFootprintsBones
+дал побитово те же61raw samples, что NoBones, хотя free particle14219 в
+конце находится внутри hull7 при ожидаемом120° transform. Работа sphere
+контакта не доказывает правильную доставку/движение этих костных hulls;
+следующий runtime report отдельно записывает actual collision components,
+их primary solver и component world transforms.
+
+**Найдена ошибка размещения костных коллайдеров в SIE.**
+`FootprintSliding/solve-01` реально зарегистрировал3collision components в
+правильном game solver. Но уже в исходной позе их world transforms равны
+полным трансформациям humerus/ulna (например translation humerus
+[−17,7867;1,7810;138,8222]см), хотя вершины proxy meshes уже заданы в общем
+source frame и нужна **identity delta**. Получается повторное преобразование.
+Предыдущая editor-проверка не была достаточной: она не подтверждала фактически
+вычисленную позу при каждой смене animation position и не проверяла SIE.
+Этот sliding solve штатно остановлен; его нельзя выдавать за контроль
+правильных bone contacts.
+
+Новый `FootprintCollidersV2` задаёт socket offset явно как inverse(reference
+bone transform) через сохранённые relative properties компонента. Проверка
+авторинга теперь проверяет именно эти данные. Перед первым FEM step и на
+каждом held checkpoint runtime сравнивает4basis points реального collider
+с evaluated bone delta; допуск0,002см. Ошибка останавливает расчёт.
+При этом остаётся прежний замороженный guided rig и исходные isotropic fascia:
+в этой пробе меняется только постановка коллайдеров. Авторинг prepare01
+завершён; actual SIE/FEM проверяются отдельно, старые viewer не менялись.
+
+Проверка подтвердила сброс offset при PIE construction даже после явного
+сохранения component relative properties: `collider-offsets/solve-01`
+отклонён **до FEM** с той же ошибкой. В prepare02/solve02 offset восстанавливается
+в game world на кадре5 при выключенном solver. Native preflight и текущий
+pose check прошли: максимум**0,00001899см**. Контроль старого level
+`collider-offsets-regression-01` закономерно отклонён до solver start:
+147,8513см для humerus и126,5345см для обеих forearm proxies.
+
+С реально расположенными proxies `solve02` обнаружил initial-pose инверсии
+двух разных ячеек28066/32999 (Geometry17/22), raw minJ−0,38684. Все8их
+вершин лежат **вне оригинальных костей**, в0,020–0,599см от humerus,
+но грубая выпуклая аппроксимация выталкивает их. Это overfill наших4hulls,
+а не доказанный дефект исходной геометрии Emil.
+`python3 -m scripts.audit_emil_collision_fit` измерил122ложно перекрытые
+свободные частицы у humerus (maxdepth0,516см),6у ulna (0,117см),0у radius.
+Разбиение16hulls сохранило36у humerus (0,282см),1у ulna (0,00734см).
+Поэтому этот вариант не запущен вслепую в FEM. Следующий кандидат использует
+штатный ComputeNavigableConvexDecomposition для humerus (minradius0,1см,
+tolerance0,02см) с reference free points вне настоящей кости как защищённым
+свободным пространством; forearm proxies остаются refined16.
+Все варианты отдельные: rest tissues, физика MuJoCo и отображаемые кости
+не перемещались. Кандидат сначала проходит повторный fit audit.
+
+`collider-navigable` дал209humerus hulls; reference fit: **0**ложно перекрытых
+свободных частиц у humerus вместо122. Forearm refined16:1частица у ulna,
+depth0,00734см;0у radius. Две свободные частицы действительно внутри исходной
+кости выделены отдельно от proxy overfill; их нельзя смешивать в статистике.
+209hulls не переданы одной компоненте в native solver: в поставляемом коде
+обход ConvexElems используетint8. Authoring guard отклонил первоначальную
+прямую постановку; сохранённые hulls переупакованы в110+99, без изменения
+их объединённой геометрии. Последующий fit audit сохранил те же числа.
+Вместе с двумя forearm assets получилось4collision components/241hulls.
+
+`rig-process-collider-fitted-scene-01` подготовил отдельный level со старым
+guided tissue asset. `rig-process-collider-fitted-solve-01` прошёл actual
+runtime collider preflight (<0,000019см) и reference equilibrium за4000GS:
+fully-boundary minJ≈0,91025,0инверсий и0own-muscle crossings. Настоящие
+front/back/elbow кадры `rig-process-fitted-reference-review-01` просмотрены.
+Solve штатно остановлен после reference для сравнения стоимости proxies;
+экспортированы17raw samples, все54325тетров проверены: minJ0,59281,
+0инверсий. В запись попало начало следующего перехода; это не принятая75°поза.
+
+Native merge с сохранением negative space сжал humerus209→118hulls;
+с forearm16+16 всего150вместо241. Цель96не достигнута без нарушения
+ограничений свободного пространства и не форсировалась. Отдельный fit audit
+сохранил0ложных перекрытий у humerus,1у ulna (0,00734см),0у radius.
+`rig-process-collider-merged-scene-01` использует прежний неизменённый
+`BoneFootprintsGuided` tissue asset. `rig-process-collider-merged-solve-01`
+прошёл runtime preflight и reference за4000GS, minsurfaceJ0,91018,
+0own-muscle crossings, drift0,000499см/1000GS. Reference занял около169с
+против330с у241hulls. Продолжается полный план сгибания/активаций; глубокие
+позы, межмышечные контакты и teacher/ML ещё не приняты. Материал, крепления,
+волокна, frozen rest/tets, MuJoCo и прежние viewer этой заменой не менялись.
+
+Продолжение merged:75° сошлись за9000GS, drift0,000730см/1000GS,
+fully-boundary minJ0,75362,0own-muscle crossings. Настоящие front/back whole
+и elbow кадры `rig-process-merged-75-review-01` просмотрены: крупных разрывов
+на этих ракурсах нет. Capture завершился за46,72с; peakjob2,709GiB,
+minfreeRAM14,33GiB, VRAM1325MiB/53°C. Это ещё не визуальная приёмка глубоких поз.
+
+Новый read-only `python3 -m scripts.audit_emil_native_bones <run>` проверяет
+реальные свободные граничные точки относительно **исходных треугольников**
+костей с обратным преобразованием текущей позы. Reference:0проникновений.
+75°:5точек внутри humerus, максимум0,09935см (Geometry22);4глубже0,01см.
+У ulna/radius0. Поэтому отсутствие proxy overfill не означает точное покрытие
+истинной кости во всём движении; остаётся также ошибка недопокрытия.
+Hard attachment и ненаблюдаемые interior points из этой конкретной метрики исключены.
+
+`scripts.analyze_emil_process_native --inter-muscle` отдельно сравнивает elbow
+ROI: исходный rest198strict crossing triangle pairs между мышцами, после
+reference equilibrium196, на75°558. Максимальная ошибка реальных hard anchors
+0,0001221см. Число пар не является глубиной/объёмом проникновения, но не позволяет
+объявить межмышечный контакт решённым. Geometry/teacher/ML остаются gated.
+`rig-process-sliding-merged-scene-01` подготовил отдельный
+`FootprintSlidingMerged`: ранее проверенный control меняет только11908
+fascia IsAnisotropic false→true; теперь с теми же150hulls и runtime offset fix.
+Новый native solve этого control ещё не выполнен. Старый FootprintSliding со
+сбитыми offsets не используется как его результат. Исходный baseline не менялся.
+
+Проверки кода: `python3 -m pytest -q tests/test_emil_attachment_plan.py
+tests/test_emil_surface_intersections.py --basetemp .cache/pytest-native-collider-follow-02`
+—4passed; py_compile новых native collider/audit modules пройден.
+
+**Merged отклонён на120°.** `rig-process-collider-merged-solve-01` сошёлся
+за10000GS, но нашёл25BIC/Geometry24 и5BRA/Geometry25 own-surface crossings.
+79raw samples: minJ−0,020805, максимум1одновременно инвертированный тетр.
+Это **две разные ячейки**: BRA42184/frame56 transient; BIC38984/frames58–78
+остаётся отрицательной до финала. Поэтому ранняя проверка только18828fully-
+boundary ячеек недостаточна: финальная проверка всех54325по-прежнему обязательна.
+120° actual front/back/elbow `rig-process-merged-120-review-01` просмотрены:
+складки/сминание в локте есть, вариант не допускается к teacher/ML.
+Elbow inter-muscle pairs выросли до2349 (сами числа не являются глубиной).
+
+`FootprintSlidingMerged/solve-01` остановлен guard наmonitor_stall6,454s,
+minfreeRAM16,585GiB, peakjob3,204GiB; FEM не завершён, USD не считается полным.
+`solve-02` повторяет те же inputs на8CPU с прежними ресурсными ограничениями;
+reference сошёлся за9000GS. Успех остальных поз пока не заявляется.
+Новые запуски сохраняют implementation SHA256, проверяют fully-boundary J
+также на ramp checkpoints и сохраняют точную failed-boundary.npy с реальной
+позой/кривыми при отказе. Это не заменяет полный raw J audit.
+
+**Исправление методики collision fit.** Треугольный display export из
+AppendSimpleCollisionShapes имеет67/150невыпуклых/неплоских fans: отдельные
+собственные вершины оказываются до1,64см вне пересечения их triangle planes.
+Такие треугольники нельзя трактовать как halfspaces физического convex.
+Прежние выводы о недопокрытии до0,98см по этой методике **не подтверждены**;
+сами исходные bone winding measurements и native FEM кадры этим не отменяются.
+`rig-process-collider-native-planes-02` read-only извлёк точные VertexData
+через reflection и вызвал установленный public FConvexBuilder::Build(Default).
+Сохранены150наборов planes, проверены размеры ABI/нормали/хеши headers.
+Это planes **до последующего FConvex MergeFaces**, не чтение живого solver object.
+Максимальная погрешность входных vertices относительно этих planes0,00375см.
+Повторная reference-проверка по ним сохранила0false-overfill у humerus,
+1у ulna (0,00734см),0у radius. Все source bone vertices/face centroids покрыты
+в пределах0,002см. Поэтому большой deficit предыдущих triangle planes был
+ошибкой аудита, не доказанной дырой в collider volume.
+
+В120° реальные мышечные точки внутри radius на0,15–0,39см оказываются почти
+на **внутренних cut planes** convex decomposition (phi порядка0,0001см).
+Это гипотеза застревания у внутренних границ разбиения; ещё не доказанная
+единственная причина и не основание объявлять применённым binary fix.
+Готовится native C++ fixture настоящего FConvex constructor/PhiWithNormal и
+публичный read-only getter всех Flesh dynamic particles. Плагин пока не собран:
+нет MSVC/Windows SDK. Системная установка требует UAC; изучается переносимый
+официальный toolchain в игнорируемом кеше. Установленные бинарники UE не менялись.
+
+**Native диагностика теперь собрана.** Переносимый комплект:
+`.cache/unreal/portable-toolchain/AutoSDK`, MSVC folder14.44.35207/exe14.44.35230,
+Windows SDK10.0.26100.0 из Microsoft.Windows.SDK.CPP(.x64)10.0.26100.7175,
+настоящий NETFXSDK4.6.2 из подписанного sdk_tools462.msi (административное
+извлечение файлов в кеш, без установки SDK в систему). UAC не понадобился;
+владелец отдельно разрешил подтверждение UAC при необходимости.
+`toolchain-ready.json` и payload/signature receipts сохраняют provenance.
+Каталог VisualStudio.vsman не совпал с channel SHA/size; он использован только
+для поиска официальных HTTPS payload URLs, а не объявлен проверенным каталогом.
+Каждый MSVC VSIX совпал с payload SHA256, OPC signatures и Microsoft chains
+на дату подписания проверены. cl.exe/link.exe/rc.exe — Authenticode Valid.
+SDK совпал с NuGet SHA512, `dotnet nuget verify --all` с доступом к CRL прошёл
+с подписями Microsoft Author и NuGet Repository. Бинарники не коммитятся.
+
+Сборка: `python3 scripts/build_emil_native.py --stage editor --visible --cores 4
+--job-gib 8 --min-free-gib 6 --normal-priority --seconds 0 --output <new-dir>`.
+`--visible` здесь разрешает ожидание без таймера; запускается CLI UBT, не окно UE.
+Нужна только escalation **сборки** из-за глобального UBT Trace в AppData.
+UE/графика по-прежнему запускаются обычным sandbox. Build07 распознал Windows SDK,
+но требовал NETFXSDK; build08 дошёл до C++, build09 с нужными module dependencies
+скомпилировал helper и остановился на delayimp.lib. Настоящий CRT.x64.Store.base
+добавил эту библиотеку. **build11 прошёл**,6,61s, peakjob1,447GiB.
+Прежний PCH повторно использован; полная первая компиляция достигала6,56GiB,
+minfreeRAM16,88GiB, пределы не ослаблялись.
+
+`scripts/check_emil_native.py` запускает отдельный HostProject в NullRHI.
+`rig-process-native-fixture-01`: реальный FConvex cube phi[-1,1,0] прошёл;
+150actual constructors/plane sets выгружены. **Установленный contact Hessian
+неправилен**: first bary0,5/0 даёт Hzz250/0, производная нативного residual
+1000,02289 при ожидаемом1000. Это уже проверка бинарника, не только исходника.
+Ни Chaos DLL, ни предлагаемый source patch не менялись.
+Fixture02 исправляет источник motion queries: все внутренние точки берутся
+из настоящего raw sample, совпавшего с held boundary; нельзя подставлять rest
+для ненаблюдаемого interior vertex. Planes/cube/Hessian fixture01 от этой ошибки
+не зависят. Fixture02 прошёл с full native query inputs.
+
+`scripts/deploy_emil_native.py` проверил engine BuildId55116800 и скопировал
+только собственный optional plugin в полный sample. Manifest
+`myo-rig-process/native-plugin.json`; EnabledByDefault=false, `.uproject` не менялся.
+`--native-checks` включает его только для явно выбранного process-run.
+Первый `rig-process-collider-full-readback-01` закономерно отклонён проверкой:
+UFleshDynamicAsset.FindPositions всё ещё rest, отличается от фактической sphere
+boundary на0,1000007см. Не использовать этот legacy collection как solver output.
+Новый getter читает настоящие Evolution particles с фильтром ObjectsMap по
+Flesh owner через public PhysicsThreadAccess, при выключенном synchronous solver.
+Build12 прошёл. В `full-readback02/03` прямые Evolution particles уже совпадают
+с raw USD **точно**, тогда как published procedural boundary на этом callback
+ещё равна предыдущему кадру. Это не stale solver getter. `full-readback04`
+прошёл с явной проверкой задержки0/1кадр: error к предыдущему snapshot0см;
+после1000GS probe distance0,09999655см, live native sphere phi−0,00000346см.
+Два raw samples: minJ0,98847,0инверсий. Теперь early gate проверяет все54325
+тетра на каждом cache frame, convergence использует все18806частиц,
+а held surface snapshots берутся из текущих native particles. Published
+boundary обязана совпасть с текущим или **непосредственно предыдущим** native
+snapshot в0,0005см; произвольная задержка/расхождение не допускается.
+
+`rig-process-live-collision-03`: отдельная read-only SIE проба с удалённым
+только в памяти Flesh rest collection — частицы тканей отсутствуют, FEM не
+выполняется, level/source assets не сохраняются. Фактические150native convexes
+проверены в исходной позе,75° и120°. На15зафиксированных реальных raw query
+particles минимум phi по объединению совпадает с standalone native constructor
+в0,000139/0,000103/0,000216см соответственно. Bone component transforms также
+прошли. Это подтверждает движение collision geometry в этих точках, не качество
+мышц. Дальние положительные phi отдельных hulls расходятся до0,84см;
+происхождение этого расхождения пока не установлено, не выдавать его за
+полное совпадение всех полей. Native constructor inputs ранее выгружались
+через текстовое VertexData с ограниченной точностью.
+При120° particle12095 находится на внутренней границе native convex union
+(phi−0,0001325см), оставаясь внутри исходного radius на0,38784см;14329 —
+phi−0,00000218см при source humerus depth0,17875см. Это воспроизведённый
+эффект аппроксимации/внутренних границ, а не только предположение по кадру.
+Следующий отдельный контроль заменяет разбиение кости единым native Chaos
+level set из **оригинальных** bone triangles; его fit/sign/runtime/FEM ещё
+нужно проверить. Frozen muscles/material/attachments не меняются.
+
+Плагин расширен собственными `EmilBoneFieldsComponent/Actor`; это адаптер
+официального `Chaos::FLevelSet` к штатному Flesh collision input, не другой
+решатель и не engine DLL patch. Три поля строятся по исходным bone triangles
+в локальном reference frame, затем получают evaluated bone delta. Исходные
+surface meshes не меняются; отрицательное winding разворачивается только
+на входе коллайдера. Плотность0,04см превысила явный12M-cell budget для
+humerus (≈17,8M), поэтому audit01 отказал до построения поля. В отдельном
+audit02 явно проверяется0,05см; автоматического загрубления нет.
+
+Сборка13 штатно остановлена `job_commit_reserve` при параллельной загрузке
+PCH. Сборки14/15 отказали OOM ещё внутри UBT; уменьшение affinity до1 само
+по себе не исправляет установленный runtimeconfig с32GC heaps. Build16
+использовал **копию** runtimeconfig внутри output: workstation GC,1heap,
+лимит2GiB только для UBT. Установленный runtimeconfig не изменялся.
+Build16 прошёл за33,53с, peakjob6,43GiB, minfreeRAM15,98GiB,2CPU,
+общие8GiB/free6GiB/VRAM/temperature limits сохранены. Плагин развёрнут
+с BuildId55116800; новый binary SHA записан в native-plugin.json.
+`python3 -m pytest -q tests/test_emil_attachment_plan.py
+tests/test_emil_surface_intersections.py --basetemp .cache/pytest-native-readback-01`:
+4passed. Python launcher/native/readback modules py_compile прошли.
+
+**Continuous bone fields прошли подготовку и runtime контроль.**
+Плотный штатный mesh→FLevelSet constructor оказался непрактичным:
+audit02 остановлен после>240с без завершения первой кости; audit03 со stack
+dump подтвердил ожидание именно native call. В исходнике
+`FillWithFastMarchingMethod` вызывается `Heap.Heapify` после **каждой** ячейки.
+Не ждём этот алгоритм на миллионах ячеек и не уменьшаем плотность вслепую.
+Новый подготовитель использует штатные GeometryCore BVH nearest-triangle и
+fast winding для grid samples, затем публичный `Chaos::FLevelSet(Grid,Phi)`.
+Flesh/LevelSet collision response остаётся native. Binary движка не менялся.
+Build17 выявил несовпадение overload Grid.Center, исправленное в18.
+Независимые40inside/outside probes на каждую кость в audit04 затем обнаружили
+неверный знак FWN относительно нашей orientation convention; такой field
+не попал в FEM. Build19 использует abs(winding)>0,5 для закрытой поверхности.
+
+`rig-process-bone-field-audit-05` **passed**,54,42с/4CPU, peakjob2,283GiB,
+minfreeRAM16,665GiB. Шаг явно0,05см, не изменён автоматически. Surface
+max|phi|: humerus0,018650см, ulna0,024731см, radius0,015145см.
+Во всех3полях0sign failures и0ложных free-particle overlaps глубже0,01см.
+В120° native SDF видит глубину14371/14329 в humerus0,190379/0,178753см,
+12095 в radius0,387846см: совпадает с исходными bone triangles, в отличие
+от почти нулевых расстояний на внутренних convex seams. Field builder SHA
+и source archive SHA фиксируются и проверяются до authoring scene.
+
+`rig-process-bone-field-scene-01` сохранил отдельный
+`L_NativeMusclesFootprintBoneFields`: те же frozen guided muscle asset,
+pins, springs, fibers, material, animation; только bone collision representation
+другая. `rig-process-live-bone-fields-01` без tissue particles проверил
+реальные3native LevelSet shapes, а не только hidden mesh anchors. В reference,
+75°/120° получили правильные evaluated bone transforms; на120° actual native
+phi по9реальным raw queries совпало со standalone fields до0,00008861см.
+Reference/75 queries сохранены, но отдельного standalone phi comparison для
+них нет. Проба66,31с, peakjob3,212GiB/free15,707GiB, без FEM и без source saves.
+`rig-process-bone-fields-solve-01` запущен с полным particle readback и8CPU;
+FEM/surface/activation acceptance ещё не получена. Поля сами по себе не
+подтверждают качество мышц; teacher/fat/skin/own ML остаются за этим gate.
+
+Продолжение `bone-fields-solve-01`: reference4000GS,75°8000GS прошли,
+all-tet minJ на75°0,913127,0own-muscle crossings. Проверка относительно
+**оригинальных bone triangles**, а не SDF: на75° максимальное проникновение
+free boundary в humerus0,001285см вместо прежних0,09935см; ulna/radius0.
+Но при ramp к120° на фактических90,571278° обнаружена инверсия **32999**,
+Geometry22/source93: vertices11743/11747/11756/11738, все free. Полный41-frame
+raw minJ−0,140294,maximum inverted1. Эти4точки прижались к original humerus
+(gaps от0,000125 до0,00134см); rest cell не вырожден: volume0,008829см³,
+edges0,36..0,61см. Это не доказанная плохая rest тетраэдрализация.
+`native-quality-audit`: hard anchor error0,0001221см; inter-muscle pairs
+198rest→198reference→514на75°. Риг не принят, несмотря на лучшие bone contacts.
+
+Свежие ORIGINAL artist weights этих4точек — приблизительно70..78%humerus,
+22..30%ulna twists, тогда как automatic native BoneIndices у free точек
+показывают100%humerus. Нельзя принять automatic weights за исходные и просто
+превратить4bad vertices в hard pins. Original skin blending не определяет
+анатомическую точку прикрепления. Вместе с тем аудит всех anchors выявил
+пробел авторинга: Geometry21/source92 вообще без hard anchors;22/source93
+имеет56только на ulna,23/source94 —63только на ulna, без explicit humeral
+origins. Правильные5active footprints не означают, что остальные25мышц
+уже имеют полный анатомический риг. Нужен отдельный проверяемый аудит
+passive origins, не локальный pin whitelist по bad-cell IDs.
+
+`rig-process-bone-fields-review-01`: настоящие75° и failed90,57° front/back
+whole/elbow кадры из native boundary сохранены. Просмотрены isolatedGeometry22
+75°front и failed90,57°front/back close frames. Снимки не превращают
+unconverged failure в принятую позу. Peakjob2,708GiB/free15,569GiB,
+VRAM3065MiB/51°C; графика была на Codex desktop.
+
+Следующий отдельный control `FootprintBoneFieldsSliding` использует тот же
+SDF, frozen rest/tets, pins, fibers, material; только ранее проверенные
+11908fascia targets IsAnisotropic=true (normal gap, tangential sliding).
+Сцена `bone-field-sliding-scene-01` подготовлена без нового tissue authoring;
+`bone-fields-sliding-solve-01` с8CPU стартовал, reference4000GS passed,
+all-tet minJ0,92694. Остальные позы пока не проверены.
+
+Продолжение sliding:75° сошлись за9000GS, но Geometry22 получила10own-surface
+crossings.34raw frames: minJ0,015089,0инверсий; hard error0,0001221см,
+inter-muscle198rest→196reference→319на75°. Такой control также отклонён.
+Не делать из положительных тетров вывод о целой поверхности.
+
+`python3 -m scripts.audit_emil_passive_anchors` подтвердил отсутствие
+**всех** humeral anchors у11forearm source components78/79/80/81/82/85/86/87/
+92/93/94. При этом у исходной поверхности humerus найдены125tissue particles
+в пределах0,4см. Source85 и92 вообще не имели прямых hard anchors.
+Это evidence для нового авторинга, не anatomical ground truth и не вывод,
+что любую скользящую по кости поверхность надо закреплять.
+
+Отдельный `PassiveHumeralOrigins` задаёт явную authored гипотезу origins для
+этих11source components. Выбор сохраняется целиком по component→bone и
+расстоянию до **original bone triangles**, а не по4bad vertices или углу.
+Graph использует frozen guided active asset, добавляет125humerus pins
+(5136→5261). Не меняет125позиций, tets, mass/E/Poisson,11908isotropic fascia,
+пять active group assignments или unselected bone bindings. Native weights
+на4точках равны0,99999994, а не битово1; проверка допускает1e−6 при
+строгом humerus name/index. Prepare01 остановился на неверном Output pin
+у seed node, prepare02 на слишком строгом float equality; prepare03 прошёл.
+Все7680fully-hard cells на15..160° положительны. Это кинематический preflight,
+не FEM/анатомическая приёмка. `passive-origins-solve-01` сейчас проходит
+полный native план; уже reference4000GS и75°8000GS без own crossings, а ramp
+прошёл прежний90,57° failure с all-tet minJ≈0,70. Остальные проверки pending.
+
+Продолжение `PassiveHumeralOrigins/solve01`: прежняя source93/cell32999
+инверсия устранена, но при116,1628° первой инвертировалась BRA cell42184,
+J−0,0460825.54raw frames; max1bad. У неё3hard vertices14185/14198/14178
+на **одной** ulna и free14190. Все4точки вне humerus/ulna/radius; free point
+в0,54см от ulna,1,17см от humerus. У14190 нет прямых11908fascia links.
+Следовательно, эту отдельную ошибку нельзя объяснять прямым толчком bone
+collider или непосредственной ошибкой длины fascia spring на этой точке.
+Rest cell volume0,003406см³, edges0,24..0,43см; не вырожденная rest ячейка.
+14190 не входила и в исходный proximity footprint (gap0,5101см при пороге0,4),
+так что это не одна из6точек, освобождённых source-weight guide. Не закреплять
+её постфактум по bad ID. На75° inter-muscle pairs442,0own crossings.
+
+`PassiveOriginsSliding` сочетает тот же125-pin rig со сменой только11908
+normal-gap fascia flags. Reference8000GS и75°9000GS прошли без own crossings,
+но на120° та же BRA42184 инвертировалась, J−0,0661614. Rest/anchors/SDF
+остались прежними. Один механизм скольжения не решил остаточную инверсию.
+Новый отдельный `PassiveOriginsNoSOR` меняет только native use_sor=false
+при том же normal-gap rig; prepare01 завершён. Solve01 reference7000GS
+прошёл, minJ0,92773, но остановился на ramp к75° по **commit_reserve**.
+Причина — ошибочно запущенная рядом C++-сборка20: freeRAM ещё14,1GiB, но
+суммарный commit подошёл к резерву6GiB. Оба jobs завершены, active children0.
+Это не геометрический отказ NoSOR и не проверенная75°поза. Больше не
+совмещать UE с UBT/PCH: build launcher теперь отказывает при живом UnrealEditor,
+не закрывая чужих приложений. Ресурсные пределы не ослаблены.
+
+Для отделения численной проблемы от модели подготовлена отдельная C++
+`ElasticTetAudit`: реальные rest/failed positions42184, штатный native
+Neo-Hookean residual/Hessian, три fixed/однаfree, finite differences.
+Build20 выявил неверный pointer/reference аргумент диапазона частиц;
+исправлен в21. HostProject fixture pending. Работающий sample остаётся на
+deployed BUILD19, его DLL не заменялась во время FEM. Даже идеальные
+производные не являются гарантией J>0: установленная энергия
+`PsiNeohookeanMM` полиномиальна по J, конечна при J=0 и J<0; явного
+inversion barrier в ней нет. GSMaxDxRatio отбрасывает слишком большой
+шаг, а не ограничивает его длину; его уменьшение может заморозить точки
+и дать ложную сходимость. Этот обход не применяется.
+
+**Elastic native fixture03 PASSED** после успешной сборки21. В HostProject
+использованы настоящие positions42184 из rest, held75 и failed120.
+Максимальные относительные расхождения Hessian/finite-difference residual
+0,00015974/0,00027147/0,00053772 (до0,054%). Rest residual≈1e−7.
+Это поддерживает корректность локальных elastic derivatives в данном случае,
+не доказывает корректность всех остальных solver paths/анатомии и не создаёт
+inversion barrier. Contact-Hessian fixture по-прежнему показывает известное
+250/0вместо1000; установленный engine binary не исправлен.
+Fixture peakjob1,946GiB/free16,901GiB. Host DLL21 **не развёрнут** в full sample,
+который продолжает проверяться с19. `PassiveOriginsNoSOR/solve02` запущен
+отдельно после завершения compiler/fixture jobs.
+
+`rig-process-build-overlap-rejected-01` проверил реальный новый preflight при
+живом UE: build завершился ожидаемым отказом за0,31с, не запустил UBT/компилятор
+и не тронул работающий NoSOR solve. Это локальная защита от уже произошедшей
+commit-reserve коллизии, не утверждение, что UE принципиально несовместим с UBT.
+
+`FootprintSlidingMerged/solve-02` штатно остановлен как незавершённый diagnostic:
+на75° после21000GS drift0,02048см, устойчивое равновесие не принято.
+70raw samples, minJ0,30573,0инверсий. Это не доказательство сходимости или отказа
+на полном100000GS budget. Следующее исследование — реальная collision geometry
+и контакты; ткани/производственный кеш/ML по-прежнему не приняты.
+
+**NoSOR solve02 тоже отклонён.** Отдельный запуск без компилятора прошёл
+reference7000GS и75°16000GS, но на120° инвертировал BRA42184 (J−0,067378)
+и forearm34718/Geometry23 (J−0,340816).78raw samples, максимум2bad одновременно.
+Следовательно, отключение SOR не устраняет эту проблему.
+
+`scripts.audit_emil_elastic_star` проверяет восемь incident тетров free14190
+на реальном failed120 snapshot, удерживая остальные точки в их фактических
+положениях. Алгебра сверена с native fixture03: residual error1,70e−6,
+Hessian error2,39e−6. При ν0,49 локальный Newton step всего0,0000337см,
+хотя42184 уже имеет отрицательный J. При ν0,499 шаг0,07723см, но J этой
+ячейки в локальном прогнозе становится ещё отрицательнее. Это свидетельство
+локального баланса упругих сил в инвертированной конфигурации, не доказательство
+глобального равновесия. Слепая смена ν или числа итераций не обоснована.
+
+**Новый отдельный control `PassiveOriginsMinVolume`.** Собственный plugin
+BUILD24 собран и развёрнут после завершения всех UE jobs; SHA256 DLL
+`ccc4a023ff2056dfd71a881a713d2dc1c4963b58df82bfee6915f2944110e631`,
+BuildId55116800. Engine binaries не менялись. В Chaos evolution добавлено
+одностороннее mass-weighted XPBD ограничение signed volume J≥0,2 для всех
+54325тетров, нулевая compliance. Это наша численная защита, не штатный
+параметр Flesh и не калиброванное анатомическое свойство. Исходная геометрия,
+5261pins, normal-gap fascia, поля активации и SDF прежние. Никакой коррекции
+готового render mesh нет. Native fixture05: rest и held75 не изменились;
+реальный failed42184 восстановил J до0,200000804, free point сместилась
+на0,074801см, все3hard точки остались точно на месте. Bone-field audit06
+с новым DLL также прошёл. Полный FEM `minimum-volume-solve-01` пока идёт;
+fixture не является приёмкой мышц или разрешением teacher/ML.
+
+Этот control явно устанавливает `bDoThreadedAdvance=false`; установщик
+ограничения проверяет это до доступа к evolution. Старые сцены имели native
+default **true**, поэтому прежнее общее слово «синхронный» было неточным.
+Новые отчёты сохраняют фактические threaded/SOR/substeps/iterations.
+В новом запуске native particles и опубликованная boundary пока совпадают
+в том же кадре. Отдельный `failed-pose-audit.json` у прежних isotropic/sliding
+failures проверил все5261hard точки: max error к записанным116,1628°/120°
+0,0001082/0,0001043см; к предыдущему углу ramp около0,852см. Следовательно,
+прежние failure angles действительно соответствуют physics snapshot;
+инверсии не были результатом неправильной подписи угла.
+
+`minimum-volume-solve-01` остановлен явно после11000GS на120°: J floor
+работает, но drift≈0,92см/1000GS не убывает. Это диагностическое завершение,
+не исчерпание100000GS budget.91raw samples: minJ0,1999897,0инверсий;
+последний unconverged120 snapshot содержит62own crossings BIC/Geometry24
+и693inter-muscle pairs. На75° было0own и234inter-muscle против198вrest.
+Положительный J не исправил поверхность. Последовательные последние raw
+frames показывают крупные колебания вBIC, до0,75см, не только движение
+одной ограниченной BRA точки. Риг по-прежнему отклонён.
+`minimum-volume-review-01`: настоящие isolatedBRA120 front/back elbow
+кадры просмотрены; крупного разрыва на них нет, но это не оценка всей руки.
+Capture43,86с, peakjob2,718GiB/free17,678GiB, VRAM1981MiB/52°C.
+Новый отдельный `PassiveOriginsMinVolumeNoSOR` меняет только SORtrue→false
+относительно этого synchronous control; prepare01 прошёл, solve01 запущен.
+Ни render smoothing, ни ослабление surface/J gates не применялись.
+
+`minimum-volume-nosor-solve-01` остановлен явно на120°/25000GS:
+drift0,1516см, устойчивое равновесие не получено;100000GS budget не исчерпан.
+130raw samples, minJ0,1999898,0инверсий. Последний unconverged snapshot:
+28own BIC +18own BRA crossings,755inter-muscle pairs. Отключение SOR
+вместе с minimum volume само по себе ещё не дало принятой поверхности.
+`minimum-volume-nosor-review-01`: настоящие isolatedBIC120 front/back close
+кадры просмотрены. Видны узкий S-переход и широкий отогнутый distal flap;
+они не объявляются приемлемой анатомией или равновесием.
+
+Следующий `PassiveOriginsMinVolumeIsotropic` возвращает исходные11908
+isotropic distance fascia flags вместо нашей normal-gap модификации.
+Тот же frozen passive-origin rig,5261pins/rest/tets/материал/SDF/поля,
+minimumJ0,2, synchronous advance, SORfalse. Prepare01 прошёл; solve01 запущен.
+Это контроль влияния нашей смены режима fascia, не доказанное исправление.
+Результат solve01: reference4000GS,75°21000GS,120°19000GS достигли равновесия,
+но120° **отклонён**:24own BIC +67own BRA crossings.121raw samples,
+minJ0,1999897,0инверсий; hard error0,0001221см. Inter-muscle pairs
+198rest→198reference→438на75°→2302на120°. Это уже сошедшаяся деформация,
+поэтому проблема поверхности не объясняется только недостатком выдержки
+или включённым SOR. `minimum-volume-isotropic-review-01`: настоящие whole-arm
+front/back elbow кадры просмотрены, distal overlap/fold виден. Capture37,44с,
+peakjob2,714GiB/free17,314GiB, VRAM1891MiB/52°C. Риг не принят.
+Native static fascia normals обновляются при Init каждого substep;
+гипотеза о навсегда замороженных rest normals исходником не подтверждается.
+
+Подготовлена отдельная `SurfaceContactFixture`: штатные Chaos spatial hash,
+`FPBDCollisionSpringConstraints` и all-dynamic face-index submesh с реальными
+InvM, проверка двух треугольников в свободном и rigid-face вариантах.
+Она обходит путь GS contact Hessian, но **ещё не собрана и не запускалась**.
+Источник нового adapter использует только compact surface particles:
+cloth compatibility Init иначе обходил бы и interior FEM particles.
+Добавлена отдельная неподвижная interior точка в fixture. Exported compatibility
+overload нужен потому, что `FTriangleSubMesh::InitAllDynamic` отсутствует в
+installed Chaos import library; private layouts/engine DLL не меняются.
+InstallSurfaceContact подготовлен с synchronous/tick-off/owner checks,
+но ещё не проверен. BUILD25 запущен после полного выхода review UE.
+В работающем sample остаётся DLL24; поверхностный контакт этой пробой
+в FEM не добавлялся. Никаких утверждений о результате новой пробы пока нет.
+BUILD25 выявил неверный вызов `TSet.Emplace(I,J)`, исправлен на TVec2.
+BUILD26 собран, но fixture06 **не прошёл**:3контакта найдены, зазор не достиг
+0,04см, нарушено суммарное смещение. Причина в **нашем адаптере**: копия
+InvM в packed `PAndInvM` не синхронизировалась с DynamicParticles.InvM.
+В штатной evolution это делает pretransform stage, которого у private
+compact surface array нет. Исправление явно копирует обе InvM. BUILD27
+собран; fixture07 запущен. Это не новый дефект engine и не пройденный FEM.
+
+**Native fixture07 PASSED.** По3native contact pairs в обоих вариантах,
+minimum gap0,039999996/0,039999999см. Free sum-displacement error8,22e−8см;
+rigid-face error0, interior movement0. Прежние elastic/minimum-volume/convex
+fixtures тоже прошли; известный GS contact Hessian по-прежнему неверен,
+новый adapter его не использует. BUILD27 развёрнут в optional sample plugin,
+SHA256 `38473e19b0a2f1f1378975091c8ae92dcda616d337f587fb1dbde63d7c0cf237`.
+Системная установка, UAC и изменение engine DLL не требуются.
+Bone-field audit07 проверяет неизменность SDF после новой сборки.
+Новый подготовленный `PassiveOriginsSurfaceContact` оставляет исходные
+isotropic fascia, SORfalse и minimumJ0,2, добавляет штатный PBD contact
+по boundary с толщиной0,02см на сторону и3-ring/rest-proximity exclusions.
+Шаг ramp уменьшен2°→0,25° для дискретного контакта; это дополнительное
+численное изменение, а не утверждение об изолированном влиянии одного флага.
+Все54325тетры и own-surface gates сохраняются. Дополнительный held gate:
+cached contact gap violation≤0,005см; он не заменяет полную surface проверку.
+`surface-contact-scene-01` и bone-field audit07 прошли. Полный
+`surface-contact-solve-01` **отклонён уже в reference**: на12500GS minJ−0,102376,
+одна инверсия;25raw samples подтверждают её. К этому моменту~959cached contact
+pairs, violation0,105см, drift0,84см/1000GS. Запрос диагностической остановки
+был записан около12000GS, но actual отказ случился раньше обработки запроса;
+не называть это просто ручным завершением. Minimum-volume Audit тоже нашёл
+4ячейки ниже floor: один проход проекций при нескольких связанных активных
+ограничениях не гарантирует выполнение всех одновременно. Gate сохранился.
+
+Read-only `scripts.audit_emil_muscle_overlap` теперь измеряет **глубину**
+входа vertices в чужую закрытую поверхность, а не только triangle-pair count.
+`source-muscle-overlap-02.json`: в ORIGINAL artist surfaces найдено до
+0,13310см (1,331мм) проникновения, в frozen native rest до0,12340см.
+Original Geometry20 исключена как target из winding-аудита: после exact seam
+welding найдены4boundary edges с одной incident face. Причина открытого
+контура не установлена; winding внутри неё не интерпретируется.
+Все30native rest boundaries прошли closure test.
+Геометрия не менялась. Initial overlaps существовали до нашего FEM.
+
+Следующая проверка контакта должна учитывать **пересекающиеся закрытые объёмы**.
+Пройденная fixture07 проверяла два близких, но разделённых треугольника.
+Без Global Intersection Analysis native cloth выбирает normal по текущей
+стороне точки; точку внутри чужого solid он может отталкивать внутрь.
+Исследовать штатную GIA на отдельной closed-tetra overlap fixture, прежде
+чем снова считать полную руку. Это ещё не доказанная причина всех отказов.
+
+GIA closed-tetra fixture подготовлена; точка входит через середину одной
+грани, чтобы отделить знак отталкивания от конфликта нескольких граней.
+BUILD28 остановлен и не используется для валидации: попытка подготовки29
+попала на ещё работающий compiler и получила source-sharing violation.
+До повторной сборки подтверждено завершение всего owned job (active children0).
+Build helper получил exclusive byte-range lock на весь этап copy+UBT;
+отдельная cross-process проба подтвердила отказ второму владельцу и освобождение
+замка после выхода. BUILD30 выполняется последовательно. В sample остаётся27.
+
+**BUILD30 и native fixture08 PASSED.** На двух пересекающихся закрытых тетрах
+без GIA interior точка получает signed outside gap **−0,039999996см**,
+с native Global Intersection Analysis **+0,039999979см**; hard error0.
+Так подтверждён неверный для уже пересекающихся solids знак отталкивания
+нашего control без GIA. Это не доказательство, что одной GIA достаточно
+для полного рига. BUILD31 добавляет явный UseGIA argument к installer;
+старые control сохраняют false, новый PassiveOriginsSurfaceContactGIA —true.
+Сборка31 пока идёт; deployed sample по-прежнему27.
+Продолжение: BUILD31 PASSED (260,79с), Host fixture09 PASSED, в том числе
+closed-volume GIA direction test. DLL31 развёрнут; SHA256
+`683cad0bbbe306e908ebdba2805de34c7802835e0d0a0cf87d8bf5f56a2062b3`.
+Bone-field audit08 запущен. Интегрированная GIA-проверка руки ещё не прошла.
+Bone-field audit08 PASSED; `surface-contact-gia-scene-01` PASSED, native
+`surface-contact-gia-solve-01` запущен отдельно на8CPU с прежними ресурсными
+пределами. Эта ветка отличается от noGIA только явным включением GIA;
+подготовка сцены не является приёмкой FEM.
+Read-only overlap depth дополнительно проверен на вложенных cubes:8inner
+vertices на глубине ровно0,5см, обе поверхности closed. Это vertex-sampled
+measurement: максимум — нижняя оценка проникновения, ноль не доказывает
+отсутствие пересечений между поверхностями.
+
+Сборка22 с двумя PCH даже без UE дошла до commit reserve и была остановлена.
+Build helper теперь использует **MaxParallelActions=1**, помимо запрета
+одновременного UE. Сборки23/24 прошли. UAC/системная установка SDK не нужны:
+продолжает использоваться проверенный portable toolchain из ignored cache.
+
+**GIA full-arm solve01 отклонён.** Reference4500GS, cell31997/Geometry21,
+J−0,297722;9raw samples/1инверсия, cached gap violation0,1595см. До отказа
+drift1,57см/1000GS. GIA direction fixture исправляет конкретный знак,
+но не устанавливает сходимость всего coupled solve. Настоящие failed-reference
+front/back elbow кадры `surface-contact-gia-review-01` просмотрены.
+Public DeformableConstraintsComponent тоже просмотрен: он создаёт body-to-body
+tet embeddings/glue, не даёт готового произвольного point-triangle contact API.
+
+**Аудит оставшихся boundary conditions выявил пробел в нашем авторинге.**
+Source85/Geometry16 и source92/Geometry21 имеют только по2humerus pins,
+ни одного distal moving-frame pin. Их осевой размер около25см; последние
+точки находятся на23,72/24,18см при расстоянии elbow→hand24,23см.
+До настоящих radius/hand surfaces у distal точек минимум0,92..1,13см,
+а median около1,4..3,0см: поиск bone footprint в0,4см такие концы не закрепит.
+Это не основание объявлять их отсутствующие анатомические insertions найденными.
+Для cropped stand нужен явно описанный wrist-cut boundary или более полный
+источник соответствующих сухожилий; нельзя полагаться на один proximal origin.
+
+`scripts.plan_emil_wrist_cut` фиксирует отдельное **граничное условие стенда**:
+source85/92, последние0,5см вдоль elbow→wrist axis,3+5частиц, rigid distal frame
+ulna_r (кисть/пальцы в этом1DOF стенде движутся с ней как единая группа).
+Сохраняются reference offsets; к костям ничего не переносится. Это авторская
+фиксация продолжения обрезанного участка, не анатомическая калибровка.
+`wrist-cut-prepare-01` PASSED:8новыхpins,5261→5269, rest/tets/material/fascia/
+active groups и unselected bindings проверены неизменными. Hard-cell15..160
+прошли, minJ0,999864. Native `wrist-cut-solve-01` запущен с прежними isotropic
+fascia, no surface contact, SORfalse, minimumJ0,2/один projection pass, DLL31.
+Сначала проверяется эта upstream boundary правка, FEM/визуальная приёмка pending.
+
+`wrist-cut-solve-01` остановлен **resource guard / monitor_stall9,625с**,
+не геометрическим gate: reference4000GS прошёл,75° достигнуты, equilibrium
+на75° ещё не получен (последний checkpoint2000GS). Peakjob3,361GiB,
+minfreeRAM14,568GiB, VRAM2173MiB/51°C; active children после stop0.
+`wrist-cut-recovery-01` успешно извлёк20raw samples без повторного FEM:
+all54325tets minJ0,819426,0инверсий, frozen source exact. Это не завершённый план.
+`wrist-cut-solve-02` повторяет те же inputs на6CPU с прежними ресурсными
+пределами. CLI теперь после guard exit явно завершает native report и пишет
+причину stop для recovery; stale `finished:false` больше не выдаётся за
+идущий расчёт. Manual controls проверили завершение interrupted report
+и сохранение более ранней solver error при последующем resource stop.
+
+В repo C++ отдельно подготовлены multi-pass minimum-volume и mesh-level
+projection fixture, а также contact relaxation argument. **Они ещё не собраны,
+не развёрнуты и не действуют в текущем расчёте.** Не выдавать их за решение.
+
+Продолжение `wrist-cut-solve-02`: завершился на6CPU без resource stop.
+Reference4000GS,75° и120° достигли равновесия;120°16000GS, drift0,000292см,
+но те же24BIC+67BRA own crossings. Новое distal условие не исправило
+верхние мышцы само по себе. Дополнительный `WristCutGIAReference` проверяет
+только reference с полными wrist boundaries +native GIA; prepare pending.
+
+Read-only bone clearance probes выявили ещё одно ограничение: на нашем pure
+hinge при120° vertex-sampled penetration между original humerus/forearm
+до0,719см,142,4°0,765см; reference0,75°0,086см. В исходной animation при
+120,38° тоже есть до0,229см, при15° около0,500см. Это не доказанная причина
+всех tissue folds, но математический pass по длинам/углам недостаточен для
+суставной геометрии. Source-swing plane axis отличается от stand на8,24°,
+но имеет residual до6,90°; её замена, angular fit и ulna-local-Z не устранили
+глубокие bone overlaps. **Ось/центр не менялись**. Артефакты:
+`source-bone-hinge-overlap-01.json`, `source-animation-bone-overlap-01.json`,
+`source-hinge-axis-candidates-01.json`. Измерения по vertices — нижняя оценка,
+не объём пересечения и не анатомическая калибровка.
+
+**WristCutGIAReference не дошёл до FEM.** Prepare
+`rig-process-wrist-contact-scene-01` прошёл, но solve01 остановлен
+`system_ram_reserve` через47,22с, frame0/states0. MinfreeRAM4,536GiB,
+peakjob3,207GiB, children0. Это не pass/fail геометрии и не основание
+повторять расчёт при занятой машине. После stop доступно около3,4GiB RAM
+и1,7GiB commit; UE/UBT не запускались. Запрошено освобождение памяти,
+резерв6GiB не уменьшался.
+
+**Проверены исходное качество и совместимость hard pins с костями.**
+`native-rest-quality-all-01.json`: все30volumes имеют minquality>=0,30037;
+restquality ранее выворачивавшихся31997/32024/32999/42184 соответственно
+0,6894/0,7797/0,7679/0,7956. Это не вырожденные исходные ячейки; качество
+не доказывает корректность их последующих граничных условий.
+
+`python3 -m scripts.audit_emil_anchor_clearance --output ...` проверяет
+предписанные hard позиции на проникновение в **закрытые original bone
+triangles**. Имена rigid groups и действующая hinge mapping сохранены;
+исходные assets не меняются. Отдельно проверена closure всех3bone targets.
+`anchor-bone-clearance-01.json` (активные группы24/25/27/28/29): reference,
+75/120/142,4° —0входящих hard points. На160°11точек глубже0,01см в humerus,
+до0,32181см (BIC13955), ещё2BRA origin точки входят в radius до0,11244см.
+На15°5TRImed insertion points входят в humerus до0,26705см.
+Hard-cell positiveJ gate не выявляет эту несовместимость: закреплённый
+узел может сохранять объёмы соседних ячеек и одновременно оказаться внутри
+другой кости. Решатель не может вытолкнуть жёстко заданную точку.
+Это проблема крайних поз/авторинга стенда, **не объяснение отказа120°**.
+Нельзя исправлять её произвольным снятием pin по bad ID или продолжать
+обучение на таких позах. Ось/центр/крепления не менялись.
+
+`anchor-bone-clearance-all-01.json` дополнительно охватывает все5269pins:
+в reference есть7hard points в humerus глубже0,01см (max0,04723см) и1в ulna
+(0,02624см). Эти reference точки движутся **с той же rigid group**, что и
+кость: такое начальное заглубление может быть допустимым закреплением,
+не объявлять его несовместимым динамическим ограничением без проверки.
+На160° maxradius0,23492см у точки другой rigid group. В отчёте отдельно
+выделены different-rigid-frame проникновения; это не результат работы
+свободных FEM nodes. Depth sampled at vertices — нижняя оценка, не объём.
+
+`python3 -m scripts.audit_emil_volume_projection
+.cache/unreal/rig-process-surface-contact-gia-solve-01 --output ...`
+проверил только алгебру minimum-volume на **сохранённом** failed snapshot:
+1проход minJ0,199550/1ниже0,1999;2прохода0,199985/0;8проходов0,199986/0.
+Fixed-point error0, maxmove0,05839см. Это независимый NumPy greedy coloring,
+**не Chaos solve, не доказательство сходимости контакта и не принятый кеш**.
+Нативные multi-pass API/mesh fixture и relaxation argument по-прежнему
+подготовлены только в source; BUILD32 ещё не собран из-за ресурса памяти.
+
+Регрессия `test_positive_hard_tet_volume_does_not_hide_attachment_entering_another_bone`
+сохраняет positiveJ при жёстком повороте тетра и проверяет обнаружение входа
+в отдельную закрытую кость; embedding в той же rigid frame учитывается
+отдельно. Команда `.venv/Scripts/python.exe -m pytest -q
+tests/test_emil_attachment_plan.py tests/test_emil_surface_intersections.py
+--basetemp .cache/pytest-native-anchor-clearance-01`: **5passed**,0,63с.
+`py_compile` двух новых offline-аудитов и native_checks прошёл. Полный suite
+не повторялся: dynamics/timing/observation/reward/serialization не менялись.
+
+Следующее продолжение: при свободных **RAM И commit >=6GiB** и отсутствии UE
+собрать pending BUILD32 через `scripts/build_emil_native.py` (2CPU/1compiler
+action, job8GiB), затем Host native fixture с mesh-level projection на
+сохранённом GIA failure. Проверить `native-checks.json.ok`, не только exitcode
+профайлера. До deploy проверить новый DLL SHA и отсутствие живого UE; после
+deploy обновить SDF binary fingerprint отдельным bone-field audit. Ни одна
+из этих операций пока не выполнена для32. Дальше повторить reference-only
+WristCutGIA контроль; крайние15/160° не принимать без устранения описанных
+несовместимых hard boundaries. Не перезапускать полный authoring/tetwild.
+
+Продолжение без UE: исходники подключают `projection_passes` и `relaxation`
+из scene manifest к нативным installers; для старых default1 вызывается
+прежняя сигнатура, deployed DLL31 не требует новых аргументов. Для multi-pass
+проверяется фактически возвращённый `projection_pass_limit`. C++ contact Audit
+получил явные relaxation/GIA settings. Host fixture дополнена isolated
+contact controls relaxation1/0,5 и сохраняет `coupled-projection.json` до
+assert, чтобы не потерять численные результаты отказа. Всё это **pending
+BUILD32**, не нативный pass.
+
+Отдельная stage `wrist-cut-contact-multipass`/case `WristCutGIAReferenceMulti`
+готовит только reference на тех же5269pins/rest/tets/материале/контакте:
+единственная изменённая физическая настройка —8проходов volume floor вместо1.
+Relaxation остаётся1; никакие отсутствующие слои/кеш/ML не подставляются.
+Stage пока **не запускалась**, её новая карта/scene ещё не существуют.
+Сначала собрать32 и пройти Host fixture/SDF audit, затем:
+
+```powershell
+.venv/Scripts/python.exe scripts/view_emil_process.py --author-stage wrist-cut-contact-multipass --native-checks --cores 2 --fps 30 --output .cache/unreal/rig-process-wrist-contact-multipass-scene-01
+.venv/Scripts/python.exe scripts/view_emil_process.py --solve-muscles --native-checks --native-case WristCutGIAReferenceMulti --cores 6 --fps 30 --output .cache/unreal/rig-process-wrist-contact-multipass-solve-01
+```
+
+Проверены `py_compile`5изменённых Python scripts и CLI `--help`; реальная
+native fixture/сцена ещё не проверены. Ресурсный preflight повторно показал
+RAM6,652GiB, но commit только1,444GiB; живых UE/cl/dotnet нет. Условие
+продолжения — наличие **обоих** резервов, не только освобождение working set.
+
+**Продолжение заблокировано ресурсами.** В трёх последовательных goal turns
+резерв commit оставался ниже6GiB. Последняя проверка: RAM6,754GiB,
+commit1,571GiB; MK12 PID19524 занимает13,2GiB working set. Живых
+UnrealEditor/cl/dotnet нет; последний guarded UE terminal/children0.
+Подготовка source/CLI/offline-аудитов завершена, следующий значимый шаг —
+реальная BUILD32/Host fixture, которой сейчас мешает внешний расход памяти.
+Не добавлять непроверенные слои/кеш/ML ради обхода этой зависимости и не
+ослаблять guard. После освобождения памяти возобновить с BUILD32 по командам
+выше, не повторять исходный authoring. Goal переведён в blocked, не complete.
+
+## Новый процесс: полный костный стенд и расчётные мышцы — 2026-12-06
+
+**Новая итерация `BoneFootprints`:** read-only выгрузка настоящих поверхностей
+костей (`rig-process-bone-surfaces-01`) позволила проверить выбранные нами
+крепления. У прежней кисти Biceps/Insertion расстояние до лучевой кости
+min/median/max **3,725/4,122/4,725 см**. Это наша ошибочная область выбора,
+а не отсутствие подходящего участка в Emil: другая часть той же неизменённой
+мышцы подходит к исходной лучевой кости на доли миллиметра.
+
+`python3 -m scripts.plan_emil_bone_footprints` сохраняет явные назначения
+мышца→кость и выбирает частицы не дальше0,4см от настоящих bone triangles.
+Бицепс: начало у лопатки13точек, дистальное крепление у лучевой кости15точек,
+median gap0,160см/max0,400см. BRA/TRI используют humerus/scapula→ulna.
+Это воспроизводимый авторинг по близости, **не поставленная анатомическая
+разметка и не доказательство анатомической точности**. Вершины не перемещались.
+Конкурирующие близкие кости разрешаются по расстоянию;5proximal TRI-medial
+точек, соседних в тетрах с insertion, освобождены для конечной ширины перехода.
+`rig-process-bone-footprints-prepare-03` пересчитал native fiber fields и все5
+activation groups; полностью hard tets проходят15–160°. Сетка, массы,
+Young и fascia не изменены; Poisson0,49 сохранён.
+`solve-01` прошёл reference/75°, но монитор остановил его на `monitor_stall`
+(interval11,28s; freeRAM16,92GiB; peakjob3,191GiB). Ограничения не ослаблены:
+`solve-02` с10CPU остановлен геометрическим gate на120°: raw minJ−0,33022,
+maximum inverted2, всего3разных bad cell IDs40825/42184/42581, всеBRA.
+Два отрицательных финальных тетра расположены у insertion; один transient
+у proximal hard boundary восстановил знак. Это не готовый teacher.
+`BoneFootprintsBones` на тех же inputs с12bone hulls дал тот же отказ;
+реальное действие контактов ещё отдельно проверяется tiny-sphere probe,
+одного наличия collider actors в level недостаточно для такого утверждения.
+`BoneFootprintsGuided` сохраняет bone-proximity assignments, но освобождает
+исходный artist-blended переход у origin (BRA68/TRImed43точки) и distal
+сгибателей (BIC1/BRA6). Направления волокон пересчитаны, rest/material/fascia
+не изменены. Olecranon insertion трицепсов остаётся явным выбором по bone
+surface: одни skin weights не являются анатомической картой. FEM идёт отдельно.
+На source75° из первого запуска отдельно
+показан только бицепс с костями (`bone-footprints-biceps-review-01`), actual
+front/back elbow PNG просмотрены: видны узкий ход к radius и отдельная широкая
+поверхность на медиальной стороне. Крепление на больших углах ещё не принято.
+`python3 -m pytest -q tests/test_emil_attachment_plan.py
+tests/test_emil_contact_mask.py tests/test_emil_surface_intersections.py` —
+5passed; новые авторинг/launcher/planner файлы прошли `py_compile`.
+Первые две authoring-попытки отклонены **до** FEM: сначала преждевременно
+выставленный конечный KinematicWeight сохранял старую кость32точек, затем
+preflight обнаружил конфликт proximal/distal в одной hard ячейке. Оба gate
+сработали; ошибочные варианты не использовались для расчёта или ML.
+
+`rig-process-source-hinge-audit-01` read-only прочитал101raw pose исходного
+`ANIM_Emil_liftWeights` (13,9667s). Основная SVDось угловых приращений отличается
+от нашей на11,29°, но клип содержит сложное3Dдвижение: axes разбросаны до45,8°.
+Наша ось совпадает с исходной **Z-axis humerus_r** в пределах0,000008°;
+сZulna_r различие3,21°. Это не доказанная ошибка шарнира и не основание
+перестраивать его по одной средней оси клипа. Кинематика стенда не изменена.
+
+`rig-process-fat-source-01` подготовил отдельно только исходную правую Fat
+surface:96887vertices/193774triangles, closed/1component. Сохранены исходная
+детализация и3записанные shoulder cut planes; explicit simplification=False.
+Native Fat solver и skin stage не запускались. Параллельная подготовка с2CPU
+сохранила freeRAM13,91GiB/peakjob3,087GiB/52°C.
+
+**Исправлена ошибка источника transition weights:** в новой сборке вызов
+`source_guided_frontier` получил веса **автоматического bone binding**,
+а не исходные artist skin weights мышц. Поэтому pure-ulna автоматические
+привязки скрывали смешанную переходную область исходного Emil.
+У трёх hard corners первой плохой ячейки22303 оригинальная moving fraction
+составляет0,8813/0,8362/0,8212, а automatic map содержит толькоulna_r1,0.
+Это ошибка нашей классификации перехода; сами source weights не являются
+калиброванной анатомической картой прикреплений.
+
+Свежий read-only export `rig-process-source-skin-weights-02` сохранил оригинальные
+17885 source vertices/35650 faces с весами и87 named bones. Иерархии совпадают,
+но сериализованный порядок части лицевых/пальцевых костей различается;
+семейства движения сопоставляются **по именам**. Projected source weights
+ищутся только внутри собственной исходной мышцы. План из245 освобождаемых
+automatic pins сохраняет900 явных endpoint vertices всех5 активных мышц;
+останется5462hard pins. Native `source-transition-prepare-01` подтвердил
+только эту правку KinematicWeight,9253полностью hard tets проходят15–160°.
+Rest geometry, материал, массы, fascia и BoneIndices/Weights не изменены.
+`rig-process-source-transition-solve-01` сошёлся в reference/75°/120°:
+4000/10000/13000GS, own-muscle surface crossings0. Ранее120° не проходил.
+На переходе к142,4° осталась1инверсия (cell42488/Geometry25/Brachialis),
+103raw samples,minJ−0,13017. У двух hard corners исходная moving fraction
+0,94/0,90: они попали в нашу явную12%cap, которую предыдущий контроль
+защищал от освобождения. Поэтому это ещё не принятый teacher.
+`rig-process-source-transition-review-01`: настоящие кадры120° и диагностического
+несошедшегося142,4°, front/back иwhole/elbow, просмотрены; cyan выделяет
+идентичность Geometry24, а не активацию. Дистальная широкая часть бицепса
+по-прежнему огибает предплечье; одно исправление automatic pins недостаточно.
+
+Контроли, законченные перед этим: `FullBones` тоже дал2инверсии на120°;
+`FullBulkSettled` продолжил исходную пробу после раннего отрицательногоJ
+до равновесия11000GS. Две ячейки остались отрицательными (raw minJ−0,13438),
+плюс67strict own-muscle crossing pairs вGeometry9/11/12/13. Это устойчивый
+дефект конечной формы, а не только временный шаг перехода.
+`LumpedMass` сошёлся на120° за16000GS:201raw samples,minJ0,11631,
+0инверсий; но те же67own-muscle crossings остались. Он тоже отклонён.
+Изменение масштаба масс/пружин убрало знаковую инверсию, не исправило поверхность.
+
+**Предыдущий контроль `FullBulkSOR` тоже не принят:** reference,75°/a0,
+75°/Biceps1,75°/a0 сошлись (4000/11000/9000/10000GS). На120° ранний gate
+остановил расчёт:2инверсии,147raw samples,minJ−0,13437. Первая плохая ячейка
+22303/Geometry9, reference centre[−41,345;−0,370;119,439]см:3hard corners
+одной кости45 и1свободная. Это не конфликт двух жёстких костей внутри ячейки.
+`analyze_emil_process_native` подтвердил actual pins <0,000123см.
+
+На одинаковых75° настоящий native бицепс меняется от активации:
+boundary RMS1,735см/max3,107см; principal longitudinal spread11,764→10,745см,
+transverse1,781→1,877см/1,051→1,151см, объём325,895→327,463см³.
+Крупные планы a0/a1 спереди и сзади просмотрены в
+`rig-process-biceps-response-review-01`: брюшко действительно становится
+короче/толще, **но у дистального участка видны пересечения с соседними тканями**.
+В elbow ROI strict inter-muscle pairs198reference→589на75°/a0→792на75°/a1;
+внутри каждой отдельной мышцы0. Поэтому одного теста own-muscle crossings мало.
+Число пар не является глубиной проникновения или мерой анатомической ошибки.
+Параллельный read-only replay с2CPU и native solve с12CPU сохранили
+минимум свободнойRAM15,00GiB; viewer peak2,706GiB/VRAM1923MiB/53°C.
+
+В поставляемом C++ найдено конкретное несоответствие контактного Hessian:
+`ComputeCollisionWCDataSimplified` берёт `SingleWeights` первой стороны для
+точки второй стороны, тогда как residual использует `SingleSecondWeights`.
+Для triangle–point контакта должен использоваться вес точки1, а не первый
+barycentric weight. Предложенная однострочная правка
+`ue-5.8-flesh-contact-hessian.patch` прошла `git apply --check` против
+установленного source tree. **Бинарник не изменён.** Исходник отдельной
+native-fixture `integrations/unreal/native/MyoFleshNative` пока не собран:
+UBT build05 остановился на отсутствии Win64 SDK10.0.19041.0.
+Это source-level finding, а не выполненная native regression или доказательство,
+что именно он объясняет все срывы контактов.
+
+Новый `AirGap` использует штатный `CreateAirVolumeConstraint` вместо spring
+collision:4823 связи, search1см/stiffness100000, min rest volume0,0005905см³.
+Реальные тетры, точки, массы, material и pins неизменны. Ядро штрафует квадрат
+отклонения от reference gap volume; несмотря на имя UnilateralVolume, оно
+не является бесконечным барьером инверсий. `rig-process-air-gap-solve-01`
+сошёлся в reference/75°/a1/a0, но остановился на120° с2инверсиями:
+143raw samples,minJ−0,08260,pin error<0,000123см. Кадры a1 и несошедшегося
+120° с двух сторон/двух дистанций реально просмотрены в
+`rig-process-air-gap-review-01`: остаются сильные изгибы мышц предплечья
+и огибание/пересечения в дистальном участке. Этот контроль отклонён.
+Возврат к75°/a0 послеa1 обратим: max boundary error0,00434см (уFullBulkSOR
+0,00707см); это проверка повторяемости состояния, не качества глубокого сгиба.
+Production teacher/ML по-прежнему запрещены до геометрической приёмки.
+
+`rig-process-lumped-mass-prepare-03` прошёл полную проверку массива Mass по
+обычному распределениюρV/4 на четыре угла каждого тетраэдра: убрать измеренный
+4×factor, а baked fascia K уменьшить тем же фактором. Все реальные вершины,
+тетры, Young/Poisson и hard pins неизменны. Не называть полученные внутренние
+величины массой конечности MuJoCo или анатомической SI-калибровкой.
+Первые две authoring-попытки отклонены **до** FEM: PaintWeightMap зажимал значения
+в[0,1], а FloatArrayNormalize давал пустой выход, и TypedSetter оставлял
+исходный атрибут. ВV3 использованы native GetTyped → MakeFloatArray(.25) +
+SumScalarField(Multiply) → SetTyped; сохранённые числа проверены целиком.
+Native `LumpedMass` завершён с указанным выше отказом поверхности.
+`FasciaSliding` подготовлен отдельно: только11908
+IsAnisotropic false→true, остальные физические данные неизменны; FEM ещё не запущен.
+`FullBones` проверяет native bone collision без spring contacts. В этих новых
+контролях глубокие углы поставлены перед повторными contraction cycles,
+чтобы не тратить расчёт на уже известный перед ними отказ120°.
+
+**Актуальный результат native FEM:** первая полная мышечная сборка не принята.
+`rig-process-muscle-solve-03` сохранил reference/75/120/142,4/160°; проба
+остановлена после отказа surface gate. Raw USD восстановлен отдельным
+NullRHI чтением без повторения FEM (`rig-process-muscle-recover-01`):
+120 raw samples, max 72 inverted tets, min J −2,47805. Первые инверсии —
+raw sample32, до конечной позы120°. На 120° есть 33 инверсии, на160° — 66;
+native внутри-мышечных пересечений в локальном тесте соответственно217/401.
+Attachment error при этом <0,000123 см. Значит исправления креплений
+не решили свободную деформацию. Production teacher и ML не запускались.
+
+Фактические native границы просмотрены в UE без нового расчёта:
+`.cache/unreal/rig-process-muscle-review-01/`, reference/120/160° спереди/сзади.
+У локтя остаются заломы. Первая серия дала9 из10 файлов; report ошибочно
+не проверял наличие каждого PNG. Для следующих серий добавлены ожидание
+реального файла, стартовый прогрев и более близкая камера. Первый кадр
+старой серии серый из-за незавершённых шейдеров, последующие красные.
+Наличие красивого общего силуэта не отменяет обнаруженные инверсии.
+
+Изолированный бицепс использует **те же**1812 частиц/5291 тетраэдр и те же
+274 endpoint pins; без fascia springs (`rig-process-biceps-solve-01`).
+Reference сошёлся, на75° drift0,00713 см/1000GS не прошёл порог0,005 за50000GS.
+116raw samples без инверсий, minJ0,92714. Это незавершённый контроль,
+а не готовая мышца.
+
+`rig-process-biceps-contact-solve-01`: native self-contact, радиус0,2 см,
+NRingExcluded3, default SOR1,6 — разрушение уже в reference: 2378 инверсий,
+max dx skips1023, minJ около−1,09e11. Нулевой радиус
+(`rig-process-biceps-zero-solve-01`) не дал геометрической неустойчивости:
+8raw samples, minJ0,999655,0инверсий; report завершился из-за краткого Windows
+file-lock при записи JSON, а не из-за FEM. В writer добавлен ограниченный retry.
+Без SOR (`rig-process-biceps-nosor-solve-01`) взрыва нет, но reference
+осциллирует: drift0,08495см/1000GS после44000GS; остановлено через собственный
+`native-stop.json`. 98raw samples,0инверсий,minJ0,07399. Одного отключения SOR мало.
+
+Разбор исходного `TriangleMesh::PointClosestTriangleQuery` и исходной геометрии
+выявил 79 reference-proximate query points; у78 ближайшая грань даёт negative
+Phi ещё без деформации. Минимальный зазор0,09802 см при радиусе0,2см.
+Все3150 native faces направлены внутрь, как ожидает этот код; переворота
+нормалей здесь нет. Нельзя объявлять эти силы доказанным дефектом решателя:
+радиус/исключения контактных пар не согласованы с тонкими исходными участками.
+
+`scripts.emil_contact_mask` строит консервативную маску: free surface points
+без reference-proximity запросов;1267 из1577 boundary vertices активны.
+Тонкие исключённые регионы требуют отдельной настройки контактов.
+`rig-process-biceps-masked-prepare-01` подтвердил native mask и неизменность
+геометрии/тетров/масс/material/hard mask. `rig-process-biceps-masked-solve-01`
+сошёлся в reference и75° (16000GS на75°). На120° не сошёлся за100000GS:
+drift0,006945см/1000GS;273raw samples,minJ0,32735,0инверсий.
+За последние20000GS тело сместилось до0,1294см (RMS0,07597см):
+это не основание просто ослабить порог сходимости.
+Проверка маски и прежних attachment regressions: **6 passed**,0,20с
+(`pytest-native-authoring-03`).
+
+Кинематические столкновители костей созданы из трёх исходных компонентов:
+humerus/radius/ulna, по4 native convex hulls; геометрия отображаемых костей
+не менялась. Проверка socket transforms на всём диапазоне дала ошибку
+<0,000254см (`rig-process-biceps-bones-sor-prepare-01`). Это проверка
+движения прокси, не точности контакта с их выпуклым приближением.
+`rig-process-biceps-bones-solve-01`: masked contact,безSOR,те же материалы;
+reference/75° сошлись,120° не сошёлся за100000GS (drift0,007008см),
+273samples,minJ0,34062,0инверсий. Одни столкновители костей сходимость не исправили.
+Возврат SOR1,6 ухудшил стоимость75° до67000GS; этот контроль остановлен
+собственным `native-stop.json` после75°, не завершённый диапазон.
+
+`rig-process-full-contact-solve-01`: все30 мышц, прежняя fascia,
+Poisson0,49 вместо0,3, консервативная reference mask (8144 free queries),
+native contact0,2см/500,безSOR,12 convex proxies. Reference сошёлся и прошёл
+own-muscle surface gate. Первый шаг движения к75° привёл к массовому
+численному срыву:18raw samples,max16300inverted,minJ−2,425e10.
+Первый испорченный raw sample11 уже имеет2151инверсию во многих Geometry.
+Эту сборку нельзя использовать для кеша/ML. Контроль с тем же frozen
+материалом и креплениями без обоих видов контакта — `FullBulk` — запущен
+отдельно. Он остановлен для оценки стоимости сходимости на13000GS/75°:
+drift0,03278см/1000GS, равновесие не принято.43raw samples,minJ0,80539,
+0инверсий; на последнем несошедшемся75° нет strict crossings внутри каждой
+из30 мышц. Кадры спереди/сзади просмотрены в `rig-process-full-bulk-review-01`;
+они показывают фактические частицы, без нового FEM. Верх плечевого пояса
+в крупном плане частично обрезан; следующие серии разделены на полный вид
+и отдельный локтевой крупный план. `FullBulkSOR` меняет только SOR и добавляет
+проверку бицепса при фиксированных75° до глубокого сгиба; проба запущена
+на всех12CPU под прежними8GiB/6GiB. При каждом checkpoint дополнительно
+проверяются18828 полностью поверхностных тетраэдров; полный raw J audit
+всё равно обязателен, остальные ячейки этой ранней проверкой не покрываются.
+
+Дополнительный source-аудит: качество1812/5291 frozen biceps particles/tets
+min0,3765,median0,7668; положительные rest volumes. Причины повторять
+тетраэдрализацию из-за вырожденных исходных ячеек не найдено.
+Установленный `SetFleshDefaultProperties` в этой сборке суммирует
+`Density*Volume/4` каждого тетраэдра четыре раза (по спискам incident vertices).
+В frozen бицепсе сумма Mass=1303788,8 при объёме325,9472см³ и Density1000,
+т.е.4×Density×Volume. Это внутренние величины визуального Flesh-контроля,
+не масса руки MuJoCo. Контактная и fascia stiffness умножаются на эти Mass;
+поэтому один численный параметр stiffness без материала/единиц недостаточен.
+Причинная роль этого масштаба в срыве пока не доказана; массы не исправлялись
+скрытой правкой и в MuJoCo не переносились.
+
+**Клавиатура проверена настоящими событиями окна:**
+`python3 scripts/view_emil_process.py --keyboard-test --cores 4 --fps 30`,
+output `rig-process-keyboard-01`.
+WM_KEYDOWN/UP отправлены только HWND процесса из guarded job на Codex desktop.
+A/W/Q меняют orbit/pitch/zoom, R возвращает245см/0°/5°; режим4 сохраняет камеру
+и остановленное simulation_time0,22с. +/- меняют запрос груза на0,5кг;
+Esc завершает игру. Настоящий HUD-кадр `keyboard-window.png` просмотрен.
+Пиковые job commit2,678GiB/VRAM1538MiB, минимум свободнойRAM17,74GiB.
+
+`rig-process-game-axes-01`: finite live viewer после добавления реальных
+геометрических маркеров осей, кадр `stage1-4-window.png` просмотрен.
+Оси вычислены из actual MuJoCo hinge и собственного Emil hinge; отражение
+angular axis проверено через finite-difference реального движения кисти.
+Жёсткое совмещение по elbow/shoulder/wrist plane оставляет10,302° между
+осями: при разных исходных моделях нельзя называть этот overlay точной
+анатомической регистрацией. Это видимое/измеримое ограничение, не изменение
+физического q или новая позная подгонка. Пик job2,723GiB/VRAM1525MiB/51°C.
+`pytest-native-authoring-05`:5passed,4deselected,0,74с (контактная маска,
+attachment regressions, actual physics debug/axis contract).
+
+Проверка кадров отклонила V1 костей: исходный `skm_emil_skeleton` полного
+ML Deformer Sample не содержит геометрии предплечья и плечевого пояса.
+Это подтверждено кадром самого исходника, без нашего выделения:
+`.cache/unreal/rig-source-bones-probe-01/`. Численные bone transforms были
+корректны, но не доказывали полноту отображаемой геометрии.
+
+15 оригинальных файлов Flesh-урока перенесены в отдельный sample-проект:
+104469629 байт, все SHA256 совпадают с исходным provenance. Готовые Flesh,
+кеши и ML старого стенда не переносились. V2 костей содержит 25 целых частей,
+11724 вершины / 23348 треугольников, все 87 костей; исключён двусторонний торс.
+Native reference/kinematics: `rig-process-right-bones-v2-02`, 15–160°,
+ошибка <0,009°. Локальные reference translations сохранены до 3,2e−8 см.
+Девять суставов tutorial/full sample совпадают в пределах 0,00012 см.
+
+Подготовка игрового стенда: `rig-process-prepare-04`. Запуск
+`python3 scripts/view_emil_process.py --test --cores 4 --fps 30 --output
+.cache/unreal/rig-process-game-03` завершился успешно: 640 физических пакетов,
+max angle error 0,01132°, 6 кадров без HUD и 6 кадров окна с HUD. Просмотрены
+реальные кадры сгиба/разгиба и MuJoCo overlay: предплечье и плечевой пояс есть,
+кость остаётся соединённой. Проверена фикстура WASD/QE/reset, а не доставка
+клавиш ОС. Режимы Fat/Skin честно помечены pending. Цвет путей использует
+явную карту muscle→tendon ID и реальные physical activations.
+
+Пиковые значения игрового теста: job commit 2,603 GiB, VRAM 1660 MiB,
+GPU 53°C, минимум свободной RAM 16,35 GiB. Ограничения 8/6 GiB сохранены.
+Снимки временно снижают FPS; этот тест не является замером производительности
+полного мышечного стенда.
+
+Исходные мышцы: `rig-process-muscle-source-01`, 30 целых поверхностей,
+17885 вершин / 35650 треугольников; без упрощения/пересчёта skin weights.
+Два изолированных треугольника source90/91 исключены из объёмного расчёта.
+`rig-process-muscle-volume-01`: native TetWild defaults, 18806 частиц,
+54325 тетраэдров, 30 отдельных Geometry. Frozen checkpoint сохранён;
+ради кадров повторная тетраэдрализация не нужна.
+
+Автоматический bone binding 0,8 см создал конфликтующие жёсткие области.
+Первая явная сборка отклонена hard-pin sweep: 35 полностью закреплённых
+ячеек пересекали две жёсткие группы локтя, в пяти passive Geometry.
+В V2 освобождены 102 автоматические mixed/transition pins; пяти активным
+мышцам явно заданы origin/insertion, брюшки свободны. Проверены все пары
+bone/weight, 5707 hard pins, полный hard-pin sweep 15–160° прошёл.
+`rig-process-muscle-attachments-03`. Это только совместимость заданных
+креплений, не приёмка FEM или анатомической разметки.
+
+`rig-process-muscle-active-01`: native fiber field и 5 независимых
+MuscleActivation (бицепс, brachialis, три головки трицепса); rest particles,
+тетры, массы, stiffness и hard mask не изменены добавлением активаций.
+`rig-process-muscle-scene-01`: собственная конечная native probe-сцена.
+Следующий gate — реальный расчёт и кадры, включая глубокий сгиб и независимое
+сокращение при фиксированном угле. Production dataset/ML пока запрещены.
+
+Проверка Python после добавления явной muscle→tendon карты:
+`python3 -m pytest -q --maxfail=1 --tb=short --basetemp
+D:/myo/.cache/pytest-rig-process-01`: **249 passed, 3 skipped**, 6 warnings,
+92,95 с. Первый запуск с системной temporary directory дал permission errors;
+повтор с workspace basetemp прошёл. Изменений уравнений физики нет.
+
+## Требования стендов и начало процесса со скелета — 2026-12-06
+
+Зафиксированы в [инструкции](unreal-muscle-rig-workflow.md): обязательная
+клавиатурная камера (A/D обход, W/S наклон, Q/E масштаб, R сброс), мышь
+дополнительно; режимы 1 мышцы/кости, 2 подкожный слой, 3 кожа, 4 прозрачная
+визуальная анатомия с наложением костей MuJoCo, его мышечных путей и активаций.
+Это требования, не заявление об их реализации в текущих viewer.
+
+Продолжена первая стадия процесса без Flesh, ML, графики и изменения физики:
+
+- `emil-process-source-audit-02`: native UE NullRHI прочитал source refs;
+  visible bones =87, body =91, driver =69. Body/bones используют SK_Emil;
+  driver — SK_Emil_Driver и суффикс `_drv`. Для body/bones девять общих
+  right-arm pivots совпали с max difference 0,000399938 см. Явное сопоставление
+  пяти основных driver-имён даёт max position difference 0,000049323 см.
+  В исходном UE registry нет Flesh/Dataflow asset; готовые отдельные мышечные
+  поверхности в этом реестре не найдены, есть muscle cinematic Geometry Cache.
+  ArtSource simulation rig не проверялся.
+- `emil-process-skeleton-check-03`: оригинальный костный меш и отдельная
+  последовательность `/Game/MyoArmRigProcess/Skeleton/A_RightElbow` прошли
+  native проверку 15/75/120/142,4/160°, exit0. Изменяется только локальный
+  поворот ulna_r; остальные локальные reference tracks сохраняются.
+- `emil-process-right-bones-01`: выбраны 21 целый source-компонент, чьи
+  положительные skin weights принадлежат поддереву clavicle_r; неоднозначных
+  компонентов 0. Производный SK_RightArmBones: 7897 вершин, 15710 треугольников,
+  все87 reference bones. Локальные reference позиции совпадают точно;
+  проверены родители, вращения и масштабы. Native сгибание выделенного меша
+  прошло; это не подтверждает анатомическую корректность поверхностей сустава.
+- Воспроизводимая команда
+  `python3 scripts/view_emil_full_sample.py --process-stage right-bones --cores 4 --fps 30 --output .cache/unreal/emil-process-right-bones-reuse-01`:
+  completed / exit0, SHA-256 исходника и производного asset совпали с checkpoint,
+  `reused_verified_derivative=True`, повторной нарезки/пересборки меша не было.
+  Все87 bones, 5 поз, max angle error 0,008524°, max fixed elbow displacement
+  0,000050980 см, погрешность длины предплечья на уровне double roundoff.
+  Peak job 2,283 GiB, min free RAM 16,90 GiB; после проверки процессов 0.
+
+Первая source-проба ожидала twist bones и на driver остановилась; аудит
+исправлен, чтобы явно фиксировать отсутствующие имена и проверять `_drv`
+соответствия. Первая попытка skeletal check использовала недоступный атрибут
+AnimSequence.skeleton; исправлено на editor property. Затем native проверки
+прошли. Старые viewer и anatomy assets не менялись. py_compile и diff --check
+выполнены для новых модулей/документов. Следующая приёмка — визуальные кости
+и совмещение MuJoCo; сквозной процесс до Flesh/ML ещё не принят.
+
+## Уточнение результата работы: воспроизводимый мышечный риг — 2026-12-06
+
+Владелец уточнил, что нужен процесс получения ригов мышечного тела, а не
+готовая ML-модель руки. Зафиксирована полная цепочка: исходные данные и
+авторинг креплений/волокон/контактов → тканевый решатель с активацией →
+проверенная деформация → синхронный кеш поз/активаций и геометрии → обучение
+собственного ML Deformer → работа от MuJoCo. Первый участок — правая рука;
+слои проверяются от скелета до кожи. Достаточна квазистатика. Проверка готовой
+skin-сети не подтверждает сквозной процесс; его приёмка остаётся открытой.
+Обновлены AGENTS.md, roadmap и инструкции по ригу/семплу. Изменена только
+документация, решатель и обучение в этом уточнении не запускались.
+
+## Исправление последовательности стенда — 2026-12-06
+
+Владелец уточнил порядок: **скелет → мышцы → подкожный жир → кожа**.
+Предыдущая попытка начала с доступной готовой skin ML-модели и тем самым
+обошла проверку нижележащих слоёв. Это ошибка выбора этапа, а не завершение
+мышечного стенда. Skin-only viewer и его реальные проверки ниже сохраняются
+как побочный эксперимент. Следующий этап — исходный скелет правой руки,
+суставные центры, ось сгибания и перенос физического угла MuJoCo; далее мышцы
+с креплениями и активацией, затем жир и кожа. Обновлены AGENTS.md и инструкции.
+В этом уточнении изменена только документация; UE и симуляции не запускались.
+
+## Полный Emil: отдельная правая рука, ML и MuJoCo — 2026-12-06
+
+Создан отдельный `view-emil-full-sample.cmd` / `/Game/MyoFullSample/ArmBench/`.
+Старый viewer не менялся. Исходные body mesh, skin weights, LBS graph и обученная
+модель сохранены; 6 основных source assets совпали SHA-256 с VaultCache.
+Right-arm mask меняет видимость в клоне материала, не топологию. Source root
+quaternion уже identity. Рабочий класс asset с именем `MLD_NMMl_flesh_upperBody`
+— **NearestNeighborModel**, а не NeuralMorphModel. 91 кость исходного body,
+15 входных костей модели, 0 кривых. Muscle layer полного sample — записанный
+Geometry Cache; интерактивные muscles/fat и независимая активация не реализованы.
+MuJoCo передаёт угол, реальные активации остаются в телеметрии; визуальных сил
+в физику нет. Стенд использует нашу 1-DOF последовательность с исходными
+reference transforms и поворотом ulna_r; это не весь исходный Control Rig.
+
+Проверки:
+
+- `python3 scripts/view_emil_full_sample.py --testing --cores 4 --fps 30 --output .cache/unreal/full-sample-game-02`:
+  физическая проба 30 с / 898 пакетов, 30,004–141,135°, max angle error
+  0,012014°, около 30 FPS, peak job 3,285 GiB. Тогда source ML-компонент ещё
+  не восстанавливался после загрузки карты: это проверка физического движения,
+  **не** доказательство ML. Исправлена проверка ожидаемого имени карты в guard.
+- `python3 scripts/view_emil_full_sample.py --testing --output .cache/unreal/full-sample-game-04`:
+  completed / exit0 / target_map_loaded=True, native NearestNeighborModelInstance
+  привязан к исходному body; 1395 пакетов за 30 с, 30,005–141,135°,
+  max error **0,012382°**. Команды 30→120→145→75°, груз 0→2→0 кг;
+  сохранены 5 игровых кадров. 12 CPU / normal / cap60, последнее окно
+  49,40 FPS / 20,24 мс, включая диагностические HighResShot; peak job 3,377 GiB,
+  min free RAM 15,17 GiB, VRAM 2303 MiB, max GPU40%, 53 °C.
+- `python3 scripts/view_emil_full_sample.py --pose-probe --cores 4 --fps 30 --output .cache/unreal/full-sample-pose-probe-01`:
+  completed / exit0; 16 настоящих GPU-кадров при 75 / 120 / 142,4 / 160°,
+  два ракурса, ML1/0. Это явно **renderer_pose_fixture_no_physics**, а не
+  искусственно зафиксированный физический сустав. Фактические углы:
+  74,993052 / 119,999875 / 142,391551 / 160,007676°.
+  При held pose и отключённом TAA пары отличаются на 14583–26628 пикселей
+  с max RGB delta>6, mean absolute RGB delta 0,427–0,799. Модель действительно
+  меняет изображение. Peak job 3,052 GiB.
+- Повтор `.cache/unreal/full-sample-pose-probe-02` после улучшения света
+  обратного ракурса: все 16 кадров / exit0, peak job 3,068 GiB, min free RAM
+  15,48 GiB, max VRAM2316 MiB / 53 °C. Просмотрены 142,4° спереди и 160°
+  с двух сторон. Видимого разрыва поверхности не обнаружено; острый залом
+  внутри локтя остаётся. Качество 160° не принято, область обучающего ROM
+  относительно нашей hinge-траектории ещё не установлена.
+
+- Финальная повторная сборка:
+  `python3 scripts/view_emil_full_sample.py --prepare --cores 4 --fps 30 --output .cache/unreal/full-sample-prepare-03`:
+  все 5 этапов / completed / exit0, штатное закрытие через quit_editor,
+  peak job 4,017 GiB. Две ранние prepare-пробы сохранили assets, но ожидали
+  закрытия: игровая команда quit не закрывала редактор; исправлено на
+  публичный SystemLibrary.quit_editor.
+- Финальный viewer после улучшения камеры/света:
+  `python3 scripts/view_emil_full_sample.py --testing --output .cache/unreal/full-sample-game-05`:
+  completed / exit0 / target_map_loaded=True / 1393 пакета, max angle error
+  0,012382°, peak job 3,387 GiB, min free RAM 15,14 GiB, VRAM2302 MiB / 51 °C.
+  Измерено 59,93 FPS в обычном двухсекундном окне и 49,38 FPS в последнем
+  окне с диагностическим кадром; GPU кратковременно до95%. Сохранены 5 кадров.
+  При завершении active_processes_after_stop=0, проверочные движки и MuJoCo
+  больше не работают. Повторный SHA-256 исходных 6 assets совпал с VaultCache.
+
+Важные исправления диагностики: OverrideAnimationData сам не заменил ранее
+инициализированный SingleNode asset — нужна явная set_animation_asset.
+Python AddComponentByClass не сохранил ML-компонент в карте: runtime теперь
+создаёт его при отсутствии и проверяет binding. Редакторский `ensure_model`
+делает то же самое. Слабые ML0/1 различия из `editor-06/verified-images`
+получены **без компонента** и не считаются доказательством ML; авторитетны
+только две завершённые игровые pose-probe выше. Automation screenshot
+асинхронный: нельзя менять позу до появления готового PNG. Игровая проба
+удерживает кадр до сохранения файла.
+
+Длительные editor-05/editor-06 остановлены guard при 7,20/7,33 GiB job commit.
+Full Main в editor-04 также не прошёл лимит job/commit; сообщение D3D12
+OutOfVideoMemory не доказывает нехватку VRAM (локальное использование было
+около 1,6 GiB). Лимиты не повышались. Рабочие игровые пробы укладываются
+в 3,1–3,4 GiB. Первые bootstrap-попытки game-01/game-03 выявили относительный
+output path, отсутствие UnrealEditorSubsystem в игре и недоступность editor
+property deformer_asset: используются абсолютные пути, явный world object
+и публичный get_deformer_asset. Launcher проверяет не только exit0 UE,
+но и итоговый report, чтобы ошибка Python не выглядела успешным запуском.
+
+Houdini/Adonis/Flesh simulation/новое ML training не запускались. Прошли
+py_compile новых модулей и diff --check. Физические законы не менялись;
+проверялись настоящий MuJoCo child, нативные позы, GPU-кадры и расход ресурсов.
+Подробности и управление: [emil-full-sample.md](emil-full-sample.md).
+
+## Полный Emil: получение и NullRHI audit — 2026-12-06
+
+Владелец поручил дождаться загрузки и самостоятельно попробовать стенд руки
+с MuJoCo, не запуская Houdini/Adonis. Launcher: скачивание OK 08:55 UTC,
+копирование проекта завершено 09:01 UTC; 382 исходных файла / 41 356 775 114
+байт, единственное принятое различие копии — добавленный ProjectID в ini.
+Первую UE-попытку остановили до инициализации: файл uproject появился раньше
+завершения копирования. Дальнейший запуск проверяет полноту входных файлов.
+
+`python3 .cache/unreal/full-sample-run.py data/epic/MLDeformerSample/MLDeformerSample.uproject --output .cache/unreal/full-sample-audit-02 --audit .cache/unreal/full-sample-audit.py`
+завершился с кодом 0, 360 Game assets, 66 с, peak job 1,81 GiB,
+min free RAM 16,27 GiB. Registry tags основного flesh NMM: trained=True,
+15 bones, **0 curves**, 129 morphs; независимую активацию они не обеспечивают.
+Нативные кеши не загружались, симуляция/обучение не запускались.
+
+Графическая сессия готовится отдельно. Ранний старт не прошёл из-за записи
+shader transfer в недоступную C:-папку; рабочая папка явно задана в workspace.
+Следующий bootstrap остановлен после обнаружения повторного ExecCmds;
+в launcher оставлена одна команда с Python-очередью. Эти попытки не являются
+свидетельством поломки геометрии семпла.
+
+## Исследование жалоб на полный Emil sample — 2026-12-06
+
+Пока владелец скачивает проект, проверены сообщения Epic Forums о сильных
+ML-искажениях в UE5.6/5.7, руководство Kosuke Iwasaki (root bone + retraining)
+и комментарий Matt Stoneham о необходимости обновить sample. Скриншот
+вторичной ошибки 5.7 скачан и прочитан; read-only исходники установленного
+5.8 связывают `Skeletal Mesh asset needs to be reimported` с отсутствием
+SourceGeometryParts в MeshDescription. Это не установленная причина исходных
+искажений. Подробные ссылки и границы доказательств —
+[emil-full-sample.md](emil-full-sample.md#сообщения-о-сломанном-семпле--поиск-2026-12-06).
+
+В публичном changelog обновление 17 июня 2026 без описания. Исправление для
+5.8 не подтверждено; запуска скачиваемого sample ещё не было. UE/assets
+не менялись; симуляции и обучение не запускались.
+
+## Получение полного ML Deformer Sample — 2026-12-06
+
+Владелец выбрал исходный полный Emil sample и его готовые модели внутри UE.
+Позднее уточнил: проверки Houdini и Adonis пока не планировать; при
+неприемлемом качестве сначала обсудить результат. Протокол —
+[emil-full-sample.md](emil-full-sample.md).
+
+- Read-only инвентаризация установленных Epic manifests: UE 5.8.4, полного
+  MLDeformerSample нет в просмотренных проектных каталогах/VaultCache.
+  Локальный `FabLibrary/listings_v1.db`, `mode=ro`: 0 library entries.
+- Публичные GET к Fab listing и `asset-formats/unreal-engine`: HTTP 200;
+  **MLDeformerSample_5.8**, Windows/Mac, ready. Ответы сохранены локально
+  в `.cache/unreal/emil-full-*.json`; данные аккаунта не читались.
+- По `shutil.disk_usage` при проверке свободно около 157 GiB на C: и
+  545 GiB на D:. Издательский размер пакета в публичном ответе не указан.
+- Процесс проверки находится на `CodexSandboxDesktop`; пользовательские
+  мышь/фокус не переключались. UE, симуляция и training не запускались.
+- Подтверждено опубликованное автором наличие Houdini-исходника симуляции
+  в ArtSource.zip начиная с семпла 5.3. Фактический состав версии 5.8
+  ещё не проверен: владелец получил запрос скачать проект через Launcher.
+
+Это подготовка проверки, не успешный запуск или приёмка геометрии семпла.
+
+## Итог нативных проверок V5 — 2026-12-06
+
+**Геометрия глубокого сгибания ещё не принята.** Исправлены крепления и
+перенос; оставшееся смятие включает реальные самопересечения native Fat.
+Production teacher и ML не запускались; прежний user viewer сохранён.
+
+- `PaintedBicepsDeep`: все 6 состояний reference/0 →75/0→142,4/0→160/0→160/1→160/0
+  сошлись, **4000/8000/14000/11000/73000/64000 GS**. Те же три окна
+  <0,005 см, Neo-Hookean/nu=0,49, SOR 1,6, native 5×200. Все **285 raw samples ×
+  74869 тетраэдров** без инверсий, min J **0,217597**.
+- Аудит всех размеченных концов: max error **0,000066 см**, исходные offset
+  сохранены. На одной позе 160° активация меняет native геометрию, объём
+  бицепса отклоняется от rest менее 0,42%. Возврат Fat после расслабления
+  отличается до 0,512 см — это ограничение текущей постановки.
+- `muscles-own-volume-v2` учитывает native sparse GPU indexing. Все 121/22988
+  исправленных rows принадлежат своей Geometry; source rest сохранён до
+  **0,00002144 см**. Native D3D11/SM5: мышцы 160°/activation1/yaw90 против
+  независимой CPU-поверхности — **0 пикселей** разницы силуэта, IoU 1,
+  max RGB difference 1; stock shader — 143 пикселя. Исправлен reference-component
+  lifecycle; пустой reference первого сравнения отклонён. Цветные кадры Fat,
+  Skin и мышц сняты до/во время/после активации.
+- Direct native Geometry Cache writer/ML sampler проверен для Fat 96887,
+  Muscles V2 17885 и Skin 11141 imported IDs: max ошибки **0,000429912 /
+  0,000430643 / 0,000423713 см**, precision 0,0005 см, 3 диагностических кадра.
+  Обработаны unused source vertex у мышц и неподвижные mask-zero shoulder
+  vertices кожи. Все source meshes, rest/tets и native recordings сохранены.
+  CPU LOD read выполняется в NullRHI; D3D11 converter assertion отклонён.
+- `python3 -m scripts.analyze_emil_surface_intersections` для Deep + его renderer:
+  native Fat crossings по шести позам **0/0/245/537/299/522**,
+  render crossings **0/0/935/2205/1396/2242**. Это локальные строгие пересечения
+  несоседних triangles около локтя; не все возможные типы контактов.
+  Они уже есть в физической границе, не только в shader output.
+- `PaintedContact` и `PaintedFatContact` отклонены на инициализации:
+  массовые excessive-dx skips >16000/>14000 до первого записанного состояния.
+  Второй вариант native-выделяет 7213 Fat collision initiators, все физические
+  массивы совпадают с baseline. Оба собственных editor-процесса остановлены;
+  незавершённые reports сохранены вместе с отдельными `trial-abort.json`.
+  Не являются проверенным способом исправления контактов.
+- Финальный компактный suite из восьми модулей (предыдущие 7 +
+  `test_emil_surface_intersections.py`): **13 passed, 0,32 с**,
+  `OPENBLAS_NUM_THREADS=1`, `--basetemp D:/myo/.cache/pytest-emil-v5-contact-final`.
+  Полный suite **241 passed, 3 skipped** ниже запускался до новых регрессий.
+
+Подробности: [emil-inversions.md](emil-inversions.md),
+[emil-surface-tears.md](emil-surface-tears.md). Следующая задача — contact
+constraints/initialization с проверкой исходной позы, затем повторный native
+deep-flexion gate. Положительные J и работающий кеш не заменяют этот этап.
+
+## Пересборка физических креплений Emil — 2026-12-05, в работе
+
+Новая диагностическая ветка `TutorialAlignedV3/AttachmentsV5/VectorFrontier`
+сохраняет геометрию, материал и 16769 исходных связей `passive-bound`.
+238 hard corners на границах разных костей заменены co-located native
+zero-rest bone targets с сохранённой костью и локальным смещением.
+5988 остальных hard pins сохранены. Подробнее —
+[emil-inversions.md](emil-inversions.md).
+
+- Native перенос authored skin weights Emil был проверен до FEM и отклонён:
+  43 полностью закреплённые инверсии на 160°, min J −0,8600.
+- `hard_pin_sweep` новой коллекции: 9337 полностью жёстких ячеек,
+  каждый целый угол 15–160°, **0 инверсий**, min J 0,999633.
+  Свободные ячейки этим тестом не проверяются.
+- Native Flesh 75 / 142,4 / 160° завершён в одной NullRHI-сессии на
+  CodexSandboxDesktop под прежним guard: **496,67 с**, **5000 / 8000 / 5000 GS**.
+  Инверсии всего / Fat: **3/0, 91/1, 110/9**, полностью жёстких **0/0/0**.
+  На 160° min J Fat **−0,239335**, медианная ошибка finite targets локтевой
+  границы **0,2539 см**, p95 **0,5972 см**, max всех targets **1,1683 см**.
+  Геометрия отклонена; диагностический кеш сохранён без подмены viewer.
+- `emil_tutorial_attachment_rebuild.py`: actions `record`, `finalize`,
+  `scripts.analyze_emil_inversions`: `attachments-v5/vector-frontier`.
+  Экспорт rest/tets побитово совпал с native `.uasset`.
+- `emil_tutorial_inversion_trace.py` с case `attachments-v5/vector-frontier`:
+  **236 raw samples**, все ячейки во всех кадрах; максимум одновременно
+  **117 / 13 Fat**, всего 299 разных вывернутых ячеек по траектории.
+- Выполнен отдельный native-контроль `Bulk049`: меняется только поле Poisson ratio
+  реальных тканей 0,3 → 0,49. Все остальные проверенные физические массивы,
+  включая stiffness исходных и новых связей, сохранены. Этот параметр также
+  уменьшает shear modulus при неизменном Young stiffness. Численная проба,
+  не калибровка и не принятый вариант. **656,76 с**, по **9000 GS** на позу;
+  инверсии всего / Fat: **6/0, 11/0, 13/0**, min J Fat на 160° **0,360020**.
+  Во всех **326** raw samples инверсий Fat **0**, min J **0,063986**.
+- Проверена `SourceGuided`: 841 co-located vector target по смешанным весам
+  Emil, 5385 retained hard pins; материал как в Bulk049, anchor K от исходного
+  nu=0,3. Все координаты и тетраэдры сохранены, парные bone/weight проверены.
+  Native-проба завершена за **682,01 с**: **6/0, 5/0, 6/0** инверсий.
+- `SourceGuidedRest`: тот же asset, но reference-first 63,993862° → 75 →
+  142,4 → 160°. **759,99 с**, **0/0, 0/0, 0/0, 1/0**. Во всех 375 raw samples
+  Fat положителен; мышечных инверсий одновременно до 4. Резкий старт имел
+  отдельный эффект: шесть инверсий на 75° исчезли при тех же физических массивах.
+- `SourceGuidedNeo`: только native `UseGSNeohookean=True`, тот же nu=0,49.
+  **357,48 с**, **0/0, 0/0, 1/0, 0/0**. На 142,4° min J −0,008116; положительная
+  конечная поза 160° не считается принятием траектории. Во всех 375 raw samples
+  максимум 4 мышечные инверсии, Fat 0, min J Fat 0,268823.
+- `SourceGuidedNeo03`: возврат nu к 0,3 при тех же 841 целях; **275,57 с**,
+  **0/0, 0/0, 59/5, 77/9**. Подтверждена существенная роль bulk compliance.
+  Следующая проба `SourceGuidedFree` освобождает 841 точку смешанного skinning,
+  сохраняет 5385 чисто жёстких pins и исходные физические массивы. У неё нет
+  добавленных guide springs/маркеров; это проверка нашего граничного условия.
+- `SourceGuidedFree` завершена за **289,03 с**, **0/0, 0/0, 20/6, 24/7**.
+  Во всех **305** raw samples максимум всего 27 и Fat 26 (разные кадры),
+  min J Fat −0,300247. Удаление skinning goals помогает мышцам, но не
+  исправляет объём целиком. Новый отдельный `SourceGuidedFree049` меняет
+  только nu до 0,49 при этой карте. Проба завершена за **503,53 с**,
+  **4000 / 10000 / 22000 / 11000 GS**. Все четыре конечные позы без инверсий.
+  Проверены все 74869 ячеек во всех **535 raw samples**: **0 инверсий**,
+  min J всего **0,256730**, Fat **0,449062**. Приёмка мест крепления и
+  GPU-поверхности ещё нужна: Geometry16/21 потеряли все 5/4 прямых pins,
+  сохранив fascia связи. Production cache и ML не запускались.
+- Renderer-only rigid test: 576064 Fat vertices, правильные Fat-only bindings.
+  Базис только от нормали при повороте 0,7 rad вокруг Z даёт max error
+  **0,49928 см**; полный базис грани — **0,00002015 см**. Rest error
+  **0,00002013 см**. Нового FEM и изменения частиц нет.
+- CPU-кандидат engine patch проверен `git apply --check` из корня установленного
+  UE5.8, exit 0. Не применён и не собран. Частный GPU DG с полной формулой
+  прошёл все четыре SM5 kernels в `20261205T213056372099Z-editor` и независимый
+  контроль Fat на 160°: **0 пикселей** разницы силуэта, max RGB difference **1**
+  при white unlit / AA off. Штатный перенос на тех же частицах: **1503 пикселя**.
+  Body boundary error **0,0000078642 см**, bone position error **0**, actual angle
+  **160,0000498°**. Сняты три стороны Fat, Skin и мышцы с костями. Исправлен
+  live pose seek диагностического replay; ранние кадры с reference bones
+  отклонены и заменены. Нативный FEM от этого не менялся.
+- `python3 -m pytest -q --basetemp D:/myo/.cache/pytest-emil-attachments-v5-20261205`
+  (`python3` — alias `.venv/Scripts/python.exe`, `OPENBLAS_NUM_THREADS=1`):
+  **241 passed, 3 skipped, 6 прежних warnings, 150,82 с**.
+  Добавлена проверка выбора пограничных hard pins без удаления однокостных
+  креплений и без захвата полностью свободной ячейки.
+- После новых регрессий: `test_emil_surface_embedding.py`,
+  `test_emil_attachment_plan.py`, `test_emil_inversions.py`,
+  `test_emil_native_cache.py`, `test_emil_surface_bindings.py`:
+  **9 passed, 0,53 с** (`--basetemp D:/myo/.cache/pytest-emil-attachments-v5-resume`).
+  Без явного basetemp два tmp_path setup завершились отказом доступа к системному
+  Temp; повтор в workspace прошёл. После расширения базиса две проверки embedding повторены:
+  **2 passed, 0,25 с**. Полный suite выше запускался до добавления этих проверок.
+
+Дополнительная проверка `PaintedAttachments049` явно закрепляет размеченные
+173 Origin и 125 Insertion бицепса, возвращает 9 humerus pins двух малых мышц
+и освобождает брюшко бицепса. Исходные tissue points, тетраэдры, материал и
+16769 fascia springs сохранены; новых пружин/маркеров нет.
+
+- Native passive Flesh: **604,18 с**, reference → 75 → 142,4 → 160°,
+  **4000 / 12000 / 29000 / 15000 GS**, прежний критерий <0,005 см × 3 окна.
+  Все **665 raw samples × 74869 тетраэдров**: **0 инверсий**;
+  min J всего **0,249836**, Fat **0,462982**. Максимальная ошибка следования
+  концов заданным bone transforms **0,000066 см**. Расстояние между центрами
+  концов 35,19 → 28,54 см, не измерение длины мышечного волокна.
+- Native GPU replay пассивной карты: 140244 граничных угла, max particle error
+  **0,00001538 см**, bone position error **0**, actual angle **160,0000498°**.
+  Сохранены Fat с двух сторон, Skin и мышцы с костями; большая старая складка
+  устранена, локальная складка у локтя остаётся для проверки активации.
+- `PaintedBicepsActive`: physical arrays те же, native fiber field (500),
+  activation v2 / ratio 0,5, одна Geometry24, curve override включён.
+  Native USD подтверждает **1764** активные точки бицепса / **24155** неактивных.
+  Reference и 75°/0 сошлись; 75°/1 **не сошлось за 50000 GS**:
+  Fat drift **0,012396 см / 1000 GS** вместо <0,005 см. Проба отклонена,
+  raw USD и отчёт сохранены без финализации teacher. Контроль
+  `PaintedBicepsSOR19` меняет только OmegaSOR 1,6 → 1,9. Первая попытка
+  остановлена guard `job_commit_reserve` до первого кадра; повтор — в свежем
+  NullRHI, без повышения лимитов. Он отклонён: уже в reference / activation0
+  drift **0,848117 см / 1000 GS** на 9000 GS.
+- `PaintedBicepsBatch`: SOR1,6, native 5×200, бюджет150000 с прежними тремя
+  окнами по 1000 GS / <0,005 см. Reference / 75°/0 / 75°/1 сошлись за
+  **4000 / 8000 / 78000 GS**, последняя drift **0,004498 см**. Проба прервана
+  аварией отдельного Geometry Cache import/decode в том же редакторе.
+  Исходный report не переименован в успешный. Независимый `audit-aborted-batch.py`
+  проверил **170 сохранённых raw samples**: все 74869 тетраэдров без инверсий,
+  min J всего **0,556271**, Fat **0,910674**. Три принятых состояния сопоставлены
+  с boundary; 75°/0 и 75°/1 совпали точно, reference — до 0,000610 см.
+  Финализации teacher нет. Последующий `PaintedBicepsDeep` завершён в отдельном
+  NullRHI; результат приведён в начале документа. Во время FEM импортёрные/
+  экспортёрные пробы в процессе не выполнять.
+- Аудит поверхности мышц: **121 / 22988** render vertices привязаны к соседней
+  Geometry, из них **6 / 2730** у бицепса. Их private GPU-binding исправлен
+  по собственной объёмной компоненте; source mesh и физика не изменены.
+  Rest max error **0,00002144 см**. Все четыре SM5 kernels новой
+  `DG_MuscleSurfaceV5` скомпилированы. Первый shader отклонён на сравнении;
+  итоговый V2 и его независимый контроль приведены выше.
+- Регрессия `test_emil_muscle_bindings.py`: **1 passed, 0,30 с**. Внешняя
+  вершина собственной мышцы не должна следовать соседнему объёму при
+  перекрывающихся rest volumes. Она сохраняет точную исходную позицию.
+- Исправленные surface positions записаны через public
+  `FGeometryCacheConstantTopologyWriter` и прочитаны штатным ML ground-truth
+  sampler, без ML editor/обучения. Три кадра, все **96887** исходных точек,
+  **576329** render vertices; imported IDs сохранены, пропусков **0**,
+  max mapped error **0,000021325 см**, native precision 0,00002 см.
+  Прототип проверен в отдельной сессии `20261205T225829595518Z-editor`.
+  Новый общий wrapper и все роли проверены после FEM; результат выше. Причины
+  отказа штатного USD import пути — в [emil-surface-tears.md](emil-surface-tears.md).
+- Последний компактный suite с `test_emil_cache_correspondence.py` и шестью
+  предыдущими модулями: **11 passed, 0,51 с**,
+  `--basetemp D:/myo/.cache/pytest-emil-v5-correspondence`.
+
+Прежний интерактивный viewer не менялся. Пассивные объёмы и активация новой
+карты прошли тест J; качество поверхности пока не принято.
+Production cache и ML не начинались.
+
+## Дебаг физических инверсий Emil — 2026-12-05
+
+Подробный разбор, ID ячеек и воспроизведение — в
+[emil-inversions.md](emil-inversions.md). Повторно использованы существующие
+native USD; дополнительно выполнены три отдельные NullRHI-пробы под прежним
+guard на CodexSandboxDesktop. MuJoCo, production cache и ML не запускались.
+
+Проверены реальные атрибуты `.uasset`: до их использования все rest points
+и тетраэдры побитово сопоставлены с экспортом native USD. Это чтение файла,
+не памяти процесса. Аудитор не решает FEM.
+
+- 69 полностью закреплённых ячеек пересекают границу движения плеча и
+  предплечья. Чистый перенос hard targets даёт 8 / 32 / 34 инверсии на
+  75 / 130 / 160°, в точности как native Flesh. Ошибка положения закреплённых
+  точек не более 0,0001074 см. Несовместимость граничных условий подтверждена.
+- В существующем контроле исходными 87 tracks также найдены полностью
+  закреплённые инверсии: 2 в стабильном t=0 и 59 в несошедшемся t=2,6.
+  Последний кадр остаётся диагностикой, а не обучающей меткой.
+- Временная замена 64 pins на finite bone targets создала дистанционные
+  пружины с rest radius 0,089–0,771 см. На 160° медианная ошибка длины
+  0,0105 см, но положения 0,5555 см и направления 86,1°. Все 64 BoneIndices
+  сохранились. Это выявленная ошибка нашей интерпретации режима привязки.
+- Десять Fat-ячеек изначально имеют положительный объём и mean-ratio quality
+  0,498–0,882, все их вершины свободные. Их мышечные spring sources не
+  инвертированы. У вершин восьми из десяти наблюдается переход через плоскость
+  связанного треугольника. В raw USD три ячейки впервые меняют знак J уже
+  после остановки костей. В выбранной corotated/GS-модели нет жёсткого
+  барьера J>0; сходимость по перемещению не проверяет допустимость объёма.
+
+| Контроль | 75°: всего / Fat | 142,4°: всего / Fat | 160°: всего / Fat |
+| --- | ---: | ---: | ---: |
+| Прежние конечные 64 крепления | 2 / 0 | 105 / 1 | 126 / 10 |
+| NoDynamicSprings | 2 / 0 | 105 / 1 | 126 / 10 |
+| FatSliding | 2 / 0 | 115 / 13 | 121 / 7 |
+| NoSOR | 2 / 0 | 105 / 1 | 126 / 10 |
+
+NoDynamicSprings занял 468,53 с; все массивы native points/tets/faces
+побитово совпали с baseline. Отдельные контакты и до опыта были выключены;
+общий флаг dynamic springs не означал их включение. FatSliding — 687,29 с,
+изменены и проверены только 4880 IsAnisotropic flags, результат отвергнут.
+NoSOR — 701,63 с, 8000/13000/11000 GS до стабильности. Итоговые десять
+Fat-ячеек те же; min J на 160° −0,2481 против −0,2479. Риг по-прежнему
+не принят. Следующая правка касается физических креплений и положительности
+объёма, а не визуальных surface bindings.
+
+Новые инструменты: `scripts/analyze_emil_inversions.py`,
+`emil_tutorial_inversion_probe.py`, `emil_tutorial_inversion_trace.py`.
+
+```powershell
+python3 -m pytest -q tests/test_emil_inversions.py tests/test_emil_surface_bindings.py tests/test_emil_native_cache.py --basetemp D:/myo/.cache/pytest-emil-inversions-complete-20261205
+```
+
+**4 passed, 0,39 с**; AST четырёх файлов проверен. Тесты защищают конкретные
+ошибки: точное движение костей не гарантирует допустимый объём, а расстояние
+до треугольника не удерживает его сторону. Native-пробы выше являются
+отдельной проверкой настоящего решателя.
+
+## Причины «разрывов» Fat и контроль рендера — 2026-12-05
+
+Разбор и повторяемые команды: [emil-surface-tears.md](emil-surface-tears.md).
+Использованы уже записанные частицы `attachments-bound`; новых FEM-проб,
+production cache и обучения нет.
+
+Подтверждены две разные ошибки рендера:
+
+1. В штатном DG не подключён `BlendMask`, его default равен нулю. Поэтому
+   пересчитанные нормали не применяются к уже деформированной поверхности.
+   Принудительный вес 1 в отдельной копии DG убрал большую чёрную область у
+   локтя при неизменных позициях. Отключение теней не помогло; unlit-контроль
+   показывает наличие поверхности в этой области.
+2. Optional GUID-фильтр при создании surface bindings не работал: строковый
+   `Geometry.Guid` отсутствует. **133 858 из 576 064 вершин Fat (23,24%)**
+   ссылались на тетраэдры мышц. Явный TransformSelection в отдельной
+   `FatBindingsV4` сократил их число до **0**. Обе сборки реконструируют rest pose
+   с max ошибкой 0,00002013 см; совпадение исходной позы не проверяет верную ткань.
+
+Проверен весь render LOD0: 193 774 треугольника, 96 887 уникальных позиций,
+после сварки совпадающих координат 0 открытых и 0 неманифолдных рёбер.
+У совпадающих вершин полностью совпадают Parents/Weights/Offsets.
+Разошедшиеся импортированные швы как причина проверенного дефекта исключены.
+
+Прямой cached GPU-контроль `FatBindingsV4` при 160°: **140 244 corners**, max
+отличие от сохранённой native границы **0,0004344 см**. Число частиц, тетраэдров
+и физических PositionTargets не изменилось. Все четыре SM5 kernels
+`DG_FatGeometricNormals` успешно скомпилированы, проверены три ракурса.
+Большая чёрная «дыра» исчезла; физическая складка и мелкие дефекты остаются.
+
+Механическое качество ещё не принято: в тех же данных **10 инверсий Fat**
+при 160°, min J −0,2479. Новые правильные bindings связывают с этими ячейками
+145 render vertices / 106 render triangles. Отдельно у расчётной границы
+обнаружены 6 неманифолдных рёбер уже в rest. Исходники переноса offset также
+остаются отдельной проблемой, а не доказанной причиной большой чёрной области.
+
+Исправления — `emil_tutorial_fat_binding_probe.py` и новый explicit selection
+в `emil_tutorial_aligned.py`. Анализ без UE —
+`scripts/analyze_emil_surface_bindings.py`. Регрессии:
+
+```powershell
+python3 -m pytest -q tests/test_emil_surface_bindings.py tests/test_emil_native_cache.py --basetemp D:/myo/.cache/pytest-emil-surface-tears-20261205
+```
+
+**2 passed, 0,41 с**. Это проверки считывания/атрибуции данных; визуальный
+вывод основан на отдельных native GPU-контролях выше.
+
+## Новая итерация Emil по уроку Epic — 2026-12-05
+
+Владелец возобновил работу. Подготовлена отдельная `TutorialAlignedV3`;
+старые InteractiveV1/viewer, исходная анатомия и обученные модели не заменяются.
+Скрипт: `integrations/unreal/scripts/emil_tutorial_aligned.py`.
+
+Восстановлены замороженные учебные объёмы: мышцы **18 706 частиц / 53 899
+тетраэдров / 30 Geometry-групп**, Fat **7 213 / 20 970**. Итоговый native
+аудит пассивной сборки: **25 919 частиц / 74 869 тетраэдров / 31 группа /
+16 769 PositionTargets / 6 226 кинематически закреплённых частиц**.
+Нет повторного упрощения до 240/100 треугольников, объединения 25 мышц
+в одну группу и ускоренных overrides TetWild. Сохранены исходные
+кинематические крепления radius 0,8 и межмышечные связи stiffness 10/radius 1.
+Fat–мышцы: только вершины Fat, stiffness 10/radius 0,5. Решатель возвращён
+к **5 подшагам × 20 итерациям**, GS/quasistatic/gravity off.
+
+По ранее проверенному экспорту 181 native RAW-поз исходной
+`ANIM_Emil_liftWeights` измерен геометрический угол humerus–ulna–hand:
+**12,665–130,142°**. Это диапазон исходного клипа, а не физический предел.
+Поэтому 135–160° проверяются отдельно как расширение учебной постановки;
+фиксированный шарнир стенда пока сохранён и не объявляется исходной анимацией.
+
+Команды через одну guarded editor-сессию на `CodexSandboxDesktop`:
+
+```powershell
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_aligned.py --args-file .cache/unreal/aligned-passive-prepare.json --timeout 600
+.venv/Scripts/python.exe scripts/unreal_session.py --script integrations/unreal/scripts/emil_tutorial_aligned.py --args-file .cache/unreal/aligned-passive-record.json --timeout 300
+```
+
+В JSON передаются `action=prepare/record`, `mode=passive`. Подготовка прошла
+за 122,969 с, protected hashes совпали. Начата небольшая диагностическая
+запись самого Flesh: 75/130/135/142,4/160°, активации нулевые, переходы
+не более 2° за кадр. Это проба геометрии, не массовый обучающий кеш.
+Сходимость не является допуском качества: затем проверяются signed volumes
+относительно **реальных rest points** в USD, закрепления и несколько ракурсов.
+Массовый кеш/ML до принятия геометрии запрещены.
+
+Исправлен технический адаптер выбора native-снимков: учебные 5×20 требуют
+10 кадров на 1000 GS-проходов, прежние 5×100 — двух. История сходимости
+теперь использует фактическую частоту проверок; по умолчанию прежний
+5×100 по-прежнему проверяется строго, 5×20 задаётся явно новым стендом.
+Manifest берёт фактические render mesh из актора, а не пути InteractiveV1.
+
+Первая проба `passive` **отклонена** после независимой проверки движения:
+кости меняли угол, а частицы оставались почти в rest pose. Поэтому отсутствие
+инверсий в её первоначальном отчёте не подтверждает качество глубокого сгиба.
+Причина в новом адаптере: frozen `TransformSource` требует имя меша
+`SK_RightBones`, а дубликат назывался `SK_RightDriver`. Код UE
+`UDeformableTetrahedralComponent::NewDeformableData` сопоставляет skeleton name,
+GUID **и mesh name**; одного `FleshAsset.SkeletalMesh` недостаточно.
+Результат сохранён с `native_drive_valid=False`, `accepted=False`, quality gate
+закрыт. Выбран новый отдельный каталог `passive-bound`, а не перезапись пробы.
+
+Исправление сохраняет исходное имя `SK_RightBones` на приватном carrier при
+прежнем скелете и метаданных кривых. Добавлена проверка фактического native
+`IsSkeletalMeshAnimationCompatible` до PIE и при инициализации записи.
+Метод не отражён в Python: вызывается его публичный C++ export через уже
+проверенный мост только для UE5.8.4 CL58902052. Дополнительно аудит USD
+проверяет реальное смещение частиц между углами и отвергает неподвижные ткани.
+Корректный carrier прошёл native-проверку, carrier с именем `SK_RightDriver`
+дал False. Для C++ override вторичного интерфейса нужен настоящий
+interface pointer из `UObjectBaseUtility::GetInterfaceAddress`; вызов с
+адресом начала UObject давал некорректные False даже на совместимых входах.
+В окончательном адаптере нет ручных смещений памяти.
+Повторная проба `passive-bound` завершена после положительного и отрицательного
+контроля. На 75° измеряется реальная сходимость деформированных тканей
+(дрейф после 2000/3000/4000 GS: 0,05548/0,002896/0,002054 см).
+Окончательные результаты глубоких углов приведены ниже; качество не принято.
+
+Проверка Python, одновременно с первой нативной пробой:
+
+```powershell
+$env:OPENBLAS_NUM_THREADS='1'; $env:OMP_NUM_THREADS='1'; $env:MKL_NUM_THREADS='1'
+Set-Alias -Name python3 -Value (Resolve-Path '.venv/Scripts/python.exe').Path
+python3 -m pytest -q --basetemp D:/myo/.cache/pytest-emil-aligned-20261205
+```
+
+**236 passed, 3 skipped, 6 прежних warnings, 293,43 с**. Это проверка
+регрессий Python; она не подтверждает подключение или качество Flesh.
+
+После добавления регрессии `tests/test_emil_native_cache.py` полный запуск
+с `--basetemp D:/myo/.cache/pytest-emil-aligned-bound-20261205` прошёл:
+**237 passed, 3 skipped, 6 прежних warnings, 172,15 с**. Новый тест отвергает
+5×20-снимки без native-подтверждения драйвера и сохраняет чтение прежних
+проверенных 5×100-отчётов. Запуск одиночного теста без явного `--basetemp`
+сначала упёрся в недоступный sandbox-каталог системного Temp; полный запуск
+выше использовал разрешённый каталог проекта.
+
+В `passive-bound` первое равновесие 75° достигнуто за 5000 GS-проходов,
+130° — за 7000. Независимое сравнение 140 244 native face corners на 75°
+с неподвижной исходной границей: max displacement **4,78491 см**, RMS
+**1,39938 см**, 71 879 corners изменились более чем на 0,01 см.
+Само движение подтверждено. Завершённый аудит **не подтвердил приемлемую геометрию**.
+
+### Результаты прямого Flesh после возврата учебных параметров
+
+`passive-bound/dataset/report.json`: пять состояний сошлись, **707,13 с**,
+5×20, GS/quasistatic, нулевая активация. USD выбран по совпадению с реальными
+140 244 face corners и трём проверкам дрейфа, а не только по номеру кадра.
+Плечо и центр локтя неподвижны, ошибка якорей не более 0,000055 см.
+Все исходные signed rest volumes положительны. Инверсии возникают после деформации:
+
+| Угол | Инверсии всего | Из них Fat | Полностью закреплённые |
+| --- | ---: | ---: | ---: |
+| 75° | 12 | 0 | 8 |
+| 130° | 139 | 6 | 32 |
+| 135° | 140 | 5 | 34 |
+| 142,4° | 138 | 2 | 32 |
+| 160° | 158 | 10 | 34 |
+
+Объединение по пяти позам — 207 тетраэдров, 38 из них полностью закреплены.
+Итерации решателя не могут развернуть ячейку, все четыре вершины которой
+заданы кинематикой. Это объясняет часть дефектов, но не все свободные инверсии.
+На подробном Fat по-прежнему видны защемление и рваный край у локтя.
+Сохранённые Geometry Cache Muscles/Fat содержат шесть диагностических кадров;
+они **не приняты** для ML и не заменяют viewer. Первый editor после длительной
+работы остановлен guard по `job_commit_reserve`, peak 7,390 ГиБ. Обе GC и manifest
+успели сохраниться; их размеры и SHA256 проверены после остановки. FEM не повторяли.
+
+Локальные артефакты этой итерации находятся в
+`data/epic/emil/tutorial-right/tutorial-aligned-v3/` (ignored). Для `passive-bound`:
+`tet-volume-audit.json`, `cache.json`, `images/native-160-*.png`,
+`images/boundary-two-sided-160-180.png`, `images/source-160-*.png`.
+Расчётная граница отображается из неизменённых native positions. Материал
+диагностической границы двухсторонний: первоначальный односторонний показ
+скрывал часть граней и не годился для оценки «дыр».
+
+### Контроль исходной анимацией
+
+`emil_tutorial_source_control.py` воспроизводит все **87 локальных bone tracks**
+оригинального `ANIM_Emil_liftWeights` в t=0 и t=2,6 с, с нулевой активацией.
+Native RAW/COMPRESSED preflight: max translation error 0,000091707 см,
+quaternion 0,0000026972, scale 0,0000011921. Это отдельный контроль с движением
+плеча и кисти; он не подменяет фиксированный физический стенд.
+
+На 65,058° состояние сошлось за 17 000 GS; на 130,142° исчерпан бюджет
+30 000 GS, последний дрейф **0,3970 см / 1000 GS** при допуске 0,005 см.
+Вся проба заняла **1016,95 с**, `ok=False`. Последняя несошедшаяся граница
+сохранена только для диагностики и сопоставлена с raw USD с нулевой ошибкой:
+268 инверсий, из них 8 Fat. В первом принятом состоянии — 2/0.
+`source-bound/failed-geometry-diagnostic.json` помечен как diagnostic only;
+несошедшаяся поза не объявлена равновесием или обучающей меткой.
+
+Скалярный угол недостаточен для совпадения поз: около 130° наш шарнир
+отличается от исходного клипа на **21,218° по локальной ориентации ulna**
+и примерно **99,056° по кисти**. Однако сбой сохраняется и при исходных tracks.
+Это ещё не проверка полного неизменённого примера Epic: остаются выделение
+правой руки, закрытие поверхностей, заново созданные привязки и UE5.8.4;
+кроме того, здесь удерживаются пассивные позы до строгой сходимости вместо
+непрерывного проигрывания учебного клипа.
+
+### Отдельная проба локальных креплений
+
+`emil_tutorial_attachment_probe.py`: только **64 вершины** семи мышечных объёмов,
+участвующих в 38 полностью закреплённых инверсиях, переведены с жёсткого
+закрепления на native bone PositionTargets stiffness 10 000/radius 0,8.
+Остальные **6162 исходных hard pins** сохранены. Геометрия, тетраэдры, Fat
+и их материалы не изменены. Это **новая диагностическая адаптация**, а не
+обязательный параметр урока. Она не принимается автоматически в рабочий риг.
+
+Появилось 64 служебных target particles: 25 983 частицы / 74 869 тетраэдров /
+31 Geometry / 16 833 PositionTargets. Native mask audit подтвердил все 64 замены.
+Первая подготовка обнаружила 62/64 и была остановлена до FEM: кавычки вокруг
+FString `VertexIndicies` делали первый и последний ID недействительными.
+Исправлена передача списка без кавычек; радиус оставлен 0,8. Селекция защищена
+fingerprint исходного Flesh; случайная или устаревшая маска не должна применяться.
+
+| Угол | Инверсии всего | Из них Fat | Полностью закреплённые |
+| --- | ---: | ---: | ---: |
+| 75° | 2 | 0 | 0 |
+| 142,4° | 105 | 1 | 0 |
+| 160° | 126 | 10 | 0 |
+
+Три состояния сошлись за 5000/8000/5000 GS; последнее достигнуто через
+441,42 с. Затем callback записи снят и solver заморожен для GPU-проверки;
+полный `finished_wall_s=641,71` включает ожидание кадров, а не только FEM.
+Ослабление действительно убрало полностью закреплённые инверсии, **но не
+устранило дефект Fat**. Для 63 видимых из 64 заменённых вершин отличие от
+положения прежнего hard pin на 160°: median 0,553 см, max 1,356 см.
+Это сравнение двух расчётов, не анатомическая оценка расстояния до сухожилия.
+Изменение не принимается как готовое исправление креплений.
+
+До завершения записи сняты прямые GPU-кадры stock `DG_FleshDeformer`
+на 160° спереди/сзади/сбоку. На боковом кадре сохраняется большой разрыв,
+тогда как неизменённая расчётная граница почти замкнута, хотя имеет вмятину
+и локальные дефекты. Сравнение:
+`attachments-bound/images/gpu-fat-160-90-review.png` и
+`attachments-bound/images/boundary-160-90.png`. Свет направлен от камеры;
+первая задняя съёмка без перестановки света была тёмной и для вывода не использована.
+
+### Перенос поверхности остаётся отдельной неисправностью
+
+Известный CPU-кандидат `ue-5.8-flesh-surface-offset.patch` **не применён**:
+`GetEmbeddedPosition` вычисляет RotatedOffset, но использует `Pos -= Offset`.
+Дополнительно в исходниках установленного GPU-пути найдено:
+генератор записывает `Offset = EmbeddedPos - Pos`, а `DIFleshDeformer.ush`
+прибавляет повернутый Offset. При rest pose эти знаки алгебраически не
+восстанавливают исходную точку. Native snapshot Fat содержит **576 064 bindings**;
+в проверенной выборке offsets ненулевые, до примерно 0,83 см.
+
+Пробный контроль: процессное сопоставление shader directory на ignored-копию,
+минус rotated offset и условие `any`, копия DG в `GpuOffsetControl`, native
+компиляция Optimus/SM5 прошла. Исходные shader/DG на диске не изменены.
+На сохранённых частицах, без FEM, удалось сопоставить 140 244 corners с
+принятым native состоянием с max отличием **0,0004344 см**.
+**Кадр не улучшился.** Поэтому эффективность этой подмены/патча не доказана;
+`gpu-offset-control/gpu-corrected-160-90.png` — название эксперимента,
+а не подтверждение исправления. Не подключать его к viewer или обучению.
+Следующая проверка должна подтвердить фактически исполняемый shader и
+восстановление исходной поверхности при единичной деформации, затем повторить
+сравнение на тех же частицах. Большая детализация сама по себе этого не решает.
+
+В конце служебный editor остановлен guard по **общему `commit_reserve`**,
+следующий запуск также отклонён preflight. Проверка ресурсов: NBA2K26
+10,87 ГиБ private, commit headroom 6 190 219 264 байт (ниже резерва 6 ГиБ).
+Игру не закрывали, лимиты не повышали. Все native расчёты и их USD к этому
+моменту сохранены; массовый кеш/ML не запускались.
+
+Повторный запуск регрессии после завершения изменений:
+`python3 -m pytest -q tests/test_emil_native_cache.py --basetemp D:/myo/.cache/pytest-native-cache-final-20261205`
+— **1 passed, 0,07 с**. AST проверен для восьми затронутых UE-скриптов.
+Для следующей записи добавлен `quality_review_hold` после всех сошедшихся поз:
+это позволяет снять GPU-кадры без повторного FEM и без reentrant callback.
+`action=finish_review` завершает запись перед `finalize`. В текущей пробе тот же
+контрольный hold выполнен отдельной служебной командой.
+
+**Итог итерации:** наши грубые прокси, объединение мышц, изменённые радиусы и
+неверный skeletal carrier исправлены/исключены из новой сборки. Но native
+геометрия на глубоких углах пока не принята. Дальше разбирать свободные
+инверсии и перенос поверхности, сохраняя исходные подробные объёмы.
+Активационная проба biceps подготовлена в коде, но её расчёт, production cache,
+ML и замена пользовательского viewer остаются за проверкой пассивной геометрии.
+
 ## Сохранение выводов и согласованный следующий этап — 2026-11-29
 
 По прямому указанию владельца исследование остановлено на фиксации выводов.

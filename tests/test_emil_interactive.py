@@ -162,6 +162,10 @@ def test_physical_debug_copies_actual_model_without_changing_physics_and_preserv
         assert record["geoms"] == len(snapshot["geoms"]) and record["meshes"] > 1
         assert snapshot["angle_rad"] == env.data.qpos[env.qpos_index]
         assert snapshot["tendon_geoms"] and all(g["type"] == mujoco.mjtGeom.mjGEOM_CAPSULE for g in snapshot["tendon_geoms"])
+        tendon_names = {row["tendon_id"]: row["name"] for row in geometry["muscle_tendons"]}
+        assert set(tendon_names.values()) == set(env.muscle_names)
+        assert {row["tendon_id"] for row in snapshot["tendon_geoms"]} <= set(tendon_names)
+        assert all(env.model.tendon(index).name == name+"_tendon" for index, name in tendon_names.items())
         assert np.array_equal(original[0], env.data.qpos) and np.array_equal(original[1], env.data.qvel)
         assert original[2] == env.time
         # Synthetic destination with deliberately different segment lengths:
@@ -175,5 +179,18 @@ def test_physical_debug_copies_actual_model_without_changing_physics_and_preserv
         assert math.dist(boundary.position(first["position_m"]), boundary.position(second["position_m"])) == pytest.approx(distance * 100.)
         q = boundary.orientation(first["quaternion_wxyz"])
         assert np.linalg.norm(q) == pytest.approx(1.)
+        # A hinge axis is an axial vector under the renderer's reflection.
+        # Its mapped cross product must predict the actual MuJoCo wrist motion.
+        copied = mujoco.MjData(env.model)
+        mujoco.mj_copyData(copied, env.model, env.data)
+        epsilon = 1e-6
+        copied.qpos[env.qpos_index] += epsilon
+        mujoco.mj_forward(env.model, copied)
+        before = np.asarray(boundary.position(snapshot["wrist_position_m"]))
+        after = np.asarray(boundary.position(copied.xpos[env.model.body("lunate_r").id]))
+        centre = np.asarray(boundary.position(snapshot["elbow_position_m"]))
+        axis = np.asarray(boundary.axis(snapshot["hinge_axis"]))
+        np.testing.assert_allclose((after-before)/epsilon, np.cross(axis,before-centre),atol=2e-5)
+        assert np.array_equal(original[0],env.data.qpos) and original[2] == env.time
     finally:
         arm.close()

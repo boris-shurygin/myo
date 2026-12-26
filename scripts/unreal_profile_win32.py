@@ -18,11 +18,12 @@ SIZE = ct.c_size_t
 U64 = ct.c_ulonglong
 
 
-def keep_awake(enabled):
+def keep_awake(enabled, display=True):
     """Process-scoped execution request; never changes the user's power plan."""
     function = KERNEL.SetThreadExecutionState
     function.argtypes, function.restype = [wt.DWORD], wt.DWORD
-    if not function(0x80000003 if enabled else 0x80000000):
+    flags=0x80000000 | ((0x1 | (0x2 if display else 0)) if enabled else 0)
+    if not function(flags):
         raise ct.WinError(ct.get_last_error())
 
 

@@ -228,6 +228,7 @@ def main():
     parser.add_argument("--inspect-flexion", action="store_true", help="Show labeled fixed-pose equilibria at 90/110/130 degrees and flexor activation 0/.5/1")
     parser.add_argument("--engine-root", default=r"C:\Program Files\Epic Games\UE_5.8")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--expected-map", help="Override the legacy demo map name for a separate guarded viewer")
     args = parser.parse_args()
     try:
         args.cores = os.cpu_count() if args.cores == "all" else int(args.cores)
@@ -454,6 +455,7 @@ def main():
                     expected_map = "L_NativeBiceps"
                 if args.stage in ("simulate-emil", "render-emil"):
                     expected_map = "L_EmilOriginal" if args.emil_step == "rebuild-original" else "L_EmilWorkspace" if args.emil_step.startswith("rebuild") else "L_EmilReview" if args.emil_step.startswith("review") else ("L_EmilPlayback" if args.emil_step in ("cache-play", "cache-stream-validate", "cache-native-probe") else ("L_EmilFiber" if args.emil_step == "audit-fiber" else ("L_EmilAudit" if args.emil_step.startswith("audit") else ("L_EmilCache" if args.emil_step.startswith("cache") else "L_EmilArm"))))
+                expected_map = args.expected_map or expected_map
                 report["target_map_loaded"] = any(Path(path.split("?")[0]).stem == expected_map for path in report["loaded_maps"])
                 if not report["target_map_loaded"] and report["status"] in ("completed", "stopped_at_time_budget"):
                     report["status"] = "target_not_loaded"

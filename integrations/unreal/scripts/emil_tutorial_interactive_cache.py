@@ -48,14 +48,17 @@ def export_layout(state_count):
         count += 1
 
 
-def _states(report):
+def _states(report, expected_solver_timing=(5, 100)):
     if (not report.get("finished") or not report.get("ok") or report.get("cancelled")
             or report.get("error") or report.get("failure")):
         raise RuntimeError("Only a completed successful native recording may be selected")
     solver = report["solver"]
-    if ((solver.get("substeps"), solver.get("iterations")) != (5, 100)
+    if (report.get("native_driver_compatible") is False
+            or tuple(expected_solver_timing) == (5,20) and report.get("native_driver_compatible") is not True):
+        raise RuntimeError("The native tissue driver was not confirmed compatible")
+    if ((solver.get("substeps"), solver.get("iterations")) != tuple(expected_solver_timing)
             or solver.get("quasistatic") is not True or solver.get("curve_override") is not True):
-        raise RuntimeError("Expected the recorded native 5x100 quasistatic curve-driven solver")
+        raise RuntimeError("Unexpected recorded native quasistatic solver timing: " + str(expected_solver_timing))
     if (report.get("check_interval_gs_sweeps") != 1000
             or float(report.get("drift_threshold_cm", math.inf)) != .005):
         raise RuntimeError("Expected strict 1000-sweep/0.005cm convergence checks")
@@ -142,7 +145,7 @@ def _error(values, other, indices, boundary=False):
     return maximum
 
 
-def build_dataset_usd(metadata, report, recording_dir, destination):
+def build_dataset_usd(metadata, report, recording_dir, destination, expected_solver_timing=(5, 100)):
     """Find nearest chronological native matches and prove three stability windows.
 
     The N accepted rows become N+1 native GC frames, with one terminal hold.
@@ -152,7 +155,11 @@ def build_dataset_usd(metadata, report, recording_dir, destination):
     from pxr import Usd
     import numpy as np
 
-    states = _states(report)
+    states = _states(report, expected_solver_timing)
+    sweeps_per_frame = report["solver"]["substeps"] * report["solver"]["iterations"]
+    history_stride, remainder = divmod(report["check_interval_gs_sweeps"], sweeps_per_frame)
+    if remainder or history_stride < 1:
+        raise RuntimeError("Convergence checks must span a whole number of native frames")
     source, directory = Path(metadata["usd_path"]).resolve(), Path(recording_dir).resolve()
     destination = Path(destination).resolve()
     if not source.is_file() or not source.is_relative_to(directory):
@@ -221,14 +228,14 @@ def build_dataset_usd(metadata, report, recording_dir, destination):
         window = state.get("source_sample_window", [0, len(times)-1])
         if window[0] >= len(times):
             raise RuntimeError("Reported source-sample window starts after the finalized native recording")
-        for candidate in range(max(previous+1, window[0]+6), min(window[1]+1, len(times))):
+        for candidate in range(max(previous+1, window[0]+3*history_stride), min(window[1]+1, len(times))):
             if max(math.dist(a, b) for a, b in zip(signatures[candidate], signature)) > BOUNDARY_MATCH_CM:
                 continue
             value = read(candidate)
             error = _error(value, boundary, indices, True)
             if error > BOUNDARY_MATCH_CM:
                 continue
-            history_indices = [candidate-6, candidate-4, candidate-2, candidate]
+            history_indices = [candidate-i*history_stride for i in (3, 2, 1, 0)]
             if history_indices[0] <= previous:
                 continue
             history = [read(index) for index in history_indices[:-1]] + [value]
@@ -339,7 +346,7 @@ def _editor_world():
     return editor.get_editor_world()
 
 
-def finalize(report_path=None):
+def finalize(report_path=None, expected_solver_timing=(5, 100)):
     """Persist the completed owned recording and select its native equilibria."""
     import emil_tutorial as tutorial
     import emil_tutorial_cache as cache
@@ -350,13 +357,13 @@ def finalize(report_path=None):
         raise RuntimeError("Finalize only the private InteractiveV1 recording level")
     path = Path(report_path) if report_path else DATA/"dataset/report.json"
     report = json.loads(path.read_text(encoding="utf-8"))
-    _states(report)
+    _states(report, expected_solver_timing)
     protected = roles._protected(ml)
     arm = tutorial.actors(world)
     flesh = arm.get_editor_property("flesh_component").get_rest_collection()
     source_assets = {"flesh": flesh.get_path_name(), "animation": report["animation"],
         "driver": tutorial.meshes(arm)["Bones"].get_skinned_asset().get_path_name(),
-        "meshes": {role: roles.mesh_path(role) for role in ROLES}}
+        "meshes": {role: tutorial.meshes(arm)[role].get_skinned_asset().get_path_name() for role in ROLES}}
     for asset in [source_assets["flesh"], source_assets["animation"], source_assets["driver"],
                   *source_assets["meshes"].values()]:
         filename = _asset_file(asset)
@@ -365,7 +372,8 @@ def finalize(report_path=None):
     try:
         native = cache.finalize(world, ROOT)
         destination = CONTENT/ROOT[len("/Game/"):]/"Cache/USDTraining/native-equilibria.usdc"
-        selected = build_dataset_usd(native, report, Path(native["usd_path"]).parent, destination)
+        selected = build_dataset_usd(native, report, Path(native["usd_path"]).parent, destination,
+                                     expected_solver_timing)
         result = {"native_recording": native, "training_usd": selected,
             "runtime_report": str(path.resolve()), "source_assets": source_assets,
             "protected_files": protected, "native_gc_exported": False,

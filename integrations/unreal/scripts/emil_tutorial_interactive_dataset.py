@@ -19,7 +19,9 @@ HANDLE = WORLD = SOLVER = MANAGER = BOUNDARY = None
 MESHES = {}
 REPORT = {}
 POSE_STEP_DEGREES = None
+REVIEW_HOLD = False
 RAMP = None
+EXACT_REFERENCE_PREFLIGHT_ANGLE = None
 
 
 def plan(benchmark=False):
@@ -91,7 +93,10 @@ def _animation_preflight(clip,mesh,rows,benchmark):
     try:
         records = rows+[rows[-1]]
         times = [index/30 for index in range(len(records))]
-        tracks,_ = build_tracks(reference(mesh),[math.radians(row["angle_deg"]) for row in records])
+        tracks,mapping = build_tracks(reference(mesh),[math.radians(row["angle_deg"]) for row in records])
+        if (EXACT_REFERENCE_PREFLIGHT_ANGLE is not None
+                and abs(EXACT_REFERENCE_PREFLIGHT_ANGLE-math.degrees(mapping["rest_flexion_rad"]))>1e-9):
+            raise RuntimeError("The direct reference-pose check must use the actual mesh reference angle")
         names,raw = _pose_values(clip,mesh,times,source_raw=True)
         _,compressed = _pose_values(clip,mesh,times)
         _,angle = _pose_values(unreal.load_asset(ANGLE_ANIMATION),mesh,
@@ -103,6 +108,7 @@ def _animation_preflight(clip,mesh,rows,benchmark):
                 "angle_clip_position_cm":0.,"angle_clip_unit_quaternion":0.,"angle_clip_scale":0.,
                 "raw_compressed_position_cm":0.,"raw_compressed_unit_quaternion":0.,"raw_compressed_scale":0.}
         frames=[]
+        reference_angle_clip_error = {"position_cm":0.,"unit_quaternion":0.,"scale":0.}
         import struct
         def native_floats(values):
             return [struct.unpack("<f",struct.pack("<f",value))[0] for value in values]
@@ -128,8 +134,17 @@ def _animation_preflight(clip,mesh,rows,benchmark):
                     for key,value in zip(("position_cm","unit_quaternion","scale"),(p,q,s)):
                         maxima[key]=max(maxima[key],value)
                 p,q,s=errors(evaluated["bones"][name],angle_pose["bones"][name])
-                for key,value in zip(("angle_clip_position_cm","angle_clip_unit_quaternion","angle_clip_scale"),(p,q,s)):
-                    maxima[key]=max(maxima[key],value)
+                if EXACT_REFERENCE_PREFLIGHT_ANGLE is not None and abs(row["angle_deg"]-EXACT_REFERENCE_PREFLIGHT_ANGLE)<1e-9:
+                    # The old angle clip is interpolated off its authored grid.
+                    # The exact reference control instead uses all 87 native
+                    # raw/compressed bones vs build_tracks(reference, ref_angle)
+                    # above, under the same precision bounds. Record the old
+                    # clip's interpolation error separately, never hide it.
+                    for key,value in zip(reference_angle_clip_error,(p,q,s)):
+                        reference_angle_clip_error[key]=max(reference_angle_clip_error[key],value)
+                else:
+                    for key,value in zip(("angle_clip_position_cm","angle_clip_unit_quaternion","angle_clip_scale"),(p,q,s)):
+                        maxima[key]=max(maxima[key],value)
                 p,q,s=errors(authored["bones"][name],evaluated["bones"][name])
                 for key,value in zip(("raw_compressed_position_cm","raw_compressed_unit_quaternion","raw_compressed_scale"),(p,q,s)):
                     maxima[key]=max(maxima[key],value)
@@ -153,7 +168,9 @@ def _animation_preflight(clip,mesh,rows,benchmark):
             "num_frames":len(records),"num_bones":87,"curve_order":list(CURVES),
             "max_curve_error":max_curve,"max_raw_curve_error":max_raw_curve,
             "max_raw_compressed_curve_difference":max_difference,"bone_errors":maxima,
-            "tolerance":1e-5,"bone_tolerances":bone_tolerances,"frames":frames,"source_packages_unchanged":True})
+            "tolerance":1e-5,"bone_tolerances":bone_tolerances,"frames":frames,"source_packages_unchanged":True,
+            "direct_reference_angle_deg":EXACT_REFERENCE_PREFLIGHT_ANGLE,
+            "reference_vs_interpolated_angle_clip_error":reference_angle_clip_error})
     finally:
         _assert_protected(protected)
 
@@ -249,6 +266,22 @@ def stop():
     MESHES.clear()
 
 
+def hold_for_review():
+    """Stop callbacks only after every requested native state has converged."""
+    global HANDLE
+    if (WORLD is None or REPORT.get("finished") or len(REPORT["states"]) != len(REPORT["plan"])
+            or not all(state.get("converged") for state in REPORT["states"])):
+        raise RuntimeError("An unfinished native solve cannot become a quality-review checkpoint")
+    if HANDLE is not None:
+        unreal.unregister_slate_post_tick_callback(HANDLE)
+        HANDLE = None
+    SOLVER.set_component_tick_enabled(False)
+    REPORT["quality_review_hold"] = {"all_states_converged_before_hold":True,
+        "frame":REPORT["frame"], "solve_wall_s":time.perf_counter()-REPORT["started_qpc"],
+        "purpose":"Native GPU surface review; dataset callback unregistered, no additional labels"}
+    save()
+
+
 def finish(error=None):
     REPORT.update(finished=True,ok=error is None,finished_wall_s=time.perf_counter()-REPORT["started_qpc"])
     if error: REPORT["error"] = error
@@ -282,6 +315,10 @@ def initialize(world):
     arm = actors(world)
     body = arm.get_editor_property("flesh_component")
     MESHES.update(meshes(arm))
+    from emil_tutorial_diagnostics import animation_compatible
+    if not animation_compatible(body, MESHES["Bones"]):
+        raise RuntimeError("The Flesh TransformSource does not match the actual animated bone mesh")
+    REPORT["native_driver_compatible"] = True
     SOLVER = unreal.GameplayStatics.get_all_actors_of_class(world,unreal.DeformableSolverActor)[0].get_editor_property("solver_component")
     SOLVER.set_component_tick_enabled(False)
     BOUNDARY = body.get_editor_property("mesh")
@@ -302,6 +339,7 @@ def initialize(world):
     muscle = SOLVER.get_editor_property("solver_muscle_activation")
     REPORT["solver"] = {"substeps":int(timing.get_editor_property("NumSubSteps")),
         "iterations":int(timing.get_editor_property("NumSolverIterations")),
+        "muscle_activation_enabled":bool(muscle.get_editor_property("do_muscle_activation")),
         "curve_override":bool(muscle.get_editor_property("override_muscle_activation_with_animated_curves")),
         "quasistatic":bool(SOLVER.get_editor_property("solver_evolution").get_editor_property("SolverQuasistatics").get_editor_property("bDoQuasistatics"))}
     audit = json.loads((DATA/"coupled.json").read_text(encoding="utf-8"))["native_audit"]
@@ -349,7 +387,8 @@ def tick(delta):
         if ADVANCE:
             if REPORT["index"]+1==len(REPORT["plan"]):
                 DRAIN += 1
-                if DRAIN>=7: finish()
+                if DRAIN>=7:
+                    hold_for_review() if REVIEW_HOLD else finish()
                 return
             if POSE_STEP_DEGREES:
                 first = REPORT["index"]

@@ -51,6 +51,8 @@ class PhysicsDebug:
                        "type": int(model.geom_type[i]), "mesh_id": int(model.geom_dataid[i]),
                        "size_m": model.geom_size[i].tolist()} for i in self.geoms],
             "body_masses_kg": {model.body(i).name: float(model.body_mass[i]) for i in range(1, model.nbody)},
+            "muscle_tendons": [{"name": name, "tendon_id": int(index)}
+                               for name, index in zip(self.env.muscle_names, self.env.geometry.tendon_ids)],
             "reference": self.snapshot(include_tendons=False),
         }
         path = Path(path)

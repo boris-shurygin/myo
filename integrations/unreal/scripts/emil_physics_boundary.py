@@ -68,3 +68,8 @@ class PhysicsBoundary:
     def orientation(self, quaternion_wxyz):
         w, x, y, z = quaternion_wxyz
         return multiply(self.rotation_xyzw, [-x, y, -z, w])
+
+    def axis(self, vector):
+        """An angular axis is axial: reflection adds the determinant sign."""
+        reflected=[-vector[0],vector[1],-vector[2]]
+        return unit([dot(row,reflected) for row in self.rotation])

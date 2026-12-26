@@ -10,6 +10,34 @@ PREFIX = "MYO_FLESH_AUDIT_"
 CUSTOM = "Dataflow_EStandardGroupNameEnum_Custom"
 
 
+def animation_compatible(body, mesh_component):
+    """Call the actual read-only native compatibility check, absent in Python.
+
+    This public C++ export is checked against the installed 5.8.4 build by the
+    existing bridge. Equal bone counts alone do not match TransformSource keys.
+    """
+    import ctypes
+    from emil_tutorial_ml import _NativeTrainingAPI
+    api = _NativeTrainingAPI()
+    engine = Path(api.dlls["core"]._name).parents[2]
+    api.dlls["flesh"] = ctypes.PyDLL(str(engine / "Plugins/Experimental/ChaosFlesh/Binaries/Win64/UnrealEditor-ChaosFleshEngine.dll"))
+    check = api._function("flesh",
+        "?IsSkeletalMeshAnimationCompatible@UDeformableTetrahedralComponent@@UEBA_NPEBVUSkeletalMeshComponent@@@Z",
+        ctypes.c_bool, [ctypes.c_void_p, ctypes.c_void_p])
+    interface_class = unreal.load_class(None, "/Script/DataflowSimulation.DataflowGeometryCachable")
+    if interface_class is None:
+        raise RuntimeError("The native Dataflow geometry-cache interface is unavailable")
+    get_interface = api._function("objects",
+        "?GetInterfaceAddress@UObjectBaseUtility@@QEAAPEAXPEAVUClass@@@Z",
+        ctypes.c_void_p, [ctypes.c_void_p, ctypes.c_void_p])
+    interface = get_interface(api.pointer(body), api.pointer(interface_class))
+    if not interface:
+        raise RuntimeError("The Flesh component does not implement the native cache interface")
+    # The exported secondary-interface override expects the interface 'this'.
+    # Resolve it through UObject; do not assume or hard-code its byte offset.
+    return bool(check(interface, api.pointer(mesh_component)))
+
+
 class _Snapshot:
     def __init__(self, flesh_path, root, name):
         self.name = name
@@ -75,7 +103,9 @@ class _Snapshot:
             raise RuntimeError("Diagnostic snapshot must be inside /Game")
         content = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_content_dir()))
         binary = (content/(package[len("/Game/"):]+".uasset")).read_bytes()
-        entries = re.findall(re.escape(PREFIX.encode("ascii"))+rb"([A-Za-z0-9_]+)=([^|\x00]+)", binary)
+        # Empty string attributes are valid data (for example unset Geometry
+        # GUIDs); retain their markers so they are not reported as missing.
+        entries = re.findall(re.escape(PREFIX.encode("ascii"))+rb"([A-Za-z0-9_]+)=([^|\x00]*)", binary)
         values = {key.decode("ascii"):value.decode("ascii") for key,value in entries}
         missing = set(self.keys)-values.keys()
         if missing:
