@@ -39,7 +39,7 @@ def material(name, color, two_sided=False):
     return result
 
 
-def frame_camera(actors, camera):
+def frame_camera(actors, camera, direction=(1.0, -1.5, 0.35)):
     low, high = [float("inf")] * 3, [float("-inf")] * 3
     for actor in actors:
         center, extent = actor.get_actor_bounds(False)
@@ -51,7 +51,6 @@ def frame_camera(actors, camera):
     # Fit the complete arm/payload bounding sphere in the narrower vertical FOV.
     vertical_half_fov = math.atan(math.tan(math.radians(40 / 2)) * 9 / 16)
     distance = radius / math.sin(vertical_half_fov) * 1.1
-    direction = [1.0, -1.5, 0.35]
     norm = math.sqrt(sum(v * v for v in direction))
     position = unreal.Vector(*(c + v / norm * distance for c, v in zip(center, direction)))
     rotation = unreal.MathLibrary.find_look_at_rotation(position, unreal.Vector(*center))

@@ -1,0 +1,12 @@
+diff --git a/Engine/Plugins/Runtime/GeometryCache/Source/GeometryCache/Private/GeometryCacheHelpers.cpp b/Engine/Plugins/Runtime/GeometryCache/Source/GeometryCache/Private/GeometryCacheHelpers.cpp
+--- a/Engine/Plugins/Runtime/GeometryCache/Source/GeometryCache/Private/GeometryCacheHelpers.cpp
++++ b/Engine/Plugins/Runtime/GeometryCache/Source/GeometryCache/Private/GeometryCacheHelpers.cpp
+@@ -64,6 +64,8 @@ namespace UE::GeometryCache::Utils
+ 		}
+ 
+ 		const bool bHasImportedVertexNumbers = (NumVertices > 0) && Args.bStoreImportedVertexNumbers;
++		OutMeshData.VertexInfo.bHasImportedVertexNumbers = bHasImportedVertexNumbers;
++		OutMeshData.ImportedVertexNumbers.Reset();
+ 		if (bHasImportedVertexNumbers)
+ 		{
+ 			OutMeshData.ImportedVertexNumbers.Reserve(NumMeshDataVertices);

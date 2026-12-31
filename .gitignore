@@ -37,4 +37,6 @@ Intermediate/
 Saved/
 # Generated locally from reproducible editor scripts; no anatomy in Git.
 integrations/unreal/MyoD1/Content/Generated/
+# Epic tutorial assets retain their original mount paths; never publish sources.
+integrations/unreal/MyoD1/Content/ExampleContent/
 

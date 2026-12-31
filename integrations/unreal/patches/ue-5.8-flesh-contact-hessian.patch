@@ -1,0 +1,11 @@
+--- a/Engine/Source/Runtime/Experimental/Chaos/Private/Chaos/Deformable/GaussSeidelWeakConstraints.cpp
++++ b/Engine/Source/Runtime/Experimental/Chaos/Private/Chaos/Deformable/GaussSeidelWeakConstraints.cpp
+@@ -461,7 +461,7 @@
+ 					FSolverReal Weight = FSolverReal(0);
+ 					if (LocalIndex >= SingleData.SingleIndices.Num())
+ 					{
+-						Weight = SingleData.SingleWeights[LocalIndex - SingleData.SingleIndices.Num()];
++						Weight = SingleData.SingleSecondWeights[LocalIndex - SingleData.SingleIndices.Num()];
+ 					}
+ 					else
+ 					{

@@ -1,0 +1,11 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1",
+  "FriendlyName": "Myo native Flesh checks",
+  "Description": "Version-pinned native checks for the private muscle rig process.",
+  "CanContainContent": false,
+  "EnabledByDefault": false,
+  "Modules": [{"Name": "MyoFleshNative", "Type": "Runtime", "LoadingPhase": "PostEngineInit"}],
+  "Plugins": [{"Name": "ChaosFlesh", "Enabled": true}]
+}

@@ -1,0 +1,29 @@
+--- a/Engine/Source/Runtime/Experimental/Chaos/Private/GeometryCollection/Facades/CollectionTetrahedralBindingsFacade.cpp
++++ b/Engine/Source/Runtime/Experimental/Chaos/Private/GeometryCollection/Facades/CollectionTetrahedralBindingsFacade.cpp
+@@ -19,7 +19,7 @@
+ 	{
+ 		const float Sign = copysignf(1.0f, TangentZ.Z);
+ 		const float A = -1.0f / (Sign + TangentZ.Z);
+-		const float B = TangentZ.Z * TangentZ.Y * A;
++		const float B = TangentZ.X * TangentZ.Y * A;
+ 
+ 		FVector3f TangentX(
+ 			1.0f + Sign * TangentZ.X * TangentZ.X * A,
+@@ -44,5 +44,7 @@
+ 		FVector3f EdgeBA = PtB - PtA;
+ 		FVector3f EdgeCA = PtC - PtA;
+ 		FVector3f OrthoNorm = FVector3f::CrossProduct(EdgeBA, EdgeCA).GetSafeNormal();
+-		return GetTangentBasis(OrthoNorm);
++		const FVector3f TangentX = EdgeBA.GetSafeNormal();
++		const FVector3f TangentY = FVector3f::CrossProduct(OrthoNorm, TangentX);
++		return Chaos::PMatrix<float, 3, 3>(TangentX, TangentY, OrthoNorm);
+ 	}
+@@ -102,7 +102,7 @@
+ 		{
+ 			const FVector3f& Offset = OffsetArray->Get()[SurfaceIndex];
+ 			const FVector3f RotatedOffset = GetRotatedOffsetVector(Parents, Offset, RestVertices, CurrVertices);
+-			Pos -= Offset;
++			Pos -= RotatedOffset;
+ 		}
+ 
+ 		return Pos;
