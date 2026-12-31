@@ -67,6 +67,14 @@ Model sources and the laptop-first workflow are in docs/model-sources-and-workfl
 ## Workflow
 
 - Python code and identifiers are English; project documentation is Russian.
+- Before a new PPO study, read docs/training-protocol.md and create a versioned
+  study protocol from docs/research-protocol-template.md with an experiment log.
+  Inherit the pinned default version; record every override and its hypothesis
+  before running. Change one factor per causal comparison. Changes to budgets,
+  plateau rules, LR, noise schedules, data, reward or acceptance criteria require
+  an explicit protocol revision, unless already scheduled by that protocol.
+  Preserve prior run configurations/results; do not silently reuse defaults or
+  reset counters on resume. This is a logging requirement, not an extra approval step.
 - Bootstrap the tested Python 3.12 environment with `bash scripts/setup.sh`.
   Do not assume the system `python3` meets the project's version requirements.
 - Use `python3` explicitly, including in the project virtual environment.

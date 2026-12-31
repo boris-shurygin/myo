@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from myo.vertical_muscles import VerticalConfig, VerticalMuscles
-from myo.vertical_visualization import append_tissues, tissue_cylinders
+from myo.vertical_visualization import append_tissues, tissue_cylinders, append_target
 from myo.visualization import activation_rgba, tendon_rgba
 
 
@@ -22,6 +22,8 @@ def test_tissues_follow_series_state_at_same_pose_preserve_volume_and_leave_phys
         assert len(cylinders) == 4
         scene = mujoco.MjvScene(env.model,maxgeom=16)
         assert append_tissues(scene,env) == 4
+        append_target(scene,env,.02)
+        assert scene.ngeom==5 and scene.geoms[4].category==mujoco.mjtCatBit.mjCAT_DECOR
         np.testing.assert_array_equal(env.state(),before)
         for i in range(2):
             muscle,tendon = cylinders[i*2:i*2+2]

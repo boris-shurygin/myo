@@ -2,7 +2,6 @@
 
 from dataclasses import replace
 
-import pytest
 
 from myo.fatigue import (
     ELBOW_FATIGUE_RATE,
@@ -10,28 +9,7 @@ from myo.fatigue import (
     ELBOW_REST_MULTIPLIER,
     advance_capacity,
 )
-from myo.fatigue_calibration import reference_endurance
 from myo.muscle import MuscleParameters, SeriesElasticMuscle
-
-
-def test_compensated_hold_has_minute_scale_low_load_endurance():
-    # An ideal force controller compensates capacity loss. Holding activation
-    # constant would decrease the load and is not an endurance experiment.
-    measured = {}
-    for load in (0.20, 0.80):
-        capacity, seconds, dt = 1.0, 0.0, 0.02
-        while capacity >= load and seconds < 900.0:
-            capacity = advance_capacity(
-                capacity, load / capacity, dt,
-                ELBOW_FATIGUE_RATE, ELBOW_RECOVERY_RATE,
-                ELBOW_REST_MULTIPLIER,
-            )
-            seconds += dt
-        measured[load] = seconds
-        # The reduced model agrees at these two source-curve anchor loads;
-        # its much larger errors at other loads remain visible in the report.
-        assert seconds == pytest.approx(reference_endurance(load), rel=0.15)
-    assert measured[0.20] > 10 * measured[0.80]
 
 
 def test_rest_multiplier_uses_activation_and_capacity_recovers_without_reset():

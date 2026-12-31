@@ -18,9 +18,16 @@ from .vertical_muscles import VerticalConfig
 
 
 def write_json(path, value):
+    def native(item):
+        if isinstance(item, np.ndarray):
+            return item.tolist()
+        if isinstance(item, np.generic):
+            return item.item()
+        raise TypeError(f"Object of type {type(item).__name__} is not JSON serializable")
+
     path = Path(path)
     temporary = path.with_suffix(path.suffix+".tmp")
-    temporary.write_text(json.dumps(value, indent=2, allow_nan=False)+'\n')
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False, default=native)+'\n')
     temporary.replace(path)
 
 

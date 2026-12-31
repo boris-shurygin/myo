@@ -1,5 +1,770 @@
 # Карта проведённых экспериментов
 
+24 декабря 2026: [MOTION-SIMILARITY-RANKING-01 v1.0](motion-similarity-ranking-results.md).
+Новый reference-conditioned оценщик S, не adversarial D. Matched фактор —
+семейные ordinal отношения при одинаковых данных/архитектуре/reconstruction/
+initial weights/sampler; fresh seed 0/1. Пары plateau 13312/11264 на arm,
+всего 49152 updates / 7,59 мин. Dev family 100% против 83–84%; physical best
+509–514/518. Primary 37/39 у family против 38/39 у identity и 37/39 у initial:
+преимущества семейной разметки по этой физической метрике нет. Исторический
+D — не matched контроль. Контраст S fast_up/почти остановка вырос до 0,66
+с initial 0,10–0,20. Новых PPO/physical transitions — 0; W/Naturalness pause.
+Все best/last, графики, strict reload/independent scores сохранены.
+
+23 декабря 2026: [FIVE-D-WASSERSTEIN-01 v1.0](five-discriminator-wasserstein-results.md)
+и отдельный W01-SEMANTICS-01. Frozen E/policy, одинаковые native D/Adam/R1/data/
+sampler, 4 ветви LS/W × best/last по 32 768 обновлений. Fast_up raw/affine order:
+W — 37/39 против LS — 21/39, 31/39; стабильно 256…32768. Физический порядок
+сырых оценок лучше в 4/5 семейств, но W std растёт до 56–70 тыс. Под fixed
+up/down code выигрывают быстрые движения. Отдельно исправлена интерпретация
+cross-code top1: смещения D(z) делают её ненадёжным критерием семантики.
+PPO — 0; native weights сохранены, final scores независимо пересчитаны.
+Остановка по сопоставимому бюджету, не плато; это не буквальная репликация WASABI.
+
+23 декабря2026: [FIVE-D-DEGRADATION-01 v1.1](five-discriminator-degradation-results.md).
+FD01/v1.0 остановлен assertion: ripple6мм/с выводил fast_down target
+за допустимые−15мм/с. ДоFD02 зарегистрировано6→2мм/с, исходные файлы
+сохранены. FD02:675 физических ветвей/30 375 переходов,75 exact replays,
+согласованная синтетика иcross-score best/last под обоими frozen D/E;
+0 PPO/D updates. Fast_up slowdown:reward order best20/18/1,last18/7/14
+(correct/inverted/flat) на39 парах;raw-D тоже немонотонен. Mapping скрывает
+различия, но не объясняет всё. Более гладкая награда от шума пока гипотеза.
+Четыре графика,полные окна/счёты и независимый native пересчёт сохранены.
+
+21–22 декабря2026: [FIVE-SKILLS-CONTINUATION-01 v1.0](five-skills-continuation-results.md).
+Из K5S01/last188416: family-aware plateau, обязательное narrow после probe,
+защита parent passes в best. Четыре цикла, +335872 transitions,
+26240 PPO/149696 D, stop motor_plateau524288. Best237568=23/25,test9/10;
+passes пограничные, last20/25,fast_up0/5. Best найден до wide probes;
+временное расширение не дало устойчивого улучшения трудного навыка.
+Архитектура/reward/физика/приёмка без изменений; parent/lower сохранены.
+
+21 декабря: [FIVE-HOLD reward/credit/update audits](five-hold-reward-audit-results.md).
+Отдельные протоколы: frozen77 ветвей/2310 переходов,48 пар одиночных команд/
+2880 переходов,затем один native1024 раунд на диагностической копии.
+Заметный drift получает корректный локальный reward/TD-lambda;8031 saved
+GAE элемента повторены точно. В2 малодрейфующих случаях локальный D rank
+неидеален. На копии80 принятыхPPO и456D updates,mean hold улучшился7/7,
+исходныйparent/lower не менялся. Финальный probe основной линии сопровождался
+регрессом hold M0,0170→0,0494 при улучшенииglobal M0,2396→0,2218.
+Это не изолированный A/B noise и не новый успешный репертуар.
+
+20 декабря: [пять навыков вместо синусоиды](five-skills-study-results.md).
+K5T01/K5R01/K5S01 — три заранее оформленных протокола; один канонический M
+на hold/up/down/fast_up/fast_down при разных q, без фазы/скользящего окна.
+Frozen lower2×32SiLU/5мс, middle2×128SiLU/20мс, D-only LS/AMP reward,
+PPO/RMSprop с default стадиями. Absolute q*: D plateau118784, last3/25;
+relative q*: motor plateau139264, last20/25; relative + prepared starts:
+motor plateau188416, last22/25, test8/10, sampled135/160, M0,221751.
+На общем139264 M2,194678 против0,237792. Последний fast_up2/5 из покоя
+и1/3 из prepared states; полноценного репертуара ещё нет. Нижний oracle35/35,
+веса неизменны. Каждый финальный аудит:390 physical cases/15600 D rewards/
+10 exact replays; latest full426passed/1skip/1sandboxUDPfailure.
+Источники/корпус/протоколы сохранены с SHA; generated ignored.
+
+19 декабря: [Независимый MC-аудит критика KFD01](fixed-code-critic-mc-results.md):
+8 состояний × 8 продолжений текущей k81 policy, 64000 решений, без bootstrap V;
+физических отказов и optimizer updates 0. На шести естественных состояниях
+V32,64…36,85 против MC15,79…57,83. Контрфактическая пара одинаковых
+ощущений/физики даёт V36,19 для обоих, но MC28,30/50,21 при разных внешних
+фазах эталона. Подтверждена скрытая неоднозначность награды по текущему входу;
+единственная причинная роль критика в провале актора не доказана.
+
+18 декабря: [KS-FIXED-DIRECT-01 v1.0](fixed-code-direct-results.md).
+Matched KRD01 fresh initialization/state/constant M/z;единственное изменение
+motor reward —time-aligned C50 вместо D. D сохраняется observer,E frozen;
+first1024 observations/actions/q/v точно совпали с KRD01. Native preflight
+oracle4/4 иexact next1024PPO+D resume прошли. Main motor_plateau139264,
+все18 controls0/2,bestinitial M0,975578,last1,159728. Final best/last
+mean0/2,extra0/2,sampled0/32;last замирает на+8,074мм. Учебный C50 mean
+initial0,501942→last0,688094;clipped training costs0%. Все10880 PPO updates
+приняты,KL rollback0;D+64384,QA passed каждого rollout.43,35мин train wall.
+108 independent metrics/8 native replays/30240 D rewards/139264 direct
+reward иconstant-M rows проверены. Lower/E/source hashes прежние.
+Замены D reward недостаточно;представимость движения сетью не опровергнута.
+
+18 декабря: [KS-READY-D-01 v1.0](fixed-cycle-ready-d-results.md).
+Один постоянный M/z,без внешних часов/фазы;fresh actor/critic seed0,
+прежний default RMSprop/LR/noise schedule,pretrained D/R1=0,5 иfrozen E.
+Online D сохраняет physical holds,stable signs/margins/jitter/far QA.
+Stop motor_plateau139264;best24576,M10=0,858926 против initial0,975578,
+mean0/2,extra0/2,sampled0/32;last M0,883505,те же нулевые success counts.
+D ready после всех136 rollouts,64704 новых D updates;10364 acceptedPPO,
+15 partial KL stops,raw V>100 не наблюдалось. Неподвижный хвост32768
+получает reward≈0,050:старый hold false-positive исправлен на этой траектории,
+автономный цикл не освоен. Lower oracle4/4,E/lower unchanged.
+Это весь пакет изменения D-протокола,не изолированный R1 causal A/B.
+
+17 декабря: [KF-D-R1-01 v1.0](fixed-cycle-r1-sweep-results.md).
+Только R1=0/0,05/0,5/5;12 D-only copies,три sampling seeds,общие исходные
+weights/Adam moments/augmented replay+holds. q/v scales неизменны,normalized
+native std0,0884/0,0992. Stable readiness требует tail3 и6/8 passes плюс
+class signs/reward margins/jitter;q±0,1мм/v±0,2мм_с только diagnostic.
+Stable dev seeds3/3,3/3,3/3,2/3;updates до stop соответственно5,1…5,6k,
+13,6…13,8k,20,5…23,3k,28,7…32,8k. На одинаковых4096 увеличение R1 замедляет
+fitting. Выбран0,5 по predeclared tail QA/dev LS;locked test3/3 против control0
+также3/3. Новые q25/q75 holds100% negative,oracle reward0,994…0,999;
+real raw-noise p95 |ΔD|0,000703 против0,032213 у0 на last разных длительностей.
+R1=5 clean classification3/3,один noise p95.057>.05 budget stop;не plateau.
+212992 новых D updates/2203,63с fit wall;PPO0,все parent/frozen hashes прежние.
+Literal Adam parity,264 exact best/last score panels,1480 новых physical
+histories,42 test score panels и144 Adam counters проверены.
+
+17 декабря: [KF-D-AUDIT-01 v1.0](fixed-cycle-discriminator-audit-results.md).
+Заморожены E/actor/critic/lower,0 PPO.4 D-only ветки изодних last weights/
+Adam moments;факторы R1=5/0 и replay/physical holds. Исходный D:real100%,
+replay97,14% правильных знаков,но center hold false-positive100%;R1/LS
+градиенты на фиксированном batch cosine−0,996. Без R1 знакомый replay fit
+улучшился,holds остались положительными;снятие R1+holds дало best3968 QA True:
+real reward0,95451,holds0,34549/0,12670/0,60848,oracle0,94738. Last4096 QA False
+из-за25/28 вместо26/28 real-positive;best/last обе показаны. Это классификация
+одного цикла и контрпримеров,не новый PPO. Всего13312 D-only updates/149,21с;
+loss/Adam parity,7157 physical history reconstructions,44 reward checks,
+88 checkpoint score replays. Original ZIP/политики/sources сохранены.
+
+17 декабря: [KS-FIXED-CYCLE-01 v1.0](kinematic-fixed-cycle-results.md).
+Один неизменный M42→z8,без clock/phase во входах;autonomous conditional LS D
+reward,3-cycle external metric с одним global phase shift. Fresh default
+schedule выполнен полностью,stop motor_plateau139264,все controls0/2.
+Best остался initial;last q10,756мм/v11,024мм_с,M2,9291,mean0/2,extra0/2,
+sampled0/32. Frozen lower oracle4/4,q0,257/v0,777;lower unchanged.
+Read-only probe:real cycle D reward0,809,settled center hold0,812 — награда
+не обеспечивает преимущество циклу. Это не изолированная причина провала PPO:
+last фактически имеет D reward0,727.9886 acceptedPPO,20 partial KL,D1208.
+Native exact resume и final replay,constant M/z и физические метрики проверены.
+Ранее KS01/KB01 учили слежению с rolling code,не autonomous constant code.
+
+17 декабря: [KS-SINGLE-BURNIN-01 v1.0](kinematic-skills-burnin-results.md).
+Pure100мс policy prefix вне PPO/GAE/D transitions,та же одна синусоида,
+120 scored решений и полная физика. Fresh default RMSprop/LR/k,без изменения сети.
+Success24576,best16384:2/2 основных и1/1 extra starts,q1,895/v4,403,M0,20196.
+Старая best с тем же прогревом M0,22834:новое обучение улучшило на11,55%,
+но сам новый режим оценки уже снижает историческую M0,35277; окна не смешиваем.
+Стартовый рывок остаётся,wide-noise0/32. Physical overhead1025 на24576scored,
+1817PPO/1 partial KL rollback,D568;lower unchanged. Native exact resume и
+first3072 replay,70 independent metrics/4 final replays/85 integrity checks.
+Прежняя линия сохранена; один seed, не проверка многозадачного репертуара.
+
+16 декабря: [KS-SINGLE-01 v1.0/v1.1](kinematic-skills-single-results.md).
+Fresh один `train_sine_1` в motor sampler и bank E/D, прежние1024/128/10,
+direct C50 reward, frozen5мс lower/full40. Default discovery LR3e−4/k1
+дал mean2/2 на16384 и24576→success;best M10=0,35277 вместо initial1,97522,
+q2,031мм/v6,819мм_с;start45 тоже passed. При training noise0/32 обеих final
+policies; consolidation не наступила. Первое v1.0 D bootstrap остановлено:
+0 eligible wrong-reference pairs→NaN, motor PPO0. v1.1 отмечает такую QA
+not_applicable, сохраняя физическую QA и motor PPO. Main1783PPO/2 partial
+KL rollback,D504;oracle3/3,exact next1024 и70 metric/4 native final checks.
+Один эталон обучаем, но это не matched доказательство причины multi-skill плато.
+
+16 декабря: [KS-EXPLORE-AUDIT-01 v1.0/v1.1](kinematic-skills-exploration-audit-results.md).
+Точный диагностический replay двух KS-LAMBDA веток, по 32768 поздних решений;
+272 общих native начала/ветку, feedback mean shadow без вмешательства в PPO.
+Sampled gate 19/272 и 20/272 против mean 3/272 и 1/272; по 24 эпизода с
+уменьшением C50≥10%. Успехи преимущественно пограничные holds +18 мм;
+ни одного asymmetrical. Исследование узкое, закрепление смешанное: немедленная
+плотность записанных полезных действий выросла у 9/24 и 11/24; финальная
+mean-policy не повторила шесть выбранных примеров каждой ветки в пределах gate.
+Все 64 native audit rounds, доступные hashes и 1096 физических metric checks
+совпали; source/weights/lower сохранены. v1.1 исправила только допуск независимого
+GAE float64/float32; первая неудачная диагностическая попытка сохранена.
+
+16 декабря: [KS-LAMBDA-01 v1.0](kinematic-skills-lambda-results.md).
+Matched warm λ.95/1 от fullbankbest204800, raw unit code, прежние
+RMSprop/Adam/value statistics/RNG/FIFO; LR7,5e−6/k81 без нового discovery.
+Обе motor_plateau237568,+32768 решений/+2560 acceptedPPO/+256D;
+M32 initial2,64552→2,90310/2,81008. Train0/24 иtest0/8 обеих.
+Bestλ1 212992 улучшил M32 всего0,0215%, noisy test14/128 против8/128.
+На last±1мм holds actual ΔGAE согласуется с ΔG в4/6 против6/6 условных
+средних: λ1 устраняет локальную инверсию, но не учит полный репертуар.
+V не исправлен: A95 на том же λ1 critic снова инвертирует+18мм.
+Контроль exact historical fullbank policy/D, native preflight/strict resume,
+160 independent metrics/32 exact native replays и full suite с isolated UDP
+repeat завершены. Исторические sources/weights/lower сохранены.
+
+16 декабря: [KS-CODE-NORM-01 v1.0](kinematic-skills-code-normalization-results.md).
+Matched warm raw/standardized от fullbankbest204800; initial функция сохранена
+affine reparameterization, общий fresh RMSprop/first-layer double; фиксированные
+train-only mu/sigma, E обучаемый, D raw-code observer. LR7,5e−6/k81/lambda.95
+и физика прежние. Обе ветки motor_plateau237568,по32768 новых решений:
+M32 initial2,64552→raw2,92803/standardized2,90070. Best initial в обеих;
+train0/24/test0/8, sampled best test8/128; last dev6/8/7/8.
+Приняты все2560 новых PPO minibatches каждой ветки, D+256; clipping KL не
+объясняет отсутствие прогресса. Практического улучшения от нормировки нет
+в этом режиме продолжения; fresh training не проверялось. Full pytest,
+native exact resume обеих веток,160 metrics/32 exact final replays завершены.
+
+16 декабря: [KS-REWARD-AUDIT-01 v1.0](kinematic-skills-reward-audit-results.md).
+Frozen fullbank best/last:324 physical forks,72 sampled пробы; прямая reward
+пересчитана, clipping0/failures0. На+18мм24/72 локальных сравнений ±1мм
+каждого снимка имеют противоположные ΔG60/ΔGAE; у частей от награды
+инверсий нет. На−18/0мм локальный порядок сохранён. Sampled8seeds также
+подтверждают инверсию на+18мм. Native122/1024 raw V выше return ceiling100.
+Один PPO раунд на копии1024/80 accepted (KL0,01009), exact native control
+с тем же policy hash; correlation A/Δlogp+0,258. Mean hold G улучшился12/18,
+ухудшился6/18: дефект GAE не означает случайность каждого обновления.
+Source/working weights сохранены, новая основная линия не запускалась.
+
+15 декабря: [KINEMATIC-CODE-DECODE-01 v1.0](kinematic-code-decoding-results.md).
+Frozen E best204800/last237568 fullbank1,0 motor/0 D updates. Учились только
+пять supervised readouts:raw/normalized z8 и raw42 control,2×128SiLU/RMSprop.
+Best E normalized current train q/v0,129мм/0,281мм/с,dev1,457/0,785,test1,142/0,923.
+Strict three-horizon decoder gate12/12,0/4,3/4; raw42 control16/16+test4/4.
+Normalization на общих4096 updates при одинаковом LR даёт13,7×/13,0× меньше M.
+43008 head updates,109,87с;4 plateau/1success,220 независимых clip metrics,
+exact reload всех5 heads. Рабочие checkpoints/source hashes/counters неизменны.
+Информация о train целях есть; успех управления и польза нормировки для PPO
+не установлены. Графики/протокол/ограничения —по ссылке.
+
+
+15 декабря: [SKILL-KINEMATIC-DIRECT-01 v1.1](kinematic-skills-full-bank-results.md).
+Продолжение last204800 с train24+dev8 вместо dev-only мониторинга/selection/
+success/plateau; архитектура/reward/данные/LR/шум прежние, состояния сохранены.
+Motor plateau237568,32768 новых решений; M32 2,6455→2,9031, best initial204800.
+Parent→last:train0/24→0/24,dev8/8→7/8,test0/8→0/8,noisy test8/128→0/128.
+Новые2560 accepted PPO/0 KL rejected,D+256. Все финальные проверки завершены,
+80 metric checks,16 exact replay,1920 external-code decisions; lower unchanged.
+Правка мониторинга устранила ложный success, полного репертуара не дала.
+
+
+15 декабря: [SKILL-KINEMATIC-DIRECT-01 v1.0](kinematic-skills-direct-results.md).
+Однофакторный контроль KSC1: motor reward D→прямая квадратичная q/v reward;
+E/actor/critic, данные, PPO и frozen muscle controller прежние, D наблюдатель.
+На общем139264 dev M6,660→0,421. Stop204800 по двум dev8/8, не full-bank plateau.
+Best188416 train0/24,dev7/8,test0/8; last train0/24,dev8/8,test0/8.
+Train M8,178→3,409, test1,588→2,758 (best); полного репертуара нет.
+Один seed, lower unchanged; final mean/noisy и80 metric/16 replay/1920 code
+checks завершены. Выявлено ограничение мониторинга: success/selection
+используют только dev8, не train24. Новый протокол ещё не запускался.
+
+
+15 декабря: [SKILL-KINEMATIC-CALM-01 v1.2](kinematic-skills-calm-results.md).
+Fresh CALM E+conditional LS D поверх frozen малого q/v lower MKR1.
+Middle20мс→q*/v*,lower5мс→excitation; полная прежняя механика.
+Motor plateau139264, best98304:train4/24,dev0/8,test2/8; noisy test32/128.
+M dev8,486→6,600, failures0; репертуар не освоен. Нижний native40/40 сохранён.
+Final best/last,80 metric checks и16 exact physical replays завершены;
+state+code inference совпал на1920 решениях. D грубо предпочитает native
+history в99,884% пар best; полезность локальной reward/advantage требует
+отдельного контроля. Третий уровень не обучался; графики в отчёте.
+
+14–15 декабря: [MUSCLE-KINEMATIC-REWARD-01](muscle-kinematic-reward-results.md).
+Контроль MKE1 сохранён; единственное изменение learning reward speed10→50мм/с,
+при тех же error-input goals/весах на старте/физике/данных/PPO и M10/pass.
+Fresh MKR1 success229376:train24/24,dev8/8,test8/8,transfer40/40,noisy128/128.
+Test q0,933мм,v1,907мм/с. Улучшились и положение, и скорость; вместо отказа
+по плато получен подтверждённый успех на32/32 дважды. Один seed, не весь скелет.
+После lower audit подготовлен новый format/стык CALM v1.2; его результат — выше.
+
+
+14 декабря: [q/v малый мышечный регулятор](muscle-kinematic-error-results.md).
+После замечания о некорректном независимом задании двум антагонистам:
+fresh q*/v*→2 excitations, actor2×32 SiLU, critic4×128, control5мс/full40.
+MKP1 absolute goals plateau589824,best20/32 train+dev,transfer25/40.
+MKE1 меняет только координаты целей на ошибки при тех же начальных весах,
+данных и PPO: plateau557056,best26/32,transfer32/40,M0,44323 против0,63887.
+Test best6/8 у обоих; last MKE1 test8/8, но train+dev хуже, он не выбран по test.
+Local±5мм probes6/16→13/16. Два strict replay audits по120 случаев прошли;
+новый CALM не запускался, нижний ещё не покрывает полный выбранный банк.
+
+
+10–12 декабря: [ASE-REPRO-01](ase-reproduction-results.md), самостоятельное
+повторение алгоритма ASE2022 на прежней мышечной физике. По pinned исходнику
+восстановлены случайные sphere codes, unconditional D, motion-posterior q,
+joint updates и точные normalization/sampling операции rl-games1.1.4.
+Первый1.0 run прерван технически113664; fresh1.1 завершён по M-plateau589824,
+best393216. Mean test precision53%/coverage47%, stochastic≈4%/12%; failures0.
+Найдены управляемые переходы к code-dependent равновесиям, полного gate нет.
+Продление6с не обнаружило скрытого широкого репертуара; upper не обучался.
+Протоколы, source parity, value/code diagnostics и оговорки к plateau —по ссылке.
+
+7–8 декабря: [ACC-DIRECT-STYLE-01](direct-acceleration-style-protocol.md).
+Новая схема с прямой a-error reward нижнему и q/v D для верхнего;
+последовательные gates L0→L1→D→upper. L0 success622592 перехода,
+best NRMSE0,266; L1 plateau843776, best dev/test1 из27,train0/45.
+Переход к q/v D и upper закрыт: репертуар не освоен. Перекос масштабов
+ускорений и калибровка V —кандидаты следующего отдельного исследования.
+[Фактический журнал](direct-acceleration-style-results.md).
+
+6 декабря: [ACC-CODE-DECODE-01 —supervised readout замороженных кодов](acceleration-code-decoding-results.md).
+Отдельные11→2×128 SiLU→3 восстанавливают ускорения интервалов0/40/80мс.
+Один native профиль, код неуспешной policy: test NRMSE0,032; только фаза0,032.
+Те же девять short-профилей: code0,039,one-hot0,037,phase0,933.
+99840 supervised updates,0 PPO/D; бюджеты/plateau/пороги заранее записаны.
+Best/last строгая проверка18 панелей; исходные E/actor/V/D не менялись.
+Это known-reference interpolation, не перенос на новую физику или новые z.
+
+5 декабря: [ACC-WIN-DEBUG-01 —feedback критика](acceleration-window-debug.md).
+Два frozen motor parents, точный SB3 rollout/GAE replay; парный critic-only
+контроль на одних данных. Native boundary V417→24041 за2560 updates;
+MC continuation target при том же бюджете даёт144 против observed≈133.
+Нулевой boundary стабилен, но меняет смысл на конечный эпизод. Нормировка
+сохраняет raw V; float64 recurrence не меняет знаки centered advantages.
+Измерен слабый D reward на actual окнах: std0,000234 у best. Actor/E/D
+не обучались; motor checkpoints прежние. Новый полный PPO с непрерывным
+сбором данных ещё не запущен. Протоколы1.0/1.1 и журнал фиксировались до runs.
+
+5 декабря: [ACC-WINDOW-01 —широкие окна без reference phase](acceleration-window-protocol.md).
+Новый runtime, один прежний native-reference/старт, PPO с нуля по1.0.
+Завершён по motor_plateau на139264 переходах,330624 D updates; все136
+D fits ready. Best65536: M0,564941/coverage4 из11; last93,693177/0 из11.
+Ненулевая динамика появилась, но gate не пройден; sampled best0/16.
+Найдена расходимость raw V до1,99e12 при почти неизменном reward≈61,5
+за эпизод: bootstrap начинает доминировать в targets. Причина требует
+отдельного контроля границы эпизода; новая версия пока не запускалась.
+Precision/reload/следующие обновления на двух actual копиях проверены.
+До запуска [fixed-phase линия закрыта](acceleration-phase-study-conclusion.md);
+её результаты сохранены, полный PPO ACC-LS02-PPO снят с плана без запуска.
+
+4 декабря: [ACC-TIME-ALIGN-01 — время и форма ускорений](acceleration-time-alignment-audit.md).
+Frozen D/E,10 синтетических сигналов и10 настоящих физических controls,
+одна bounded affine alignment всей траектории. Задержка120мс даёт M3,062
+по часам и≈0 после выравнивания, нуль остаётся1. Но D по полному return
+всё ещё предпочёл движение нулю; гипотеза о глобально более выгодной
+неподвижности в этой панели не подтвердилась. Best/last не являются просто
+запаздывающими точными формами. Обучение0; source-pinned runtime прежний.
+
+3 декабря: [ACC-REWARD-UPDATE-01 — источник награды и реальные обновления](acceleration-reward-update-audit.md).
+Два frozen родителя best/last,4 независимых1024-step блока на каждого,
+одни данные/weights/optimizer для D-MC, physical-MC, shuffled-MC и отдельного
+штатного PPO.8192 motor transitions,0 D updates; sampled ошибки улучшены
+8/8 при physical-MC,4/8 при D-MC и4/8 при штатном PPO. Последний в среднем
+ухудшает исполнение. D содержит полезную информацию, но не обеспечивает
+стабильного направления; строгий причинный вывод пока о локальной замене
+награды в MC, не об одном критике и не о сходимости всего метода.
+32 mean snapshots и8 повторов optimizer совпали точно.
+
+3 декабря: [ACC-D-LS-02 — дополнительное обучение D](acceleration-discriminator-training-protocol.md).
+Две frozen копии ready/last, по32768 новых D updates, без PPO/смены sampler,
+разметки, reward или replay. J уменьшился на62,1%/33,9%, но физическая
+градация не улучшилась: близкие ошибки56,71%→53,15% /55,49%→55,47%.
+Грубое полное ранжирование ready77,62%→64,97%, last85,99%→85,18%.
+Закончены по фиксированному диагностическому бюджету, не plateau;
+QA в конце пройден. Source/parent/policy/replay hashes, Adam counters и
+strict reload monitor/ранжирования проверены. Полный PPO нового протокола
+не запускался; новый допуск по стабилизации J остаётся кандидатом.
+
+3 декабря: [ACC-LS-RANK-01 — frozen final D](acceleration-final-discriminator-ranking.md).
+121 физическое исполнение:85,99% правильных полных пар,55,49% близких
+ошибок в одинаковой фазе; mean-only50,13%. Есть физические инверсии уже
+до critic/GAE. Это отдельная диагностика, не новая motor policy.
+
+2 декабря: [ACC-D-LS-01 — квадратичная ошибка дискриминатора](acceleration-least-squares.md).
+Fresh LS lower с теми же initial tensors/источниками, что ACC-B01;
+единственная ручная замена — D BCE→MSE с labels±1. Reward T20 и остальной
+протокол сохранены. Частичный успех: best profile MSE0,599836 на114 688
+вместо initial1,000442 у BCE; общий139 264-step срез0,628 против1,152.
+Stop motor_plateau188 416,14 720 принятых PPO updates/0 rejects,
+30 976 D updates/184 passed fits. Профиль не освоен, last noisy MSE6,206.
+Одинаковые физические пары: last D обоих вариантов8/16. LS уменьшил
+частоту почти нулевой награды ранних случайных проб, но не улучшил
+физическую градацию. AMP reward mapping/VDB/float64 likelihood не добавлялись.
+
+2 декабря: [аудит переходов ускорительного lower](acceleration-transition-audit.md).
+Отделены reward, GAE, numerical likelihood и фактические weight updates.
+Уменьшение ошибки в sampled transition188 снижает D-return/GAE,
+а исходное действие получает+8,34% вероятности после штатного PPO train.
+При k729 float32 Beta log_prob даёт ложное изменение ratio до9,83%
+без обновления весов; float64 расчёт likelihood существенно точнее.
+3072 записанные команды полностью воспроизвели observations/rewards/GAE.
+Слабая фазовая специализация измерена, но не доказывает нехватки ёмкости:
+matched initial preview имеет сходные градиенты и впоследствии учится.
+Это диагностика старых checkpoint, не новое полное обучение или исправление.
+
+2 декабря: [ACC-B01 по зафиксированному протоколу](acceleration-protocol-baseline-results.md).
+Fresh code+phase lower, один native-профиль/старт, прежняя физика/D reward.
+Все стадии PPO-MUSCLE-1.0 и одна noise probe; stop motor_plateau139 264,
+не бюджет1 048 576. Last active NRMSE1,066,k формы0,012; best initial.
+Все136 D fits passed,21 120 D updates;5214 принятых PPO updates,96 KL rejects,
+3 запланированных backoff. Подготовка сама не обеспечила освоение профиля.
+34 строгих mean/sample replay и source/protocol/monitor audit точны;
+320 проверок с отдельным UDP retry,1 skipped. Менять несколько факторов
+в следующем опыте без отдельного плана не требуется.
+
+2 декабря: [общий протокол PPO-MUSCLE-1.0](training-protocol.md) и
+[правила протокола отдельного исследования](research-protocol-template.md).
+Документированы бюджеты, plateau, LR/Beta schedule и журналирование
+отклонений до их применения. Подготовлена серия
+[ACC-LOWER-BASELINE-01](acceleration-protocol-review.md) с
+[журналом](acceleration-protocol-journal.md). После реализации отдельного
+runner и проверок strict resume ACC-B01 запущен с нуля, discovery3e−4/k1;
+итог —в отдельной записи выше. Параметры исследования и старые runtime не менялись.
+Архивы сохраняют свои действительные параметры; новое сравнение с ними
+не объявляется изолированным эффектом LR, шума или ускорительных целей.
+
+1 декабря: [санити-чек одного физически достижимого ускорительного профиля](acceleration-native-single-sanity.md).
+Vertical variant4, прежние40мс transport/активация/упругость, один профиль,
+старт и темп. Эталон — запись native исполнения, точный повтор подтверждён.
+PPO с кодом+фазой не освоил профиль ни через D, ни через прямую a-error
+награду:98 304 перехода до plateau в каждой ветви, NRMSE около1.
+Явные a-goals на0/40/80мс, вычисленные из того же заданного профиля,
+позволили прямому PPO пройти три проверки за32 768: active NRMSE0,222,
+k0,931. D+preview дошёл до бюджета262 144; best176 128 проходит численные
+критерии с active0,281,k0,789, но три проверки подряд не получены.
+Учительских возбуждений/градиента через физику нет; признаки
+добавлены actor и critic одновременно. Это результат одного случая,
+не готовый кодовый интерфейс upper и не обобщённый репертуар. Восемь
+best/last рядов strict reload совпали полностью;318 проверок с UDP retry,
+1 skipped. На одном frozen D подтверждено предпочтение менее точной
+физической нейросетевой траектории, а не только synthetic perturbations.
+
+1 декабря: [переобучение lower на коротких ускорительных эталонах](calm-acceleration-short.md#итог-полного-обучения).
+Девять профилей без длинного нулевого дополнения. После исправления
+terminal bootstrap — новый старт с нуля; на 392 192 продолжен с меньшим LR
+и сохранением обоих optimizer. Критерий застоя исправлен на aggregate MSE.
+Завершено по плато на 646 144; 253 952 свежих refinement, не верхний бюджет.
+Новый репертуар не освоен: mean test MSE trained 0,944 против initial 0,943,
+быстрый transfer k≈0,05. Частичное улучшение среднего ускорения не означает
+воспроизведения формы. Global best — initial; test открыт после выбора.
+313 проверок прошли с UDP retry, 18 физических рядов strict reload совпали.
+
+1 декабря: [короткие эталоны ускорений](acceleration-hierarchy-contract.md#короткие-ускорительные-эталоны).
+Отказались от длинного нулевого продолжения, унаследованного от задачи
+достижения положения. Следующий протокол сохраняет девять профилей,
+искусственные плато/окно реакции исходно порядка100 мс физического времени.
+Это запись решения до реализации; его последующая проверка обучением
+описана в предыдущем пункте.
+
+1 декабря: [доля движения и нулевого хвоста](calm-acceleration-reward-audit.md#1-декабря-доминирование-нулевого-хвоста).
+Повторная обработка финальной панели5×64: движение25%, нулевой хвост65%.
+Хвост перекрывает выигрыш эвристики над policy; равная масса фаз меняет
+разность discounted return−1,839→+1,264. Но более точная эвристика уступает
+промежуточной даже внутри движения, так что балансировка не чинит всё D.
+Исправлен учёт граничного интервала0,2 с в фазовой таблице:10/25/65.
+Физика/веса/PPO не менялись; записан следующий контроль баланса фаз.
+
+1 декабря: [результаты по самим ускорительным профилям](calm-acceleration-profile-results.md).
+Повторная обработка best9 во всех99 контекстах, last9 neutral,32 срезов
+single-обучения, финальных16 sampled и панели5×64. Координата, скорость
+и reward не входят в метрики. Обнаружено частичное освоение среднего
+ускорения без временной формы, отсутствие transfer waveform и преобладание
+систематической ошибки над шумом. Новых симуляций/PPO updates0.
+Метрики, CSV и32 среза сохранены в ignored runs/acceleration_profiles_audit/.
+
+1 декабря: [разделение целей и аудит best/stop](acceleration-hierarchy-contract.md).
+Награда ускорительного lower и D labels не содержали q/v целей; в single
+runner они входили в practical success, best и сброс plateau counter.
+Повтор32 сохранённых validation решений без q/v оставил best/stop131072.
+Общий nine-profile runner уже выбирал по ускорениям. Оценку lower отделили
+от достижения позы верхним; q/v сохранены диагностикой. Установлено также,
+что старый строгий acceleration gate даёт0/64 успешных noisy исполнений
+даже у диагностической эвристики; непрерывные a-errors остаются обязательными.
+Моторного переобучения нет, исходные contracts сохранены.
+
+30 ноября: [аудит награды ускорений](calm-acceleration-reward-audit.md).
+Сохранённые192 эпизода и320 новых native исполнений, пять причинных
+контроллеров, связанные Beta seeds, фиксированные E/D. D/T20 может
+предпочитать худшее ускорение; чувствительность к одинаковой ошибке
+различается по фазам примерно в9,5 раза. T5 помогает сравнению с policy,
+но не всей градации. Проверка порядка synthetic errors и небольшой margin
+недостаточна для допуска длительного PPO. Четыре D-only продолжения
+по4096 updates, с replay/без нового replay и двумя seeds, этого не исправили;
+все synthetic gates passed. Моторные веса не обучались,304 проверки
+прошли с отдельным UDP retry.
+
+30 ноября: [одиночное дообучение fast-up](calm-acceleration-fraction.md#одиночное-дообучение-быстрый-перенос-вверх).
+Отbest114688, один профиль/neutral context PPO; прежниеD9/E uniformity,
+LR/шум/сети/физика.131072 новых перехода до practical plateau,10240
+принятых PPO updates,0 KL rejects; aRMSE0,16604→0,16336, q к сроку
+5,51→7,62 мм при20, без остановки. Навык не освоен. Проверены достижимость,
+физические counterfactuals, credit, геометрия фазовых updates, capacity и noise.
+Эвристика с тем же шумом проходит25/64 против0 у policy, но не имеет уверенного
+преимущества по discounted D reward. Ранний GAE иногда переворачивает
+ранжирование; поздний повтор этого не дал. Приоритет —QA фактического
+noisy reward/баланса фаз, а не расширение репертуара.303 проверки с UDP retry,
+strict mean/sample reload точный. История pretrain/общиеE/D не изолированы.
+
+30 ноября: [полная схема нижнего с нормированной фазой](calm-acceleration-fraction.md).
+Прежние9 профилей, E/actor/critic/D, native physics. Бюджет D4096→112896
+учтённых завершённых updates улучшил ранжирование; абсолютный знак logit
+блокировал PPO при полезном порядке reward. Отдельный reward-readiness
+runtime сохраняет ordinal пороги85/90%, classification остаётся диагностикой.
+Полный PPO:393216 transitions до plateau, ещё65664 D updates,
+30720 принятых PPO minibatch updates, KL rejects0. Best114688:8/45 train,
+6/27 dev/test, RMSE0,06389/0,06266/0,06236 м/с². Ненулевые успехи только в
+общем q=v=0; на новых состояниях0/16 dev/test. Переносы не освоены;
+последние веса хуже best. Верхний не обучался. Один seed; длительное обучение
+само по себе не решило задачу. Reload итоговых траекторий точный.
+
+30 ноября: [диагностика D на тех же девяти профилях](calm-acceleration-discriminator.md).
+R1/коды/фаза/reference-контекст, бюджет4096→16384, matched sampling небольших
+ошибок. Показано:coarse QA может пропускать неправильное локальное поле награды;
+больше updates и нормировка фазы улучшают грубое различение, но не устраняют
+проблему fine ordering. Явный reference-контекст проходит оба типа проверок;
+увеличение доли близких negatives на8192 проблему не решило. Следующий шаг —
+отдельное декодирование задания перед D; ещё не реализован. Девять эталонов,
+0 motor transitions, test не открывался.
+
+29 ноября: [ускорения вместо q/v в эталоне; явная фаза/темп](calm-acceleration-phase.md).
+Свежий нижний на9 профилях, затем перенос из разных состояний; encoder/D
+получают ускорения. Первый запуск до22528 переходов диагностически прерван:
+0/9 на проверках8192/16384, reward field почти нулевой при ошибках1–2 м/с².
+T20 и balanced initialization не дали ненулевых навыков. Выявлен дефект
+aggregate D gate, пропускавший предпочтение a=0 независимо от кода.
+После active-profile QA D остановилась по plateau4992 updates, PPO не начался.
+Decoder probe:73 эталона вместо9 дали0,0316 вместо0,0575 м/с² dev RMSE
+на одинаковых7168 updates. Это проверка обобщения на изменённые эталоны,
+не основание расширять поставленную задачу. Нового рабочего lower нет.
+30 ноября по уточнению владельца оставлены девять фиксированных профилей;
+начата отдельная диагностика D на том же репертуаре, без PPO.
+
+28–29 ноября: [расширение репертуара до50](calm-expanded-repertoire.md), завершено.
+Нижний с нуля, прежние архитектура/физика/adversarial reward/value norm;
+разные положения/начальные скорости/торможения. После plateau — fresh upper
+на старых целях, с matched контролем интерфейса ко всему набору кодов.
+Нижний:22/50 train,20/50 dev/test после401408 переходов и plateau.
+Upper50:8/8 все три набора, test RMSE0,517 мм; categorical upper9 после
+plateau:4/8 train/dev,2/8 test, test RMSE1,764 мм. Upper50 использует4 кода,
+два из них lower не воспроизводит как самостоятельные эталоны. Чистый эффект
+числа навыков не изолирован; нижние имеют разную подготовку/D sampling.
+С выборкой кодов dev23/24 против16/24, три исполнения одних весов.
+
+28 ноября: [десятикратный бюджет совместного PPO](vertical-joint-extended.md).
+От готового joint_full продолжены276480 свежих переходов, всего307200.
+Stop —cap, не plateau:6 stale checks не накопились, новые рекорды ещё были.
+Last6/8 train/dev/test, dev/test RMSE0,741/0,783 мм; начальные1,166/1,159.
+Best по заранее заданному худшему сценарию выбран раньше, на107520 total:
+dev/test6/8,0,827/0,857 мм. Наблюдаются улучшения и регрессии;
+полные train-спуски0/115, хотя частичные движения полезны.
+Длинного alternating-контроля не было, преимущество joint не установлено.
+Новый checkpoint сохраняет оба optimizer/value, physical/FIFO/elastic/RNG
+и monitor; next rollout/update после reload проверен точно.
+
+27 ноября: [общий физический опыт для PPO двух уровней](vertical-joint-ppo.md).
+Три ветви с одинаковыми parent/noise/LR/physics,92160 native transitions.
+Совместные updates с пятью эпохами и с десятью сравниваются с коротким
+чередованием по десять эпох. При равном числе updates общий rollout
+даёт те же6/8 dev и5/8 test; удвоение updates также не помогает.
+Большой dev-спуск освоен ценой прежнего удержания/подъёма; bias сохраняется.
+Оба actor действительно обновляются, rejects0, первый rollout идентичен,
+три final pairs проходят exact mean/sample reload. Старый parent сохранён.
+
+27 ноября: [согласование мышечного исполнения и annealing](vertical-consistent-exploration.md).
+Три matched ветви изолировали lower mode и расписание concentration при общих
+LR/prior; затем проверен практический узкий старт с прежним малым LR.
+Всего 122880 новых PPO native transitions. Constant-consistent не улучшил
+число успехов относительно mixed. Annealing уменьшил mode gap с 2,19 до
+0,26 мм, но широкий старт дал только 3/8 mean dev. Narrow-start сохранил
+7/8 dev/test, sample 21/24 оба, Old9 2,134 мм. Исходный mean parent точнее;
+новых полностью освоенных задач не показано. Frozen проверки upper/lower
+режимов подтвердили остающийся большой спуск. Все final pairs строго
+воспроизводят mean/sample test; новые runtime не меняют старые source contracts.
+Полный pytest 276 passed, 1 skipped; все jobs завершены.
+
+27 ноября: [исследование дообучения иерархии](vertical-adaptation-study.md).
+Проверены 20 коротких вариантов: подготовка/скорость critic, LR и RMSprop,
+GAE, batch/epochs, entropy, prior/rehearsal, входы actor, ширина Beta и
+float64 likelihood. Независимые физические forks и frozen-policy проверки
+показали полезные действия и улучшение sampled-исполнения. Важное уточнение
+первого pilot: mean и sample дают разные средние активации при tau 15/50 мс.
+Выключение шума при оценке меняет физический режим, к которому адаптируется PPO.
+Полные сравнительные запуски, таблицы и переносимые выводы — в отчёте.
+Четыре полных ветви завершены по 30720 native transitions: mean dev/test
+upper-only 6/8+6/8, Warm 3/8+2/8, Narrow 6/8+6/8, Narrow short 6/8+5/8.
+Narrow прошёл большой спуск ценой удержания/подъёма, общего успеха нет.
+Old9 ухудшился также при sample: часть забывания реальна. Все strict paired
+reload точно воспроизводят test; старый рабочий parent не заменён.
+
+27 ноября: [попеременное task-driven дообучение уровней](vertical-alternating-ppo.md).
+Готовый lower,E и chart взяты из текущей линии;коды фиксированы,actor нижнего
+по-прежнему видит state+code. В lower-фазе свой task critic/GAE/PPO обучает
+мышечные команды по общей задаче,upper frozen;затем наоборот. При одинаковых
+40960 native steps чередование даёт dev3/8,test4/8,upper-only7/8,7/8.
+Мягкий KL к исходному lower не предотвратил ухудшение прежних навыков;
+новый task critic пока почти не объясняет rollout targets. Этот bounded
+pilot не устанавливает плато или невозможность подхода. Подготовка critic,
+удержание репертуара и отдельная проверка style reward —следующие гипотезы.
+
+26 ноября: [восемь гипотез быстрого спуска](calm-fast-hypotheses.md).
+Read-only сравнение четырёх lower checkpoint,условной награды D,кодовых
+воздействий и реальных разных начальных состояний;18 новых on-policy
+эпизодов только для gradient audit.163840 быстрее выбранного122880 при9/9,
+но сильнее перелетает. Native shooting нашёл быстрые спуски с торможением
+и t90 0,38/0,46 с. D предпочитает их суммарно,локальный tempo-ranking слабее.
+Недостаток силы/схлопывание кодов не подтверждены,локальный конфликт
+градиентов и перекос stationary/moving данных измерены. Отдельного
+обучающего A/B балансировки ещё нет. Все сетевые weights/optimizers
+неизменны,все jobs завершены. Нового рабочего контроллера не заявляли.
+
+25–26 ноября: [предыдущий код во входе верхнего](calm-code-history.md).
+Один дополнительный вход actor/critic против matched zero-channel control,
+один parent,нулевые новые столбцы/optimizer slots,прежние100-мс решения,
+без OU-проб и принудительного удержания. По32768 решений,2560 принятых
+updates,plateau в обеих ветвях. Best исходный7/8 train/dev;last6/8 оба,
+dev0,888/0,886 мм,трудный спуск0/68 в каждой. Все16 pass-checks совпали.
+Фактическая история причинна;полных успешных последовательностей не нашли,
+способность их закреплять не проверили. Новый вход сам не организовал поиск.
+Все training jobs завершены;артефакты ignored,checkpoint контракты прежних
+опытов не менялись. Сбой JSON-export исправлен и добавлен как регрессия.
+Финальные проверки268 passed,1 skipped;strict reload обеих ветвей успешен.
+
+25 ноября: [разбор закрепления удачных действий](calm-temporal-retention.md).
+Read-only replay68 спусков и всех32 PPO rollout;конечные weights/RMSprop
+совпадают побитно. Reward success>failure99,58% пар,GAE98,96%.
+Шесть локальных one-update LR-контролей,без нового длительного обучения.
+Nominal band probability на fixed winning states выросла в12,3 раза,
+но осталась0,106%;выигрышная длительная проба z внешняя и не обучается.
+Измерен локальный конфликт больших подъёмов с остальными задачами.
+Единственная причина и исправление пока не установлены;награду/физику/контракты не меняли.
+
+25 ноября: [согласованные пробы выбора навыков](calm-temporal-exploration.md).
+При одинаковых frozen weights iid той же амплитуды даёт1/64+2/64 успеха,
+tau1 с —19/64+24/64. Условная Beta с наблюдаемым случайным состоянием,
+прежний actor14,добавленный вход critic и exact resume. Два matched
+PPO-продолжения по32768 решений,LR1e−5:train-спуск20/68 против1/68,
+но best остаётся исходным7/8 train/dev. Last6/8 оба против5/8+7/8;
+строгий reload воспроизводит оценки. Поиск улучшен,закрепление базового
+управления —нет. Все jobs завершены,старое демо сохранено.
+
+24 ноября: [новый верхний PPO](calm-staged-upper.md) над best122880 новой линии.
+Readonly аудит9 кодов/переключений,монотонный chart5/1/2;fresh upper,
+замороженные lower/E/predictor,нормировка value с начала. Девять ветвей,
+296960 actual upper decisions. Лучший7/8 train/dev,dev0,624 мм;
+трудный большой спуск поздний,stage0 не готов,motion-stage не запускалась.
+Beta concentration9 помогла;GAE1,velocity scale0,4 и conditional reheating
+с двумя LR не дали полного успеха. Witness8/8 оба при правильно ранжирующей
+награде;32 frozen sampled эпизода не нашли успешного трудного спуска.
+267 passed,1 skipped;обучения остановлены по протоколу,старые upper/demo сохранены.
+
+24 ноября: [увеличение лимита восстановления warm D](calm-staged-protocol.md).
+Продолжение прежнего состояния5120, maximum_updates8192→32768,
+без изменения порогов QA, patience, физики, LR и нормировки value.
+Миграция сохраняет weights/оба optimizer/FIFO/RNG и записывает parent SHA.
+Тесты266 passed,1 skipped;[продолжение завершено](calm-d-budget-extension.md).
+После20384 D updates восстановление прошлоQA;основные7 подтверждены дважды,
+расширение получало9/9,но теряло навыки. Итог196608,`train_development_plateau`.
+Повторная read-only оценка best122880:9/9 оба,RMSE2,221/2,273 мм;
+новые fast-коды не обеспечили устойчивого ускорения. Нового upper не учили.
+
+23 ноября,уточнение владельца: [версия3 поэтапного протокола](calm-staged-protocol.md)
+с value normalization с первого rollout. Позднее появление нормировки в старой
+линии не было обоснованным этапом. Версия2 с поздним включением остановилась
+на3072 по D QA. Новая реализация сохраняет подготовку фаз, LR/k и статистику
+нормировки через все стадии; пройдена проверка реального PPO/D и strict resume.
+Попытка завершилась на5120 transitions после не прошедшего D recovery:
+отвержение несовместимых пар73,89%<85%,ranking92,52%. Учтены28256 D updates;
+их кривая ещё улучшалась,это не установленное плато моторной policy.
+Shape/canonical/fast и новое обучение верхнего не запускались.
+
+23 ноября: [восстановление поэтапного протокола](calm-staged-protocol.md).
+Новая попытка E/actor/critic/D с нуля: первичное освоение с большим LR и
+широким исследованием, сужение разброса/снижение LR, затем накопительный7→9.
+Архитектура и награда прежние. Версия1 с value normalization с начала
+остановилась на17408 по D QA:train3/7,dev1/7,RMSE≈7–8 мм.
+Версия2 восстанавливает также исходную фазовую подготовку и позднее
+включение нормировки. Фазы, optimizer state, прогресс и ограниченный
+D recovery сохраняются. Готовый новый lower пока не получен.
+
+23 ноября: [аудит протоколов освоения нижних навыков](calm-training-protocol-audit.md).
+Восстановлена цепочка parent checkpoints от0 до124928/198656; короткие
+57344/40960 были дообучением. Новый fresh7 получил131072, но полного gate
+нет. Изменились LR, исследование и состояния сетей/оптимизаторов;
+измерены сильный code drift и падение D ranking сразу после PPO. Причина
+не локализована только в добавлении двух fast clips. Отдельный matched7/9
+опыт продолжается, новых обучений для аудита не запускали.
+
+23 ноября:[обычные и ускоренные навыки совместно с нуля](calm-tempo-joint.md).
+Повышенный fast gate отменён по уточнению владельца,всем9 оставлен прежний
+phase-free gate. Переоценка старого tempo lower9/9 train/dev,но более
+быстрый отклик не подтверждён. Fresh E/actor/critic/D,value normalized:
+87040 narrow +29696 broad;ошибка≈77→25 мм,но навыки0/9.
+Остановка broad по D-quality failure,не плато policy. Старый upper сохранён.
+
+22 ноября: [два быстрых нижних навыка](calm-tempo-skills.md). Проверено
+дообучение conditional adversarial lower на старых7+новых2 reference,
+только темп0,5 с при прежних endpoints8 мм. Отделяем физическую выполнимость
+от удобства кодов для PPO верхнего. Новые скорость/торможение gates
+зафиксированы заранее;65536+8192 новых transitions дали fast0/2.
+Wide-регресс old7/7→3/7;пики25–44 мм/с не образуют успешный навык.
+Серия остановлена на lower,польза готового fast skill для upper не проверена;
+исходный compact upper остаётся13/14 train,14/14 dev.
+
+Продолжение22 ноября: [compact upper на движениях](calm-compact-motion.md).
+По очереди проверены больший бюджет/LR,сужение Beta и согласование velocity
+scale;последующее lambda1 дало14/14 development и достигало13/14 train.
+Позиционные8 случаев сохранены. Нет отдельного fast lower кода,но ручные
+v_ref gains2,25/2,5 дают6/6 train движений тем же frozen lower. Это
+положительное свидетельство выполнимости,не успех PPO. Запуск остановлен по застою,
+новые motion test профили закрыты;подробные таблицы и SHA в отчёте.
+
+22 ноября: [малый adversarial репертуар и верхний PPO](calm-compact-hierarchy.md).
+Вертикальный стенд4,цель —контроллер. Вместо расширения похожих lower clips
+заморожены3 известных кода и обучен верхний на текущих q/v целях. Позиционирование:
+дважды8/8 train/dev;финальные57/57,отложенный test RMSE0,713 мм,диапазон±6 мм/1 кг.
+Для движений отдельно проверены размер on-policy rollout256→1024 и GAE lambda
+0,774→0,95 из одинаковых weights;новые6 движений PPO не освоены. Короткий
+алгоритмический upper подтверждает выполнимость четырёх dev движений тем же lower.
+Нормировка V сохранена,lower/D не доучивались,рабочее no-D демо не заменялось.
+
+Продолжение20 ноября: [поэтапный PPO с нормировкой и сохранение навыков](calm-value-protocol.md).
+320512 сохранённых новых main transitions, smoke2048 отдельно. Малый набор
+дважды7/7; расширенный train9/9, с накопительным повторением встречался
+development9/9. Старые+новые навыки одновременно не сохранены. Frozen E/actor
+интервенции локализовали основной регресс в actor, а парные native-проверки
+D предпочли успешные старые движения всем пяти текущим провалам. Старые
+примеры есть в replay, но PPO rollouts покрывают часть репертуара.
+Остановка по диагностическому retention-плато и неудачной8192-пробе расширенного
+исследования; не по окончательному бюджету. Все jobs завершены, stage2/upper
+не запускались. Полные протоколы, таблицы и ограничения в отчёте.
+
+
+Исследование20 ноября: [нормировка value в CALM-подобном PPO](calm-value-normalization.md).
+Два matched продолжения по32768 transitions, общий начальный rollout одинаков.
+Raw/normalized: train7/9 и4/9, development6/9 и6/9; dev RMSE4,917 и4,400 мм.
+Нормировка существенно сместила баланс градиентов и число PPO updates,
+но не решила освоение lower. Не точная копия нормировки CALM/RL-Games;
+один warm start, final test закрыт. Полный отчёт разделяет motor metrics,
+critic targets и QA D.
+
+
+Исследование19 ноября: [наблюдаемость,коды и нижний CALM-репертуар](calm-observability-study.md).
+Проверены state/history,заморозка E/D,active prior,Beta noise,1/16 env,
+direction-negative coverage и canonical curriculum;385024 новых PPO transitions.
+Малый набор7/7 дважды прошёл coarse skill gate,расширение —7/9 train и6/9
+development. Native paired control показал два случая,где неполное движение
+получает большую среднюю reward,чем точное полное,несмотря на высокие D QA.
+Обучение остановлено на проверяемом ограничении objective;stage2/новый upper
+не запускались. Структура всех опытов,бюджеты и оговорки в связанном отчёте.
+
+Read-only продолжение18 ноября: [полный цикл и частичное движение](calm-cycle-objective.md).
+Текущий E/D,40 native-эпизодов;full исполнение8/8,но его reward преимущество
+над удержанием середины зависит от code/history alignment. Runtime active3/8,
+held2 с8/8. Отдельная проверка24 эпизодов mean-policy не исправила cycles
+сменой расписания;training0. Следующий вопрос —управляемость skill repertoire.
+
+Продолжение18 ноября: [исследование и калибровка gate](calm-exploration.md).
+Reset×Beta concentration:полезные окна в первом1024-transition rollout4→513;
+меньший sampled RMSE проявился уже без обучения. Четыре ветви остановлены
+по нулевому classification threshold D,а не по доказанному плато PPO.
+Точный replay/GAE audit и явное исправление отложенных VecEnv reset seeds.
+Продолжение с train-calibrated gate,без изменения reward:ещё32768 transitions
+и1056 D updates,все32 gates пройдены. Sampled1/16,8,194 мм;mean3/16,7,526 мм.
+При cycles mean excursion9–12 мм вместо27 мм;полного репертуара ещё нет.
+
+Полный PPO18 ноября: [перенос покрытия и нормировки D](calm-coverage-ppo.md).
+Реальные E/actor/critic/D updates,27648 новых transitions по всем ветвям.
+Corrected16384 transitions не дали репертуара:sample/mean0/16;D принимает
+новые эталоны,но on-policy support почти не пересекается с ними.
+Контроль и code drift/quality-stop разобраны отдельно;default demo прежнее.
+
+Продолжение18 ноября: [методология D —покрытие,количество примеров и единицы R1](calm-discriminator-methodology.md).
+14 D-only запусков:разнообразие conditioning и физическое сглаживание
+повлияли сильно,8× negatives при том же покрытии —почти нет.
+27 новых native-эпизодов подтвердили локальное ранжирование;PPO не запускался.
+
+Read-only продолжение17 ноября: [D на успешных движениях рабочей иерархии](calm-successful-motion-audit.md).
+156 физических эпизодов,два фиксированных D,три согласования времени;
+разделены правильное распознавание,локальное ранжирование и неоднозначность
+фазы. Ни PPO,ни D в этой проверке не обучались.
+
+Продолжение17 ноября: [плотность награды и локальное ранжирование CALM D](calm-reward-temperature.md).
+Matched T=1/5/20 при фиксированных E/D, затем отдельная калибровка на dense
+train-holds и несовместимых histories. Улучшение награды не объявляется
+успешным моторным навыком без native-проверки.
+
+Продолжение17 ноября: [CALM с адаптивным обучением D до качества награды](calm-reward-quality.md).
+Отдельно измерены сдвиг оценок после изменения E и их восстановление;
+качество классификатора не подменяет качество мышечного управления.
+
 Исходный срез на **2026-11-07**, составленный во время документальной паузы;
 ветка руки дополнена результатами **2026-11-13**.
 Последующее возобновление опытов с общим кодировщиком отмечено в разделе 5.
@@ -204,6 +969,24 @@ MuscleMimic нельзя ранжировать напрямую вместе с
 отдельные вклады не изолированы. Удаление перелёта не равно точному попаданию:
 на подъёме к +60 mm новая модель останавливается примерно на +55,34 mm.
 
+### 3.3. Коды движений и условный дискриминатор
+
+Добавлено16 ноября. [Tracking-иерархия](ase-vertical-stand.md):E(R) и lower
+actor обучаются PPO по q/v,затем frozen lower управляется верхней policy.
+Финальная train-калибровка скоростных весов дала20/20 test,scored1,066 мм.
+Это успешное локальное демо±30 мм/1 кг,не исходный adversarial ASE.
+
+[Полный CALM-путь](calm-vertical.md):unit-sphere E,условный D на реальных,
+generated/replay и несовместимых парах,чистая adversarial reward нижнего PPO;
+затем task-PPO по frozen мышечным навыкам. Проверены частота D8/32,
+длительность кода200…1000/1000…3000 мс и mode mean/sample.
+163840 lower transitions,16384 upper decisions. Новая полезная policy
+не получена:верхний validation0/8,два других noise набора0/8. При этом D
+начал различать кодовое соответствие;исполнение среднего оказалось
+неэквивалентным обученному распределению при нелинейной активации.
+Рабочее tracking-демо сохранено. Дополнительная continuation с фиксированным E не исправила управление;
+условное ranking D на1240 validation парах осталось около55%.
+
 ## 4. Что удалось и что не установлено
 
 | Относительный успех | Что остаётся открытым |
@@ -293,3 +1076,14 @@ Actor получает PPO-loss, critic — регрессию TD/GAE-return, pr
 мышечные синергии, обучение на модельных траекториях и прямое управление
 через дифференцируемый предиктор остаются другими гипотезами, не результатами
 или обязательными частями этого ближайшего опыта.
+# 2026-12-05: continuous acceleration lower и калибровка critic
+
+[ACC-WINDOW-02](acceleration-window-continuous-protocol.md) меняет один фактор:
+продолжает физику/FIFO/историю через PPO rollout без training reset1,2с.
+Остановлен владельцем на45056 motor/133888 D; best M0,986189/coverage0,
+нового lower нет. Прежнего взрыва V до1,99e12 не наблюдали; max≈695→320.
+[Frozen диагностика](acceleration-window-continuous-debug.md) показывает V≈290
+против физического return≈133 и доминирование ошибки V в GAE над почти
+плоской наградой. Critic умеет приблизить отдачу, но дополнительные updates
+на старых завышенных targets не гарантируют правильной оценки. Run interrupted,
+не plateau; motor/D обучение не возобновляли. Все исторические исходники сохранены.

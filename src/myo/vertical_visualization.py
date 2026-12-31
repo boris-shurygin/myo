@@ -89,6 +89,20 @@ def append_tissues(scene, env):
     return len(cylinders)
 
 
+def append_target(scene, env, target_m):
+    """A reference marker in the renderer only; never a physical geom."""
+    if scene.ngeom>=scene.maxgeom:raise ValueError('No free reference-marker slot')
+    geom=scene.geoms[scene.ngeom]
+    mujoco.mjv_initGeom(geom,mujoco.mjtGeom.mjGEOM_CYLINDER,np.zeros(3),np.zeros(3),
+                       np.eye(3).ravel(),np.array([.7,.9,1.,.6]))
+    z=env.config.half_span_m+target_m
+    mujoco.mjv_connector(geom,mujoco.mjtGeom.mjGEOM_CYLINDER,.0025,[-.08,0.,z],[.08,0.,z])
+    geom.category=mujoco.mjtCatBit.mjCAT_DECOR
+    geom.objtype=mujoco.mjtObj.mjOBJ_UNKNOWN
+    geom.objid=geom.segid=-1
+    scene.ngeom+=1
+
+
 def text_overlays(env):
     font = mujoco.mjtFont.mjFONT_NORMAL
     grid = mujoco.mjtGridPos
@@ -116,7 +130,7 @@ def text_overlays(env):
     return result
 
 
-def render_frame(env, width=1200, height=900):
+def render_frame(env, width=1200, height=900, *, target_m=None, overlays=(), camera_distance=None):
     """Render the same cylinders, signals and legends for visual QA/export."""
     model = copy.copy(env.model)
     configure_model(model)
@@ -126,6 +140,7 @@ def render_frame(env, width=1200, height=900):
     model.vis.global_.offwidth,model.vis.global_.offheight = width,height
     camera,options = mujoco.MjvCamera(),mujoco.MjvOption()
     configure_camera(camera,env)
+    if camera_distance is not None:camera.distance=camera_distance
     configure_options(options)
     scene = mujoco.MjvScene(model,maxgeom=32)
     gl = mujoco.GLContext(width,height)
@@ -137,8 +152,9 @@ def render_frame(env, width=1200, height=900):
         viewport = mujoco.MjrRect(0,0,width,height)
         mujoco.mjv_updateScene(model,data,options,None,camera,mujoco.mjtCatBit.mjCAT_ALL,scene)
         append_tissues(scene,env)
+        if target_m is not None:append_target(scene,env,target_m)
         mujoco.mjr_render(viewport,scene,context)
-        for font,position,text,values in text_overlays(env):
+        for font,position,text,values in [*text_overlays(env),*overlays]:
             mujoco.mjr_overlay(font,position,viewport,text,values,context)
         for rectangle,strip in legend_images("tissue"):
             mujoco.mjr_drawPixels(strip.ravel(),None,rectangle,context)
